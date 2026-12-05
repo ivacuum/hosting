@@ -67,6 +67,13 @@ class Photo extends Model
     }
 
     // Methods
+    public function altitudeInMeters(): int|null
+    {
+        return $this->altitude === null
+            ? null
+            : (int) round($this->altitude / 100);
+    }
+
     public function breadcrumb(): string
     {
         return str_replace('/', ' / ', $this->slug);
@@ -128,6 +135,13 @@ class Photo extends Model
         return $this->isGig()
             ? "https://life.ivacuum.org/gigs/{$this->slug}"
             : "https://life.ivacuum.org/{$this->slug}";
+    }
+
+    public function speedInKmPerHour(): int|null
+    {
+        return $this->speed === null
+            ? null
+            : (int) round($this->speed / 1000);
     }
 
     public function thumbnailUrl(): string

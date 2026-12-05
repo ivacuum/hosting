@@ -13,6 +13,9 @@ use App\Models\User;
 
 class PhotoFactory
 {
+    private int|null $altitudeCm = null;
+    private int|null $directionDegrees = null;
+    private int|null $speedMetersPerHour = null;
     private string|null $lat = null;
     private string|null $lon = null;
     private string|null $slug = null;
@@ -77,6 +80,7 @@ class PhotoFactory
         $photo->point = $lat !== ''
             ? new Point($lat, $lon)
             : null;
+        $photo->speed = $this->speedMetersPerHour;
         $photo->views = fake()->optional(0.9, 0)->numberBetween(1, 10000);
         $photo->rel_id = match (true) {
             $this->gig instanceof Gig => $this->gig->id,
@@ -86,6 +90,7 @@ class PhotoFactory
             default => null,
         };
         $photo->status = $this->status;
+        $photo->altitude = $this->altitudeCm;
         $photo->taken_at = $this->takenAt;
         $photo->user_id = match (true) {
             $this->user instanceof User => $this->user->id,
@@ -99,6 +104,7 @@ class PhotoFactory
             is_int($this->trip) => new Trip()->getMorphClass(),
             default => null,
         };
+        $photo->direction = $this->directionDegrees;
 
         return $photo;
     }
@@ -106,6 +112,18 @@ class PhotoFactory
     public static function new(): self
     {
         return new self;
+    }
+
+    #[\NoDiscard]
+    public function withAltitude(int $altitudeCm): self
+    {
+        return clone ($this, ['altitudeCm' => $altitudeCm]);
+    }
+
+    #[\NoDiscard]
+    public function withDirection(int $directionDegrees): self
+    {
+        return clone ($this, ['directionDegrees' => $directionDegrees]);
     }
 
     #[\NoDiscard]
@@ -130,6 +148,12 @@ class PhotoFactory
     public function withSlug(string $slug): self
     {
         return clone ($this, ['slug' => $slug]);
+    }
+
+    #[\NoDiscard]
+    public function withSpeed(int $speedMetersPerHour): self
+    {
+        return clone ($this, ['speedMetersPerHour' => $speedMetersPerHour]);
     }
 
     #[\NoDiscard]

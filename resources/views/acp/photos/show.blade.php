@@ -11,6 +11,25 @@
     <img class="size-full rounded-sm border border-black/10 dark:border-white/10 object-contain" src="{{ $model->originalUrl() }}" alt="">
   </div>
 </div>
+@if ($model->taken_at || $model->altitude !== null || $model->speedInKmPerHour() > 0 || $model->direction !== null)
+  <div class="mt-2 flex flex-wrap gap-x-4 gap-y-1 text-sm text-gray-500 dark:text-slate-400">
+    @if ($model->taken_at)
+      <span>{{ $model->taken_at->isoFormat('LLL') }}</span>
+    @endif
+    @if ($model->altitude !== null)
+      <span class="whitespace-nowrap">{{ __('Высота :altitude м', ['altitude' => ViewHelper::number($model->altitudeInMeters())]) }}</span>
+    @endif
+    @if ($model->speedInKmPerHour() > 0)
+      <span class="whitespace-nowrap">{{ __('Скорость :speed км/ч', ['speed' => ViewHelper::number($model->speedInKmPerHour())]) }}</span>
+    @endif
+    @if ($model->direction !== null)
+      <span class="inline-flex items-center gap-1" title="{{ $model->direction }}°">
+        {{ App\Domain\Spatial\CompassDirection::fromDegrees($model->direction)->cameraFacing() }}
+        <span class="inline-flex" style="transform: rotate({{ $model->direction }}deg)">@svg(view-cone)</span>
+      </span>
+    @endif
+  </div>
+@endif
 @if ($model->tags->isNotEmpty())
   <div class="mt-4 flex flex-wrap items-center gap-1.5">
     @foreach ($model->tags as $tag)
