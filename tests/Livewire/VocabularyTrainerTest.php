@@ -123,7 +123,6 @@ class VocabularyTrainerTest extends TestCase
         $vocab = VocabularyFactory::new()
             ->withLevel(1)
             ->withKana('コーヒー')
-            ->withCharacter('コーヒー')
             ->create();
 
         \Livewire::test(VocabularyTrainer::class)
