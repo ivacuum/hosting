@@ -20,6 +20,6 @@ class GetDirectionInDegreesFromGpsDataAction
 
         $direction = $this->divideExifValue->execute($exifData['GPSImgDirection']);
 
-        return $direction === null ? null : (int) $direction;
+        return $direction === null ? null : (int) $direction % 360;
     }
 }
