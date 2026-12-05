@@ -5,6 +5,7 @@ namespace App\Domain\Life\Mcp\Tools;
 use App\Domain\Life\Models\Gig;
 use App\Domain\Life\Models\Photo;
 use App\Domain\Life\Models\Trip;
+use App\Domain\Life\PhotoMetadataField;
 use App\Domain\Life\PhotoStatus;
 use Illuminate\Contracts\JsonSchema\JsonSchema;
 use Illuminate\Database\Eloquent\Builder;
@@ -28,28 +29,19 @@ class ListPhotosTool extends Tool
     private const int DEFAULT_LIMIT = 100;
     private const int MAX_LIMIT = 500;
 
-    /** Поле в ответе => колонка в таблице */
-    private const array METADATA_COLUMNS = [
-        'point' => 'point',
-        'taken_at' => 'taken_at',
-        'altitude_cm' => 'altitude',
-        'speed_meters_per_hour' => 'speed',
-        'direction_degrees' => 'direction',
-    ];
-
     public function handle(Request $request): ResponseFactory
     {
         $validated = $request->validate([
             'status' => ['sometimes', Rule::in(['published', 'hidden'])],
             'untagged' => ['sometimes', 'boolean'],
             'missing' => ['sometimes', 'array'],
-            'missing.*' => [Rule::in(array_keys(self::METADATA_COLUMNS))],
+            'missing.*' => [Rule::enum(PhotoMetadataField::class)],
             'after_id' => ['sometimes', 'integer', 'min:0'],
             'limit' => ['sometimes', 'integer', 'min:1', 'max:' . self::MAX_LIMIT],
         ]);
 
         $limit = (int) ($validated['limit'] ?? self::DEFAULT_LIMIT);
-        $missingColumns = array_map(fn (string $field) => self::METADATA_COLUMNS[$field], $validated['missing'] ?? []);
+        $missingColumns = array_map(fn (string $field) => PhotoMetadataField::from($field)->column(), $validated['missing'] ?? []);
 
         $photos = Photo::query()
             ->with([
@@ -130,7 +122,7 @@ class ListPhotosTool extends Tool
             'untagged' => $schema->boolean()
                 ->description('Only photos without tags.'),
             'missing' => $schema->array()
-                ->items($schema->string()->enum(array_keys(self::METADATA_COLUMNS)))
+                ->items($schema->string()->enum(array_column(PhotoMetadataField::cases(), 'value')))
                 ->description('Only photos where at least one of these fields is empty.'),
             'after_id' => $schema->integer()
                 ->description('Only photos with a greater id. Use next_after_id from the previous page.')

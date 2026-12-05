@@ -6,6 +6,7 @@ use App\Domain\Life\Mcp\Tools\AssignTagsTool;
 use App\Domain\Life\Mcp\Tools\CreateTagTool;
 use App\Domain\Life\Mcp\Tools\ListPhotosTool;
 use App\Domain\Life\Mcp\Tools\ListTagsTool;
+use App\Domain\Life\Mcp\Tools\UpdatePhotoMetadataTool;
 use Laravel\Mcp\Server;
 use Laravel\Mcp\Server\Attributes\Instructions;
 use Laravel\Mcp\Server\Attributes\Name;
@@ -22,5 +23,6 @@ class AcpServer extends Server
         CreateTagTool::class,
         ListPhotosTool::class,
         ListTagsTool::class,
+        UpdatePhotoMetadataTool::class,
     ];
 }
