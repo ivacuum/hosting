@@ -12,7 +12,7 @@ use Laravel\Mcp\Server\Tool;
 
 #[Name('list-tags')]
 #[Title('List Tags')]
-#[Description('Returns the full controlled vocabulary of tags available for assigning to photos. Use the returned id values when calling assign_tags. The list is bilingual (title_ru / title_en).')]
+#[Description('Returns the full controlled vocabulary of tags available for assigning to photos. Use the returned id values when calling assign-tags. The list is bilingual (title_ru / title_en).')]
 class ListTagsTool extends Tool
 {
     public function handle()

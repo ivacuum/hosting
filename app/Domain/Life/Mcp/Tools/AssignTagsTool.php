@@ -40,14 +40,21 @@ class AssignTagsTool extends Tool
         $unknown = $this->findUnknownTagIds->execute($validated['tag_ids']);
 
         if ($unknown !== []) {
-            return Response::error('Unknown tag ids: ' . implode(', ', $unknown) . '. Call list_tags first.');
+            return Response::error('Unknown tag ids: ' . implode(', ', $unknown) . '. Call list-tags first.');
         }
 
         $result = $this->assignTagsToPhoto->execute($photo, $validated['tag_ids']);
 
+        if ($result['attached'] !== []) {
+            logs()->info('mcp.tags_attached', [
+                'photo_id' => $photo->id,
+                'tag_ids' => $result['attached'],
+            ]);
+        }
+
         return Response::structured([
             'photo_id' => $photo->id,
-            'assigned' => $result['attached'],
+            'assigned' => count($result['attached']),
             'already_present' => $result['skipped'],
         ]);
     }
@@ -57,7 +64,7 @@ class AssignTagsTool extends Tool
     {
         return [
             'photo_id' => $schema->integer()
-                ->description('The photo id from list_untagged_photos.')
+                ->description('The photo id from list-untagged-photos.')
                 ->required(),
 
             'tag_ids' => $schema->array()

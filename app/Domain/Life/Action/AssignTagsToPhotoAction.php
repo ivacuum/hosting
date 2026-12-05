@@ -8,6 +8,7 @@ class AssignTagsToPhotoAction
 {
     public function __construct(private FindExistingTagIdsAction $findExistingTagIds) {}
 
+    /** @return array{attached: list<int>, skipped: int} */
     public function execute(Photo $photo, array $tagIds): array
     {
         $tagIds = array_map(intval(...), $tagIds)
@@ -15,16 +16,15 @@ class AssignTagsToPhotoAction
             |> array_values(...);
 
         if ($tagIds === []) {
-            return ['attached' => 0, 'skipped' => 0];
+            return ['attached' => [], 'skipped' => 0];
         }
 
         $existingTagIds = $this->findExistingTagIds->execute($tagIds);
-        $changes = $photo->tags()->syncWithoutDetaching($existingTagIds);
-        $attached = count($changes['attached']);
+        $attached = array_map(intval(...), $photo->tags()->syncWithoutDetaching($existingTagIds)['attached']);
 
         return [
             'attached' => $attached,
-            'skipped' => count($existingTagIds) - $attached,
+            'skipped' => count($existingTagIds) - count($attached),
         ];
     }
 }

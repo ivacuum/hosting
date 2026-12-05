@@ -4,8 +4,8 @@ namespace Tests\Feature\Mcp;
 
 use App\Domain\Life\Factory\PhotoFactory;
 use App\Domain\Life\Factory\TagFactory;
-use App\Domain\Mcp\Servers\AcpServer;
 use App\Domain\Life\Mcp\Tools\AssignTagsTool;
+use App\Domain\Mcp\Servers\AcpServer;
 use Illuminate\Foundation\Testing\DatabaseTransactions;
 use Tests\TestCase;
 
@@ -13,43 +13,31 @@ class AcpServerAssignTagsToolTest extends TestCase
 {
     use DatabaseTransactions;
 
-    public function testAssignTagsAttachAndIdempotent(): void
+    public function testAssignTagsAttachesNewTagsAndKeepsExistingOnes(): void
     {
+        $bridge = TagFactory::new()->withTitle('phpunit мост', 'phpunit bridge')->create();
+        $river = TagFactory::new()->withTitle('phpunit река', 'phpunit river')->create();
+        $sunset = TagFactory::new()->withTitle('phpunit закат', 'phpunit sunset')->create();
         $photo = PhotoFactory::new()->withTrip()->create();
-        $tag1 = TagFactory::new()->withTitle('phpunit закат', 'phpunit sunset')->create();
-        $tag2 = TagFactory::new()->withTitle('phpunit река', 'phpunit river')->create();
+        $photo->tags()->attach([$bridge->id, $sunset->id]);
 
-        $response = AcpServer::tool(AssignTagsTool::class, [
+        AcpServer::tool(AssignTagsTool::class, [
             'photo_id' => $photo->id,
-            'tag_ids' => [$tag1->id, $tag2->id],
-        ]);
-
-        $response
+            'tag_ids' => [$sunset->id, $river->id],
+        ])
             ->assertOk()
             ->assertName('assign-tags')
             ->assertStructuredContent(fn ($json) => $json
                 ->where('photo_id', $photo->id)
-                ->where('assigned', 2)
-                ->where('already_present', 0)
+                ->where('assigned', 1)
+                ->where('already_present', 1)
                 ->etc()
             );
 
-        $this->assertSame(2, $photo->refresh()->tags()->count());
-
-        $response = AcpServer::tool(AssignTagsTool::class, [
-            'photo_id' => $photo->id,
-            'tag_ids' => [$tag1->id, $tag2->id],
-        ]);
-
-        $response
-            ->assertOk()
-            ->assertStructuredContent(fn ($json) => $json
-                ->where('assigned', 0)
-                ->where('already_present', 2)
-                ->etc()
-            );
-
-        $this->assertSame(2, $photo->tags()->count());
+        $this->assertEqualsCanonicalizing(
+            [$bridge->id, $river->id, $sunset->id],
+            $photo->tags()->pluck('tags.id')->all(),
+        );
     }
 
     public function testAssignTagsRejectsUnknownPhoto(): void
@@ -71,6 +59,6 @@ class AcpServerAssignTagsToolTest extends TestCase
             'photo_id' => $photo->id,
             'tag_ids' => [999_999_999],
         ])
-            ->assertHasErrors(['Unknown tag ids: 999999999. Call list_tags first.']);
+            ->assertHasErrors(['Unknown tag ids: 999999999. Call list-tags first.']);
     }
 }
