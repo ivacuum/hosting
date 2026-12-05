@@ -3,18 +3,18 @@
 namespace Tests\Feature\Mcp;
 
 use App\Domain\Life\Factory\TagFactory;
-use App\Domain\Life\Mcp\Servers\TagServer;
+use App\Domain\Mcp\Servers\AcpServer;
 use App\Domain\Life\Mcp\Tools\CreateTagTool;
 use Illuminate\Foundation\Testing\DatabaseTransactions;
 use Tests\TestCase;
 
-class TagServerCreateTagToolTest extends TestCase
+class AcpServerCreateTagToolTest extends TestCase
 {
     use DatabaseTransactions;
 
     public function testCreateTag(): void
     {
-        $response = TagServer::tool(CreateTagTool::class, [
+        $response = AcpServer::tool(CreateTagTool::class, [
             'title_ru' => 'phpunit мост',
             'title_en' => 'phpunit bridge',
         ]);
@@ -39,7 +39,7 @@ class TagServerCreateTagToolTest extends TestCase
     {
         TagFactory::new()->withTitle('phpunit что-то', 'phpunit sunset')->create();
 
-        TagServer::tool(CreateTagTool::class, [
+        AcpServer::tool(CreateTagTool::class, [
             'title_ru' => 'phpunit что-то-ещё',
             'title_en' => 'phpunit sunset',
         ])->assertHasErrors();
@@ -49,7 +49,7 @@ class TagServerCreateTagToolTest extends TestCase
     {
         TagFactory::new()->withTitle('phpunit закат', 'phpunit sunset')->create();
 
-        TagServer::tool(CreateTagTool::class, [
+        AcpServer::tool(CreateTagTool::class, [
             'title_ru' => 'phpunit закат',
             'title_en' => 'phpunit something-else',
         ])->assertHasErrors();

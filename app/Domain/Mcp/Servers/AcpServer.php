@@ -1,6 +1,6 @@
 <?php
 
-namespace App\Domain\Life\Mcp\Servers;
+namespace App\Domain\Mcp\Servers;
 
 use App\Domain\Life\Mcp\Tools\AssignTagsTool;
 use App\Domain\Life\Mcp\Tools\CreateTagTool;
@@ -11,10 +11,10 @@ use Laravel\Mcp\Server\Attributes\Instructions;
 use Laravel\Mcp\Server\Attributes\Name;
 use Laravel\Mcp\Server\Attributes\Version;
 
-#[Name('Tag Server')]
-#[Instructions('Tag Server exposes tools for tagging photos on vacuum.name. The typical workflow: call list_tags to get the controlled vocabulary, call list_untagged_photos (paginated) to find photos needing tags, optionally call create_tag for salient concepts not in the vocabulary, then call assign_tags with photo_id and tag_ids. Recognition itself is performed by the client; this server only reads and writes DB state.')]
+#[Name('ACP Server')]
+#[Instructions('Owner-only access to vacuum.name data: photos from trips and gigs, and the controlled tag vocabulary. Every photo belongs to one trip or gig. Tags have Russian and English titles. Read tools are safe to call repeatedly. Write tools change production data, so call them only for the task at hand. assign-tags only attaches tags and never removes them.')]
 #[Version('1.0.0')]
-class TagServer extends Server
+class AcpServer extends Server
 {
     #[\Override]
     protected array $tools = [

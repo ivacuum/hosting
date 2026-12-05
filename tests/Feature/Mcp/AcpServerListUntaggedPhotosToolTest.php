@@ -3,12 +3,12 @@
 namespace Tests\Feature\Mcp;
 
 use App\Domain\Life\Factory\PhotoFactory;
-use App\Domain\Life\Mcp\Servers\TagServer;
+use App\Domain\Mcp\Servers\AcpServer;
 use App\Domain\Life\Mcp\Tools\ListUntaggedPhotosTool;
 use Illuminate\Foundation\Testing\DatabaseTransactions;
 use Tests\TestCase;
 
-class TagServerListUntaggedPhotosToolTest extends TestCase
+class AcpServerListUntaggedPhotosToolTest extends TestCase
 {
     use DatabaseTransactions;
 
@@ -18,7 +18,7 @@ class TagServerListUntaggedPhotosToolTest extends TestCase
         $tagged = PhotoFactory::new()->withTrip()->withSlug('test/IMG_0002.jpg')->withTag()->create();
         $hidden = PhotoFactory::new()->withTrip()->withSlug('test/IMG_0003.jpg')->hidden()->create();
 
-        $response = TagServer::tool(ListUntaggedPhotosTool::class);
+        $response = AcpServer::tool(ListUntaggedPhotosTool::class);
 
         $response
             ->assertOk()

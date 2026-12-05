@@ -1,21 +1,21 @@
 ---
 name: photo-tagger
-description: "Tags published photos on vacuum.name by recognizing them with a vision-capable model and assigning tags through the production Tag Server. Activate when the user wants to tag, categorize, or label photos with the existing controlled vocabulary, or asks about the photo-tagger / Tag Server."
+description: "Tags published photos on vacuum.name by recognizing them with a vision-capable model and assigning tags through the production ACP MCP server. Activate when the user wants to tag, categorize, or label photos with the existing controlled vocabulary, or asks about the photo-tagger."
 ---
 
 # Photo Tagger
 
-Your goal is to walk the catalog of published-but-untagged photos on vacuum.name, recognize each one, and attach the matching tags via the production Tag Server.
+Your goal is to walk the catalog of published-but-untagged photos on vacuum.name, recognize each one, and attach the matching tags via the production ACP MCP server.
 
 ## Prerequisites
 
-The Tag Server MCP must be configured and connected in your client before running this skill. If the Tag Server tools are not available, stop and ask the user to configure it first.
+The ACP MCP server must be configured and connected in your client before running this skill. If its tools are not available, stop and ask the user to configure it first.
 
 ## Session workflow
 
 You keep **no state between sessions**. Do not write scripts. Do not create folders or subdirectories (never run `mkdir`). Resume is purely in-session, tracked in your own context:
 
-- **Local Application Isolation**: Do not query the local Laravel application database or run SQL queries. Rely solely on the Tag Server MCP.
+- **Local Application Isolation**: Do not query the local Laravel application database or run SQL queries. Rely solely on the ACP MCP server.
 - **No Artifacts**: Do not generate markdown files or artifacts for tagging summaries. Always print the tagging summary and detail tables directly to the user in the final text response.
 - **Direct Downloads**: Always download photos directly into `/tmp` as `/tmp/<photo_id>.jpg` without creating custom subdirectories (`/tmp` is guaranteed to exist on macOS/Linux).
 
@@ -83,7 +83,7 @@ This serialization is intentional. Do not optimize it away with parallel tool ca
 
 ## Error handling
 
-- 401 from the Tag Server: the auth token is missing or wrong. Tell the user, stop.
+- 401 from the ACP MCP server: the auth token is missing or wrong. Tell the user, stop.
 - 429 from the `throttle:mcp` limiter (60/min per token): back off and retry with a short sleep; never hammer.
 - JSON parse failure: retry once with a stricter prompt; on second failure surface the photo for manual tagging.
 - Unknown tag id from `assign_tags` (you sent an id not in the DB): re-call `list_tags` to refresh your map, then retry.

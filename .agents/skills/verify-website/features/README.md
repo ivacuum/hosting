@@ -73,7 +73,7 @@ Dynamic story slugs, songs, database records, pagination, query filters, and res
 ## Shared controls and supporting endpoints
 
 - [Shared interactions](shared-interactions.md) covers header/bottom navigation, breadcrumbs, pagination, keyboard reading/search/locale controls, notices, and embedded videos.
-- [Integrations](integrations.md) covers browser beacons, image resize, Instagram, Telegram, and the local MCP Tag Server.
+- [Integrations](integrations.md) covers browser beacons, image resize, Instagram, Telegram, and the local ACP MCP server.
 - [Runtime support](runtime-support.md) covers readiness, client IP, errors, manifests, service-worker limitations, icons, Livewire endpoints, Boost, and Debugbar.
 
 ## Known prerequisites and broken paths

@@ -66,7 +66,7 @@ Use the existing **Safari MCP** browser harness through the tools available to t
 
 For administration, sign in as the disposable seeded root account and follow the admin feature files. Saves often use Livewire rather than resource POST/PUT routes. Limit deletion, batch changes, template creation, and thumbnail cleanup to verification-owned fixtures in the copied app. Missing ownership fixtures, credentials, or file-picker support must be reported. Do not bypass a missing UI control by invoking an internal component method.
 
-Use a direct HTTP client for the machine contracts in [integrations](features/integrations.md) and status/header checks in [runtime support](features/runtime-support.md). That evidence does not certify a browser journey. MCP verification must target the disposable app, never the harness's configured production Tag Server.
+Use a direct HTTP client for the machine contracts in [integrations](features/integrations.md) and status/header checks in [runtime support](features/runtime-support.md). That evidence does not certify a browser journey. MCP verification must target the disposable app, never the harness's configured production ACP MCP server.
 
 For example, the account journey uses `form[action='/auth/login'] input[name='email']`, `input[name='password']`, and its `Войти` submit button, then `/my/profile` with `input[name='username']` and `Сохранить изменения`. Do not fill the hidden `mail` honeypot.
 

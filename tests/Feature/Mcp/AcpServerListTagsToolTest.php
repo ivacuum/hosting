@@ -3,13 +3,13 @@
 namespace Tests\Feature\Mcp;
 
 use App\Domain\Life\Factory\TagFactory;
-use App\Domain\Life\Mcp\Servers\TagServer;
+use App\Domain\Mcp\Servers\AcpServer;
 use App\Domain\Life\Mcp\Tools\ListTagsTool;
 use Illuminate\Foundation\Testing\DatabaseTransactions;
 use Illuminate\Testing\Fluent\AssertableJson;
 use Tests\TestCase;
 
-class TagServerListTagsToolTest extends TestCase
+class AcpServerListTagsToolTest extends TestCase
 {
     use DatabaseTransactions;
 
@@ -18,7 +18,7 @@ class TagServerListTagsToolTest extends TestCase
         TagFactory::new()->withTitle('phpunit железная дорога', 'phpunit railroad')->create();
         TagFactory::new()->withTitle('phpunit закат', 'phpunit sunset')->create();
 
-        $response = TagServer::tool(ListTagsTool::class);
+        $response = AcpServer::tool(ListTagsTool::class);
 
         $response
             ->assertOk()
