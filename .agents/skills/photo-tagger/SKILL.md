@@ -5,7 +5,7 @@ description: "Tags published photos on vacuum.name by recognizing them with a vi
 
 # Photo Tagger
 
-Your goal is to walk the catalog of published-but-untagged photos on vacuum.name, recognize each one, and attach the matching tags via the production ACP MCP server.
+Your goal is to walk the catalog of untagged photos on vacuum.name (published and hidden), recognize each one, and attach the matching tags via the production ACP MCP server.
 
 ## Prerequisites
 
@@ -25,15 +25,15 @@ Parallelism is allowed **only for downloading photo bytes**. After the download 
 
 - Never issue parallel image `read` calls, include multiple images in one vision request, or split recognition across multiple parallel subagents.
 - Never recognize several photos first and assign their tags later. Recognition and assignment form one indivisible per-photo transaction.
-- Keep exactly one active work item: `{photo_id, local_path, rel_type, slug, original_url}`. The `photo_id` must come from that work item, never from response order or memory of the previous photo.
+- Keep exactly one active work item: `{photo_id, local_path, rel_type, slug, original_url}` (`rel_type` is `rel.type` from `list-photos`). The `photo_id` must come from that work item, never from response order or memory of the previous photo.
 - Do not open the next image until the active photo has been assigned, explicitly skipped, or surfaced to the user for a decision.
-- Before calling `assign-tags`, verify that its `photo_id` equals the numeric basename of `local_path`. If they differ, stop without assigning and reconstruct the active work item from the untagged-photo record.
+- Before calling `assign-tags`, verify that its `photo_id` equals the numeric basename of `local_path`. If they differ, stop without assigning and reconstruct the active work item from the `list-photos` record.
 
 This serialization is intentional. Do not optimize it away with parallel tool calls; correctness of the photo/tag relationship is more important than recognition throughput.
 
 1. Start from the lowest untagged photo_id or use specific photo_id if provided by user.
 2. Call `list-tags` once and hold the EN+RU label set in memory. Build the list of allowed `title_en` values and the matching `id` map.
-3. Paginate `list-untagged-photos` from `<starter_id or 1>` upward until `has_more_pages` is false. Iterate the returned photos in memory.
+3. Call `list-photos` with `{untagged: true, after_id: <starter_id - 1 or 0>, limit: 50}`. For the next page, pass the returned `next_after_id` as `after_id`; stop when it is null. Paging by id is stable while you tag: photos you just tagged drop out of the filter without shifting the next page. Iterate the returned photos in memory.
 4. Download all photos directly into `/tmp` in a single parallel `curl` invocation. Always set `WaitMsBeforeAsync: 10000` on `run_command` so the download completes synchronously.
 
    **Exact `curl` command structure:**
@@ -47,7 +47,7 @@ This serialization is intentional. Do not optimize it away with parallel tool ca
   * **CRITICAL RULE**: **NEVER use the `-O` (uppercase O) flag anywhere in the `curl` command.** `-O` consumes an unmapped URL argument, which causes a fatal off-by-one misalignment across all downloaded filenames.
 5. For each photo, complete this entire transaction before proceeding to the next photo:
 
-- Set the active work item from one `list-untagged-photos` record.
+- Set the active work item from one `list-photos` record.
 - Read exactly one local image at `/tmp/<photo_id>.jpg`. Do not read `original_url` after downloading the batch, and do not read any other image in the same tool call.
 - Tag the photo using the system prompt:
   > You are tagging a personal photo from a trip/gig. `rel_type` is `{rel_type}` — if `Gig`, this is a concert photo; otherwise a travel photo.
@@ -78,7 +78,7 @@ This serialization is intentional. Do not optimize it away with parallel tool ca
 
 ## Cost notes
 
-- The corpus is ~15,000 photos and ~100 tags. Be judicious with `per_page` (50 is fine). Each photo = one model inference; warn the user before processing large batches.
+- The corpus is ~15,000 photos and ~100 tags. Be judicious with `limit` (50 is fine). Each photo = one model inference; warn the user before processing large batches.
 - `original_url` points to the original full-resolution file (up to 2000×2000). For recognition, that's overkill — the model can read the bytes as-is, but consider that you are the one paying for the fetch.
 
 ## Error handling

@@ -64,7 +64,7 @@ class AssignTagsTool extends Tool
     {
         return [
             'photo_id' => $schema->integer()
-                ->description('The photo id from list-untagged-photos.')
+                ->description('The photo id from list-photos.')
                 ->required(),
 
             'tag_ids' => $schema->array()

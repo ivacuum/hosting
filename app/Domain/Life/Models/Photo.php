@@ -26,10 +26,11 @@ use Illuminate\Database\Eloquent\Relations\MorphToMany;
  * @property Spatial\Point|null $point
  * @property PhotoStatus $status
  * @property int $views
- * @property int $altitude
- * @property int $direction
- * @property int $speed
- * @property \Carbon\CarbonImmutable $taken_at
+ * @property int|null $altitude
+ * @property int|null $direction
+ * @property int|null $speed
+ * @property-read \Carbon\CarbonImmutable|null $taken_at
+ * @property-write \DateTimeInterface|string|null $taken_at
  * @property \Carbon\CarbonImmutable $created_at
  * @property \Carbon\CarbonImmutable $updated_at
  * @property Gig|Trip $rel
@@ -149,6 +150,7 @@ class Photo extends Model
             'views' => 'int',
             'rel_id' => 'int',
             'status' => PhotoStatus::class,
+            'taken_at' => 'datetime',
             'user_id' => 'int',
         ];
     }

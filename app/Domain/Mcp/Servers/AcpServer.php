@@ -4,8 +4,8 @@ namespace App\Domain\Mcp\Servers;
 
 use App\Domain\Life\Mcp\Tools\AssignTagsTool;
 use App\Domain\Life\Mcp\Tools\CreateTagTool;
+use App\Domain\Life\Mcp\Tools\ListPhotosTool;
 use App\Domain\Life\Mcp\Tools\ListTagsTool;
-use App\Domain\Life\Mcp\Tools\ListUntaggedPhotosTool;
 use Laravel\Mcp\Server;
 use Laravel\Mcp\Server\Attributes\Instructions;
 use Laravel\Mcp\Server\Attributes\Name;
@@ -20,7 +20,7 @@ class AcpServer extends Server
     protected array $tools = [
         AssignTagsTool::class,
         CreateTagTool::class,
+        ListPhotosTool::class,
         ListTagsTool::class,
-        ListUntaggedPhotosTool::class,
     ];
 }

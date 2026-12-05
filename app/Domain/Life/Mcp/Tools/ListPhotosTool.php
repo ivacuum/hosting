@@ -1,0 +1,171 @@
+<?php
+
+namespace App\Domain\Life\Mcp\Tools;
+
+use App\Domain\Life\Models\Gig;
+use App\Domain\Life\Models\Photo;
+use App\Domain\Life\Models\Trip;
+use App\Domain\Life\PhotoStatus;
+use Illuminate\Contracts\JsonSchema\JsonSchema;
+use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\Relations\MorphTo;
+use Illuminate\Validation\Rule;
+use Laravel\Mcp\Request;
+use Laravel\Mcp\Response;
+use Laravel\Mcp\ResponseFactory;
+use Laravel\Mcp\Server\Attributes\Description;
+use Laravel\Mcp\Server\Attributes\Name;
+use Laravel\Mcp\Server\Attributes\Title;
+use Laravel\Mcp\Server\Tool;
+use Laravel\Mcp\Server\Tools\Annotations\IsReadOnly;
+
+#[Name('list-photos')]
+#[Title('List Photos')]
+#[Description('Lists photos ordered by id with optional filters. Without status, both published and hidden photos are returned. Page with after_id: pass next_after_id from the previous response until it is null. taken_at is the local wall-clock time from EXIF, without a timezone. Use original_url to download the photo.')]
+#[IsReadOnly]
+class ListPhotosTool extends Tool
+{
+    private const int DEFAULT_LIMIT = 100;
+    private const int MAX_LIMIT = 500;
+
+    /** Поле в ответе => колонка в таблице */
+    private const array METADATA_COLUMNS = [
+        'point' => 'point',
+        'taken_at' => 'taken_at',
+        'altitude_cm' => 'altitude',
+        'speed_meters_per_hour' => 'speed',
+        'direction_degrees' => 'direction',
+    ];
+
+    public function handle(Request $request): ResponseFactory
+    {
+        $validated = $request->validate([
+            'status' => ['sometimes', Rule::in(['published', 'hidden'])],
+            'untagged' => ['sometimes', 'boolean'],
+            'missing' => ['sometimes', 'array'],
+            'missing.*' => [Rule::in(array_keys(self::METADATA_COLUMNS))],
+            'after_id' => ['sometimes', 'integer', 'min:0'],
+            'limit' => ['sometimes', 'integer', 'min:1', 'max:' . self::MAX_LIMIT],
+        ]);
+
+        $limit = (int) ($validated['limit'] ?? self::DEFAULT_LIMIT);
+        $missingColumns = array_map(fn (string $field) => self::METADATA_COLUMNS[$field], $validated['missing'] ?? []);
+
+        $photos = Photo::query()
+            ->with([
+                // Ограничиваем колонки: в поездках лежат тяжелые markdown и html
+                'rel' => fn (MorphTo $morphTo) => $morphTo->constrain([
+                    Gig::class => fn (Builder $query) => $query->select(['id', 'slug', 'city_id', 'date']),
+                    Trip::class => fn (Builder $query) => $query->select(['id', 'slug', 'city_id', 'date_start', 'date_end']),
+                ]),
+                'tags' => fn ($query) => $query->select('tags.id'),
+            ])
+            ->where('id', '>', (int) ($validated['after_id'] ?? 0))
+            ->when(isset($validated['status']), fn (Builder $query) => $query->where(
+                'status',
+                $validated['status'] === 'published' ? PhotoStatus::Published : PhotoStatus::Hidden,
+            ))
+            ->when($validated['untagged'] ?? false, fn (Builder $query) => $query->whereDoesntHave('tags'))
+            ->when($missingColumns !== [], fn (Builder $query) => $query->where(function (Builder $query) use ($missingColumns) {
+                foreach ($missingColumns as $column) {
+                    $query->orWhereNull($column);
+                }
+            }))
+            ->orderBy('id')
+            ->limit($limit + 1)
+            ->get();
+
+        $hasMore = $photos->count() > $limit;
+        $photos = $photos->take($limit);
+
+        return Response::structured([
+            'photos' => $photos->map($this->photo(...))->values()->all(),
+            'next_after_id' => $hasMore ? $photos->last()->id : null,
+        ]);
+    }
+
+    #[\Override]
+    public function outputSchema(JsonSchema $schema): array
+    {
+        return [
+            'photos' => $schema->array()
+                ->items($schema->object([
+                    'id' => $schema->integer()->required(),
+                    'slug' => $schema->string()->required(),
+                    'status' => $schema->string()->enum(['published', 'hidden'])->required(),
+                    'rel' => $schema->object([
+                        'type' => $schema->string()->enum([new Trip()->getMorphClass(), new Gig()->getMorphClass()])->required(),
+                        'id' => $schema->integer()->required(),
+                        'slug' => $schema->string()->required(),
+                        'city_id' => $schema->integer()->required(),
+                        'starts_on' => $schema->string()->description('e.g. 2019-07-14')->required(),
+                        'ends_on' => $schema->string()->description('e.g. 2019-07-14')->required(),
+                    ])->required(),
+                    'point' => $schema->object([
+                        'lat' => $schema->number()->required(),
+                        'lon' => $schema->number()->required(),
+                    ])->nullable()->required(),
+                    'taken_at' => $schema->string()->description('Local time without timezone, e.g. 2019-07-14T16:20:05')->nullable()->required(),
+                    'altitude_cm' => $schema->integer()->nullable()->required(),
+                    'speed_meters_per_hour' => $schema->integer()->nullable()->required(),
+                    'direction_degrees' => $schema->integer()->nullable()->required(),
+                    'tag_ids' => $schema->array()->items($schema->integer())->required(),
+                    'original_url' => $schema->string()->required(),
+                ]))
+                ->required(),
+            'next_after_id' => $schema->integer()
+                ->description('Pass as after_id to get the next page. Null on the last page.')
+                ->nullable()
+                ->required(),
+        ];
+    }
+
+    #[\Override]
+    public function schema(JsonSchema $schema): array
+    {
+        return [
+            'status' => $schema->string()
+                ->enum(['published', 'hidden'])
+                ->description('Only photos with this status. Omit to get both.'),
+            'untagged' => $schema->boolean()
+                ->description('Only photos without tags.'),
+            'missing' => $schema->array()
+                ->items($schema->string()->enum(array_keys(self::METADATA_COLUMNS)))
+                ->description('Only photos where at least one of these fields is empty.'),
+            'after_id' => $schema->integer()
+                ->description('Only photos with a greater id. Use next_after_id from the previous page.')
+                ->default(0),
+            'limit' => $schema->integer()
+                ->description('Photos per page. Max ' . self::MAX_LIMIT . '.')
+                ->default(self::DEFAULT_LIMIT),
+        ];
+    }
+
+    private function photo(Photo $photo): array
+    {
+        $rel = $photo->rel;
+
+        return [
+            'id' => $photo->id,
+            'slug' => $photo->slug,
+            'status' => $photo->isPublished() ? 'published' : 'hidden',
+            'rel' => [
+                'type' => $photo->rel_type,
+                'id' => $rel->id,
+                'slug' => $rel->slug,
+                'city_id' => $rel->city_id,
+                'starts_on' => ($rel instanceof Gig ? $rel->date : $rel->date_start)->toDateString(),
+                'ends_on' => ($rel instanceof Gig ? $rel->date : $rel->date_end)->toDateString(),
+            ],
+            'point' => $photo->point === null
+                ? null
+                : ['lat' => (float) $photo->point->lat, 'lon' => (float) $photo->point->lon],
+            'taken_at' => $photo->taken_at?->toDateTimeLocalString(),
+            'altitude_cm' => $photo->altitude,
+            'speed_meters_per_hour' => $photo->speed,
+            'direction_degrees' => $photo->direction,
+            'tag_ids' => $photo->tags->pluck('id')->all(),
+            'original_url' => $photo->originalR2Url(),
+        ];
+    }
+}

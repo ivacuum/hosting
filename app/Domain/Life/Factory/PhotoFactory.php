@@ -17,6 +17,7 @@ class PhotoFactory
     private string|null $lon = null;
     private string|null $slug = null;
     private PhotoStatus $status = PhotoStatus::Published;
+    private string|null $takenAt = null;
 
     private int|Gig|GigFactory|null $gig = null;
     private int|Trip|TripFactory|null $trip = null;
@@ -85,6 +86,7 @@ class PhotoFactory
             default => null,
         };
         $photo->status = $this->status;
+        $photo->taken_at = $this->takenAt;
         $photo->user_id = match (true) {
             $this->user instanceof User => $this->user->id,
             is_int($this->user) => $this->user,
@@ -146,6 +148,12 @@ class PhotoFactory
     public function withTags(Tag|TagFactory ...$tags): self
     {
         return clone ($this, ['tags' => $tags]);
+    }
+
+    #[\NoDiscard]
+    public function withTakenAt(string $takenAt): self
+    {
+        return clone ($this, ['takenAt' => $takenAt]);
     }
 
     #[\NoDiscard]

@@ -1,0 +1,79 @@
+<?php
+
+namespace Tests\Feature\Mcp;
+
+use App\Domain\Life\Factory\PhotoFactory;
+use App\Domain\Life\Factory\TagFactory;
+use App\Domain\Life\Factory\TripFactory;
+use App\Domain\Life\Mcp\Tools\ListPhotosTool;
+use App\Domain\Mcp\Servers\AcpServer;
+use Illuminate\Foundation\Testing\DatabaseTransactions;
+use Tests\TestCase;
+
+class AcpServerListPhotosToolTest extends TestCase
+{
+    use DatabaseTransactions;
+
+    public function testListPhotosFiltersByTagsStatusAndMissingMetadata(): void
+    {
+        $untagged = PhotoFactory::new()->withTrip()->create();
+        $hiddenUntagged = PhotoFactory::new()->withTrip()->hidden()->create();
+        $tagged = PhotoFactory::new()->withTrip()->withTag()->create();
+        $untaggedWithTakenAt = PhotoFactory::new()->withTrip()->withTakenAt('2019-07-14 16:20:05')->create();
+        $afterId = $untagged->id - 1;
+
+        AcpServer::tool(ListPhotosTool::class, ['after_id' => $afterId, 'untagged' => true])
+            ->assertOk()
+            ->assertName('list-photos')
+            ->assertStructuredContentPath('photos.*.id', [$untagged->id, $hiddenUntagged->id, $untaggedWithTakenAt->id]);
+
+        AcpServer::tool(ListPhotosTool::class, ['after_id' => $afterId, 'untagged' => true, 'status' => 'published'])
+            ->assertStructuredContentPath('photos.*.id', [$untagged->id, $untaggedWithTakenAt->id]);
+
+        AcpServer::tool(ListPhotosTool::class, ['after_id' => $afterId, 'missing' => ['taken_at']])
+            ->assertStructuredContentPath('photos.*.id', [$untagged->id, $hiddenUntagged->id, $tagged->id]);
+    }
+
+    public function testListPhotosReturnsPhotoFieldsPageByPage(): void
+    {
+        $trip = TripFactory::new()->withDates('2019-07-13 00:00:00', '2019-07-15 00:00:00')->create();
+        $tag = TagFactory::new()->withTitle('phpunit закат', 'phpunit sunset')->create();
+        $first = PhotoFactory::new()
+            ->withTrip($trip)
+            ->withPoint('37.2886', '127.0151')
+            ->withTakenAt('2019-07-14 16:20:05')
+            ->withTag($tag)
+            ->create();
+        $second = PhotoFactory::new()->withTrip($trip)->create();
+        $third = PhotoFactory::new()->withTrip($trip)->create();
+
+        AcpServer::tool(ListPhotosTool::class, ['after_id' => $first->id - 1, 'limit' => 2])
+            ->assertOk()
+            ->assertStructuredContentPath('photos.*.id', [$first->id, $second->id])
+            ->assertStructuredContentPath('next_after_id', $second->id)
+            ->assertStructuredContentPath('photos.0', [
+                'id' => $first->id,
+                'slug' => $first->slug,
+                'status' => 'published',
+                'rel' => [
+                    'type' => $trip->getMorphClass(),
+                    'id' => $trip->id,
+                    'slug' => $trip->slug,
+                    'city_id' => $trip->city_id,
+                    'starts_on' => '2019-07-13',
+                    'ends_on' => '2019-07-15',
+                ],
+                'point' => ['lat' => 37.2886, 'lon' => 127.0151],
+                'taken_at' => '2019-07-14T16:20:05',
+                'altitude_cm' => null,
+                'speed_meters_per_hour' => null,
+                'direction_degrees' => null,
+                'tag_ids' => [$tag->id],
+                'original_url' => $first->originalR2Url(),
+            ]);
+
+        AcpServer::tool(ListPhotosTool::class, ['after_id' => $second->id, 'limit' => 2])
+            ->assertStructuredContentPath('photos.*.id', [$third->id])
+            ->assertStructuredContentPath('next_after_id', null);
+    }
+}
