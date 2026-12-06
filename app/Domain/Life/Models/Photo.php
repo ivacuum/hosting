@@ -141,7 +141,7 @@ class Photo extends Model
     {
         return $this->speed === null
             ? null
-            : (int) round($this->speed / 1000 * 3.6);
+            : (int) round($this->speed / 1000);
     }
 
     public function thumbnailUrl(): string
