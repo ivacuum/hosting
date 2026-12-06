@@ -13,7 +13,7 @@ class PhotoPointCollectionResponse implements \JsonSerializable
     /**
      * @return array{
      *     groups: list<array{0: string, 1: string, 2: string}>,
-     *     points: list<array{0: float, 1: float, 2: int, 3: string}>,
+     *     points: list<array{0: float, 1: float, 2: int, 3: string, 4: int|null}>,
      * }
      */
     #[\Override]
@@ -46,6 +46,7 @@ class PhotoPointCollectionResponse implements \JsonSerializable
                 (float) $photo->point->lon,
                 $groupIndexes[$key],
                 $photo->filename(),
+                $photo->direction,
             ];
         }
 

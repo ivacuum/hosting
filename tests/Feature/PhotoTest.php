@@ -96,7 +96,7 @@ class PhotoTest extends TestCase
         $this->getJson("photos/map?trip_id={$photo->rel_id}")
             ->assertOk()
             ->assertJsonCount(1, 'points')
-            ->assertJsonPath('points.0', [0, 15, 0, $photo->filename()]);
+            ->assertJsonPath('points.0', [0, 15, 0, $photo->filename(), null]);
     }
 
     public function testMapPointsOfAllTripsAndGigs(): void
@@ -136,6 +136,7 @@ class PhotoTest extends TestCase
 
         $firstPhoto = PhotoFactory::new()
             ->withPoint(5, 15)
+            ->withDirection(161)
             ->withSlug("{$trip->slug}/first.jpg")
             ->withTrip($trip)
             ->create();
@@ -159,8 +160,8 @@ class PhotoTest extends TestCase
                     ],
                 ],
                 'points' => [
-                    [5.0, 15.0, 0, 'first.jpg'],
-                    [5.5, 15.25, 0, 'second.jpg'],
+                    [5.0, 15.0, 0, 'first.jpg', 161],
+                    [5.5, 15.25, 0, 'second.jpg', null],
                 ],
             ]);
     }

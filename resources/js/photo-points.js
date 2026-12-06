@@ -1,6 +1,8 @@
 /** @namespace App.map.ym.ObjectManager */
 
 export default class PhotoPoints {
+  static coneIcons = new Map()
+
   static createManager(options = {}) {
     const manager = new App.map.ym.ObjectManager({
       clusterize: 1,
@@ -37,7 +39,7 @@ export default class PhotoPoints {
 
     return {
       type: 'FeatureCollection',
-      features: points.map(([lat, lon, groupIndex, filename], id) => {
+      features: points.map(([lat, lon, groupIndex, filename, direction], id) => {
         const group = groupsHtml[groupIndex]
         const file = this.escape(filename)
 
@@ -52,8 +54,27 @@ export default class PhotoPoints {
             balloonContent: `<div><a href="${group.url}#${file}">${group.caption}<br><img class="mt-1 image-200 object-cover rounded" src="${group.thumbnailFolder}/${file}" alt=""></a></div><div class="mt-1">${lat}, ${lon}</div>`,
             clusterCaption: file,
           },
+          ...(direction === null ? {} : { options: this.coneIconOptions(direction) }),
         }
       }),
+    }
+  }
+
+  /**
+   * Точка с конусом обзора в ту сторону, куда смотрела камера
+   */
+  static coneIconOptions(direction) {
+    if (!this.coneIcons.has(direction)) {
+      const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="40" height="40" viewBox="0 0 40 40"><path transform="rotate(${direction} 20 20)" d="M20 20L9.25 3.13A20 20 0 0 1 30.75 3.13Z" fill="#0e4779" fill-opacity=".4"/><circle cx="20" cy="20" r="6" fill="#fff" stroke="#0e4779" stroke-width="3"/></svg>`
+
+      this.coneIcons.set(direction, `data:image/svg+xml,${encodeURIComponent(svg)}`)
+    }
+
+    return {
+      iconLayout: 'default#image',
+      iconImageHref: this.coneIcons.get(direction),
+      iconImageSize: [40, 40],
+      iconImageOffset: [-20, -20],
     }
   }
 
