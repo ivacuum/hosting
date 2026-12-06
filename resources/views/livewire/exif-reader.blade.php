@@ -72,16 +72,10 @@
       @if($this->gpsImageDirection !== null)
         При этом камера смотрела на <span class="font-bold">{{ $this->valueForHumans('GPSImgDirection', $this->data['GPSImgDirection']) }}</span><svg class="svg-icon" viewBox="0 0 1792 1792" width="16" height="16" style="transform: rotate({{ $this->gpsImageDirection - 45 }}deg);"><path d="M103,703.4L1683,125L1104.6,1705L867.9,940.1L103,703.4z"/></svg>, если свериться с компасом <span class="text-gray-500">(0º — север, 90º — восток, 180º — юг, 270º — запад)</span>.
       @endif
-      @if(($this->data['GPSSpeed'] ?? '') && !str_starts_with($this->data['GPSSpeed'] ?? '', '0'))
-        Скорость движения во время съемки составила <span class="whitespace-nowrap"><span class="font-bold">{{ $this->valueForHumans('GPSSpeed', $this->data['GPSSpeed']) }}</span>
-        @if($this->data['GPSSpeedRef'] ?? '')
-          @switch($this->data['GPSSpeedRef'])
-            @case('K') <span class="font-bold">км/ч</span>. @break
-            @case('M') <span class="font-bold">м/ч</span>. @break
-            @case('N') <span class="font-bold">узлов</span>. @break
-          @endswitch
-        @endif
-        </span>
+      @if($this->speedInKmPerHour > 0)
+        Скорость движения во время съемки составила <span class="whitespace-nowrap font-bold">{{ ViewHelper::number($this->speedInKmPerHour) }} км/ч</span>.
+      @elseif(in_array($this->data['GPSSpeedRef'] ?? '', ['M', 'N'], true) && ($this->data['GPSSpeed'] ?? '') && !str_starts_with($this->data['GPSSpeed'], '0'))
+        Скорость движения во время съемки составила <span class="whitespace-nowrap font-bold">{{ $this->valueForHumans('GPSSpeed', $this->data['GPSSpeed']) }} {{ $this->data['GPSSpeedRef'] === 'M' ? 'миль/ч' : 'узлов' }}</span>.
       @endif
     </div>
 

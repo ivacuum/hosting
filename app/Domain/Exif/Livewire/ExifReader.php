@@ -5,6 +5,7 @@ namespace App\Domain\Exif\Livewire;
 use App\Domain\Exif\DivideExifValueAction;
 use App\Domain\Exif\GetExifValueForHumansAction;
 use App\Domain\Exif\GetPointFromGpsDataAction;
+use App\Domain\Exif\GetSpeedInMetersPerHourFromGpsDataAction;
 use App\Domain\Exif\GetTakenAtFromExifDataAction;
 use App\Domain\Exif\Jobs\DeleteTempLivewireFileJob;
 use App\Domain\Exif\RateLimit\ExifReaderRateLimiter;
@@ -31,6 +32,7 @@ class ExifReader extends Component
     public int $size = 0;
     public int $width = 0;
     public int $height = 0;
+    public int|null $speedInKmPerHour = null;
     public int|null $gpsImageDirection = null;
     public bool $read = false;
     public array $data = [];
@@ -45,6 +47,7 @@ class ExifReader extends Component
 
     public function submit(
         GetPointFromGpsDataAction $getPointFromGpsData,
+        GetSpeedInMetersPerHourFromGpsDataAction $getSpeedInMetersPerHourFromGpsData,
         GetTakenAtFromExifDataAction $getTakenAtFromExifData,
         ReadExifDataAction $readExifData,
         ExifReaderRateLimiter $rateLimiter,
@@ -76,6 +79,8 @@ class ExifReader extends Component
             $this->lon = $point?->lon;
             $gpsImageDirection = app(DivideExifValueAction::class)->execute($this->data['GPSImgDirection'] ?? '');
             $this->gpsImageDirection = $gpsImageDirection === null ? null : (int) $gpsImageDirection;
+            $speedInMetersPerHour = $getSpeedInMetersPerHourFromGpsData->execute($this->data);
+            $this->speedInKmPerHour = $speedInMetersPerHour === null ? null : (int) round($speedInMetersPerHour / 1000);
 
             unset(
                 $this->data['COMPUTED'],
@@ -92,6 +97,7 @@ class ExifReader extends Component
             $this->data = [];
             $this->date = null;
             $this->size = $this->width = $this->height = 0;
+            $this->speedInKmPerHour = null;
             $this->gpsImageDirection = null;
         }
 
@@ -120,6 +126,7 @@ class ExifReader extends Component
         $this->date = null;
         $this->read = false;
         $this->size = $this->width = $this->height = 0;
+        $this->speedInKmPerHour = null;
         $this->gpsImageDirection = null;
     }
 }

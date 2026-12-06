@@ -123,4 +123,23 @@ class ExifReaderTest extends TestCase
             ->call('submit')
             ->assertSet('date', CarbonImmutable::make('2024-09-21 17:23:31'));
     }
+
+    public function testIphoneSpeedIsReadAsMetersPerSecond(): void
+    {
+        \Queue::fake([DeleteTempLivewireFileJob::class]);
+        \Storage::fake(FileUploadConfiguration::disk());
+
+        $this->mock(ReadRawExifDataAction::class)
+            ->expects('execute')
+            ->andReturn([
+                'Make' => 'Apple',
+                'GPSSpeed' => '19217/100',
+                'GPSSpeedRef' => 'K',
+            ]);
+
+        \Livewire::test(ExifReader::class)
+            ->set('image', UploadedFile::fake()->image('exif.jpg'))
+            ->call('submit')
+            ->assertSet('speedInKmPerHour', 692);
+    }
 }
