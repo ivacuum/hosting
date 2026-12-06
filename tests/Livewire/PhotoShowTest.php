@@ -34,7 +34,13 @@ class PhotoShowTest extends TestCase
 
     public function testPhotoPageRendersLivewireComponent(): void
     {
-        $photo = PhotoFactory::new()->withTrip()->create();
+        $photo = PhotoFactory::new()
+            ->withTrip()
+            ->withTakenAt('2019-10-26 13:18:31')
+            ->withAltitude(226_400)
+            ->withSpeed(36_000)
+            ->withDirection(161)
+            ->create();
 
         $this->get("photos/{$photo->id}")
             ->assertOk()

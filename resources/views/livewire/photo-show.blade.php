@@ -46,7 +46,11 @@
 
       <div class="flex flex-wrap gap-2 md:gap-0 md:flex-col mt-1 md:mt-4">
         <div class="text-gray-500">@lang('Дата снимка')</div>
-        <div>{{ $photo->isGig() ? $photo->rel->shortDate() : $photo->rel->period() }} {{ $photo->rel->year }}</div>
+        @if ($photo->taken_at)
+          <div>{{ $photo->taken_at->isoFormat('LL') }}</div>
+        @else
+          <div>{{ $photo->isGig() ? $photo->rel->shortDate() : $photo->rel->period() }} {{ $photo->rel->year }}</div>
+        @endif
       </div>
 
       <div class="mt-4">
@@ -59,6 +63,24 @@
         <div><a class="link lowercase" href="{{ to('photos/cities/{city}', $photo->rel->city->slug) }}">#{{ $photo->rel->city->title }}</a></div>
         <div><a class="link lowercase" href="{{ to('photos/countries/{country}', $photo->rel->city->country->slug) }}">#{{ $photo->rel->city->country->title }}</a></div>
       </div>
+
+      @if ($photo->altitude !== null || $photo->speedInKmPerHour() > 0 || $photo->direction !== null)
+        <div class="mt-4">
+          <div class="text-gray-500">@lang('Съемка')</div>
+          @if ($photo->altitude !== null)
+            <div>{{ __('Высота :altitude м', ['altitude' => ViewHelper::number($photo->altitudeInMeters())]) }}</div>
+          @endif
+          @if ($photo->direction !== null)
+            <div>
+              {{ App\Domain\Spatial\CompassDirection::fromDegrees($photo->direction)->cameraFacing() }}
+              <span class="inline-flex align-text-bottom text-gray-500" style="transform: rotate({{ $photo->direction }}deg)">@svg(view-cone)</span>
+            </div>
+          @endif
+          @if ($photo->speedInKmPerHour() > 0)
+            <div>{{ __('Скорость :speed км/ч', ['speed' => ViewHelper::number($photo->speedInKmPerHour())]) }}</div>
+          @endif
+        </div>
+      @endif
 
       @if (count($photo->tags))
         <div class="mt-4">
