@@ -166,7 +166,7 @@ class PhotoSeeder extends Seeder
             ->withTakenAt('2019-07-13 13:56:52')
             ->withPoint('37.286144', '127.027419')
             ->withAltitude(6695)
-            ->withSpeed(1450)
+            ->withSpeed(5220)
             ->withDirection(152)
             ->create();
 
@@ -175,7 +175,7 @@ class PhotoSeeder extends Seeder
             ->withTakenAt('2019-07-13 14:03:00')
             ->withPoint('37.28655', '127.030931')
             ->withAltitude(7182)
-            ->withSpeed(240)
+            ->withSpeed(864)
             ->withDirection(212)
             ->create();
 
@@ -220,7 +220,7 @@ class PhotoSeeder extends Seeder
             ->withTakenAt('2019-07-14 16:05:20')
             ->withPoint('37.286675', '127.027108')
             ->withAltitude(6625)
-            ->withSpeed(240)
+            ->withSpeed(864)
             ->withDirection(79)
             ->create();
 
@@ -238,7 +238,7 @@ class PhotoSeeder extends Seeder
             ->withTakenAt('2019-07-14 16:07:15')
             ->withPoint('37.287103', '127.026794')
             ->withAltitude(7408)
-            ->withSpeed(680)
+            ->withSpeed(2448)
             ->withDirection(315)
             ->create();
 
@@ -292,7 +292,7 @@ class PhotoSeeder extends Seeder
             ->withTakenAt('2019-07-14 16:15:46')
             ->withPoint('37.287511', '127.026108')
             ->withAltitude(7289)
-            ->withSpeed(200)
+            ->withSpeed(720)
             ->withDirection(288)
             ->create();
 
@@ -310,7 +310,7 @@ class PhotoSeeder extends Seeder
             ->withTakenAt('2019-07-14 16:20:05')
             ->withPoint('37.288617', '127.024881')
             ->withAltitude(7861)
-            ->withSpeed(240)
+            ->withSpeed(864)
             ->withDirection(161)
             ->create();
     }

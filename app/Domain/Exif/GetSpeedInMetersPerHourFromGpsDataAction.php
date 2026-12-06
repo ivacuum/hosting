@@ -18,6 +18,13 @@ class GetSpeedInMetersPerHourFromGpsDataAction
 
         $speed = $this->divideExifValue->execute($exifData['GPSSpeed'], precision: 3);
 
-        return $speed === null ? null : (int) round($speed * 1000);
+        if ($speed === null) {
+            return null;
+        }
+
+        // iPhone пишет скорость в м/с, хотя GPSSpeedRef = K обозначает км/ч
+        $metersPerHourInUnit = ($exifData['Make'] ?? null) === 'Apple' ? 3600 : 1000;
+
+        return (int) round($speed * $metersPerHourInUnit);
     }
 }
