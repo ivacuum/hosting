@@ -6,6 +6,6 @@
 
 ## Alternatives: A list of options considered, along with pros and cons for each one.
 
-## Status: Whether the decision is proposed, accepted, or deprecated.
+## Status: Whether the decision is proposed, accepted, implemented, or deprecated.
 
 ## Consequences: The impact of the decision, both positive and negative.
