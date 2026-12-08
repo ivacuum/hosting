@@ -34,6 +34,20 @@ class AcpServerListPhotosToolTest extends TestCase
             ->assertStructuredContentPath('photos.*.id', [$untagged->id, $hiddenUntagged->id, $tagged->id]);
     }
 
+    public function testListPhotosNearPlace(): void
+    {
+        $fortressGate = PhotoFactory::new()->withTrip()->withPoint('37.2873', '127.0262')->create();
+        $oneAndHalfKilometersSouth = PhotoFactory::new()->withTrip()->withPoint('37.2740', '127.0260')->create();
+        $onAnotherTripNearby = PhotoFactory::new()->withTrip()->withPoint('37.2880', '127.0255')->create();
+
+        AcpServer::tool(ListPhotosTool::class, [
+            'after_id' => $fortressGate->id - 1,
+            'near' => ['lat' => 37.2875, 'lon' => 127.0260, 'radius_km' => 1],
+        ])
+            ->assertOk()
+            ->assertStructuredContentPath('photos.*.id', [$fortressGate->id, $onAnotherTripNearby->id]);
+    }
+
     public function testListPhotosReturnsPhotoFieldsPageByPage(): void
     {
         $trip = TripFactory::new()->withDates('2019-07-13 00:00:00', '2019-07-15 00:00:00')->create();

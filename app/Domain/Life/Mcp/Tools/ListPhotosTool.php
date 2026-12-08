@@ -7,6 +7,8 @@ use App\Domain\Life\Models\Photo;
 use App\Domain\Life\Models\Trip;
 use App\Domain\Life\PhotoMetadataField;
 use App\Domain\Life\PhotoStatus;
+use App\Domain\Life\Scope\PhotoNearScope;
+use App\Domain\Spatial\Point;
 use Illuminate\Contracts\JsonSchema\JsonSchema;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Relations\MorphTo;
@@ -22,12 +24,13 @@ use Laravel\Mcp\Server\Tools\Annotations\IsReadOnly;
 
 #[Name('list-photos')]
 #[Title('List Photos')]
-#[Description('Lists photos ordered by id with optional filters. Without status, both published and hidden photos are returned. Page with after_id: pass next_after_id from the previous response until it is null. taken_at is the local wall-clock time from EXIF, without a timezone. Use original_url to download the photo.')]
+#[Description('Lists photos ordered by id with optional filters. Without status, both published and hidden photos are returned. near finds photos taken within radius_km of a place, whichever trip or gig they belong to. Page with after_id: pass next_after_id from the previous response until it is null. taken_at is the local wall-clock time from EXIF, without a timezone. Use original_url to download the photo.')]
 #[IsReadOnly]
 class ListPhotosTool extends Tool
 {
     private const int DEFAULT_LIMIT = 100;
     private const int MAX_LIMIT = 500;
+    private const int MAX_RADIUS_KM = 50;
 
     public function handle(Request $request): ResponseFactory
     {
@@ -36,11 +39,18 @@ class ListPhotosTool extends Tool
             'untagged' => ['sometimes', 'boolean'],
             'missing' => ['sometimes', 'array'],
             'missing.*' => [Rule::enum(PhotoMetadataField::class)],
+            'near' => ['sometimes', 'array:lat,lon,radius_km'],
+            'near.lat' => ['required_with:near', 'numeric', 'between:-90,90'],
+            'near.lon' => ['required_with:near', 'numeric', 'between:-180,180'],
+            'near.radius_km' => ['required_with:near', 'numeric', 'gt:0', 'max:' . self::MAX_RADIUS_KM],
             'after_id' => ['sometimes', 'integer', 'min:0'],
             'limit' => ['sometimes', 'integer', 'min:1', 'max:' . self::MAX_LIMIT],
         ]);
 
         $limit = (int) ($validated['limit'] ?? self::DEFAULT_LIMIT);
+        $nearCenter = isset($validated['near'])
+            ? new Point((string) $validated['near']['lat'], (string) $validated['near']['lon'])
+            : null;
         $missingColumns = array_map(fn (string $field) => PhotoMetadataField::from($field)->column(), $validated['missing'] ?? []);
 
         $photos = Photo::query()
@@ -63,6 +73,7 @@ class ListPhotosTool extends Tool
                     $query->orWhereNull($column);
                 }
             }))
+            ->tap(new PhotoNearScope($nearCenter, (float) ($validated['near']['radius_km'] ?? 0)))
             ->orderBy('id')
             ->limit($limit + 1)
             ->get();
@@ -124,6 +135,11 @@ class ListPhotosTool extends Tool
             'missing' => $schema->array()
                 ->items($schema->string()->enum(array_column(PhotoMetadataField::cases(), 'value')))
                 ->description('Only photos where at least one of these fields is empty.'),
+            'near' => $schema->object([
+                'lat' => $schema->number()->required(),
+                'lon' => $schema->number()->required(),
+                'radius_km' => $schema->number()->description('Max ' . self::MAX_RADIUS_KM . '.')->required(),
+            ])->description('Only photos taken within radius_km of this place.'),
             'after_id' => $schema->integer()
                 ->description('Only photos with a greater id. Use next_after_id from the previous page.')
                 ->default(0),
