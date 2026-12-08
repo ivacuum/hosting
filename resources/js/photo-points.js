@@ -7,6 +7,8 @@ export default class PhotoPoints {
     const manager = new App.map.ym.ObjectManager({
       clusterize: 1,
       gridSize: 64,
+      // Ближе этого масштаба видна каждая фотка со своим конусом обзора
+      maxZoom: 15,
       ...options,
     })
 

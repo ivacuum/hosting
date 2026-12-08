@@ -17,6 +17,7 @@ export default class PhotosMap {
         const manager = PhotoPoints.createManager({
           clusterize: data.clusterize,
           gridSize: data.clusterSize,
+          ...(data.clusterMaxZoom ? { maxZoom: Number(data.clusterMaxZoom) } : {}),
         })
 
         App.map.map.geoObjects.add(manager)

@@ -12,5 +12,6 @@
   data-zoom="{{ $photo !== null ? 17 : Request::input('zoom', 4) }}"
   data-clusterize="{{ Request::input('clusterize', 1) }}"
   data-cluster-size="{{ Request::input('cluster-size', 64) }}"
+  data-cluster-max-zoom="{{ Request::input('cluster-max-zoom') }}"
 ></div>
 @endsection
