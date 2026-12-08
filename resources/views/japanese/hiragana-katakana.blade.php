@@ -250,6 +250,7 @@ document.addEventListener('alpine:init', () => {
     answer: '',
     answered: 0,
     question: '',
+    items: [], // { question, answer, shown } для каждого тренируемого слога
     elements: @js($elements),
     answerIndex: 2,
     whatToTrain: 0, // 0: hiragana, 1: katakana, 2: both
@@ -332,12 +333,11 @@ document.addEventListener('alpine:init', () => {
       this.clearInput()
       this.answerVisible = false
 
-      const el = this.pickRandom()
+      const item = this.pickNext()
 
-      this.question = this.whatToTrain === 2
-        ? el[this.randomInt(2)]
-        : el[this.whatToTrain]
-      this.answer = el[this.answerIndex]
+      item.shown++
+      this.question = item.question
+      this.answer = item.answer
     },
 
     pick() {
@@ -345,17 +345,33 @@ document.addEventListener('alpine:init', () => {
       this.scrollToTop()
     },
 
-    pickRandom() {
-      const el = this.picked[this.randomInt(this.picked.length)]
+    // Из ⌈ln k⌉ случайных слогов выбирает тот, что показывался реже всех.
+    // Выравнивает частоту показов, но, в отличие от колоды, не дает угадать следующий слог методом исключения.
+    // Текущий слог исключается вместе с его парой из другой азбуки: после あ не будет ни あ, ни ア.
+    pickNext() {
+      const candidates = this.items.filter((item) => item.answer !== this.answer)
+      let best = candidates[this.randomInt(candidates.length)]
 
-      if (this.picked.length > 1 && (el[0] === this.question || el[1] === this.question)) {
-        return this.pickRandom()
+      for (let i = 1; i < Math.ceil(Math.log(this.items.length)); i++) {
+        const candidate = candidates[this.randomInt(candidates.length)]
+
+        if (candidate.shown < best.shown) {
+          best = candidate
+        }
       }
 
-      return el
+      return best
     },
 
     practice() {
+      const syllabaries = this.whatToTrain === 2 ? [0, 1] : [this.whatToTrain]
+
+      this.items = this.picked.flatMap((el) => syllabaries.map((syllabary) => ({
+        question: el[syllabary],
+        answer: el[this.answerIndex],
+        shown: 0,
+      })))
+      this.answer = ''
       this.stage = 'practice'
       this.answered = 0
       this.beacon('Started')
