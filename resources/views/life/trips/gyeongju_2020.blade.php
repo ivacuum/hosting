@@ -198,7 +198,7 @@
 @ru
   <p>Дятел. На видео слышно как стучит.</p>
 @endru
-<livewire:youtube title="Woodpecker at Gyoengju, Korea, January 2020" v="I1Fb1Jhakhc"/>
+<livewire:youtube title="Woodpecker at Gyeongju, Korea, January 2020" v="I1Fb1Jhakhc"/>
 @include('tpl.pic-2x', ['pic' => 'IMG_5152.jpg'])
 
 @ru
