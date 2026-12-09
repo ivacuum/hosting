@@ -26,7 +26,7 @@ class CreateGigTool extends Tool
         $validated = $request->validate([
             'artist_id' => ['required', 'integer', Rule::exists(Artist::class, 'id')],
             'city_id' => ['required', 'integer', Rule::exists(City::class, 'id')],
-            'slug' => [...LifeSlug::rules(new Gig), 'max:255', 'regex:/^[a-z0-9.-]+$/'],
+            'slug' => [...LifeSlug::rules(new Gig), 'max:255', 'regex:/^[a-z0-9._-]+$/'],
             'date' => ['required', 'date_format:Y-m-d'],
             'title_ru' => ['nullable', 'string', 'max:255'],
             'title_en' => ['nullable', 'string', 'max:255'],

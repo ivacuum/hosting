@@ -22,7 +22,7 @@ class AcpServerCreateGigToolTest extends TestCase
         AcpServer::tool(CreateGigTool::class, [
             'artist_id' => $artist->id,
             'city_id' => $city->id,
-            'slug' => 'phpunit-gig.2019.spb',
+            'slug' => 'phpunit_gig.2019.spb',
             'date' => '2019-07-28',
         ])
             ->assertOk()
@@ -31,7 +31,7 @@ class AcpServerCreateGigToolTest extends TestCase
                 ->has('id')
                 ->where('artist_id', $artist->id)
                 ->where('city_id', $city->id)
-                ->where('slug', 'phpunit-gig.2019.spb')
+                ->where('slug', 'phpunit_gig.2019.spb')
                 ->where('title_ru', 'phpunit Rammstein')
                 ->where('title_en', 'phpunit Rammstein')
                 ->where('date', '2019-07-28')
@@ -40,7 +40,7 @@ class AcpServerCreateGigToolTest extends TestCase
 
         $this->assertDatabaseHas('gigs', [
             'artist_id' => $artist->id,
-            'slug' => 'phpunit-gig.2019.spb',
+            'slug' => 'phpunit_gig.2019.spb',
             'status' => GigStatus::Hidden->value,
         ]);
     }
