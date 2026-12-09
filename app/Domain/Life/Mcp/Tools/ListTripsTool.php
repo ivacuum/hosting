@@ -24,7 +24,21 @@ class ListTripsTool extends Tool
         $trips = Trip::query()
             ->tap(new TripOfAdminScope)
             ->orderBy('date_start')
-            ->get(['id', 'city_id', 'slug', 'title_ru', 'title_en', 'date_start', 'date_end', 'status'])
+            ->get([
+                'id',
+                'city_id',
+                'slug',
+                'title_ru',
+                'title_en',
+                'date_start',
+                'date_end',
+                'status',
+                'meta_title_ru',
+                'meta_title_en',
+                'meta_description_ru',
+                'meta_description_en',
+                'meta_image',
+            ])
             ->map(fn (Trip $trip) => [
                 'id' => $trip->id,
                 'city_id' => $trip->city_id,
@@ -34,6 +48,11 @@ class ListTripsTool extends Tool
                 'starts_on' => $trip->date_start->toDateString(),
                 'ends_on' => $trip->date_end->toDateString(),
                 'status' => mb_strtolower($trip->status->name),
+                'meta_title_ru' => $trip->meta_title_ru,
+                'meta_title_en' => $trip->meta_title_en,
+                'meta_description_ru' => $trip->meta_description_ru,
+                'meta_description_en' => $trip->meta_description_en,
+                'meta_image' => $trip->meta_image,
             ]);
 
         return Response::structured([
@@ -52,6 +71,11 @@ class ListTripsTool extends Tool
                     'city_id' => $schema->integer()->required(),
                     'ends_on' => $schema->string()->description('e.g. 2019-07-14')->required(),
                     'id' => $schema->integer()->required(),
+                    'meta_description_en' => $schema->string()->description('Search engine and link preview description. Empty when not written yet.')->required(),
+                    'meta_description_ru' => $schema->string()->description('Search engine and link preview description. Empty when not written yet.')->required(),
+                    'meta_image' => $schema->string()->description('Link preview image: a photo file name like IMG_1234.jpg within the trip, or a full URL. Empty when not set.')->required(),
+                    'meta_title_en' => $schema->string()->description('Page title override. Empty means the title is built from title_en, dates and photo count.')->required(),
+                    'meta_title_ru' => $schema->string()->description('Page title override. Empty means the title is built from title_ru, dates and photo count.')->required(),
                     'slug' => $schema->string()->required(),
                     'starts_on' => $schema->string()->description('e.g. 2019-07-14')->required(),
                     'status' => $schema->string()

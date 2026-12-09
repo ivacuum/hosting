@@ -14,13 +14,14 @@ class AcpServerListTripsToolTest extends TestCase
 
     public function testListTripsOfOwnerOnly(): void
     {
-        TripFactory::new()->withSlug('phpunit-owner-trip')->create();
+        TripFactory::new()->withSlug('phpunit-owner-trip')->withMetaImage('IMG_4242.jpg')->create();
         TripFactory::new()->withSlug('phpunit-guest-trip')->withUser()->create();
 
         AcpServer::tool(ListTripsTool::class)
             ->assertOk()
             ->assertName('list-trips')
             ->assertSee('phpunit-owner-trip')
+            ->assertSee('IMG_4242.jpg')
             ->assertDontSee('phpunit-guest-trip');
     }
 }
