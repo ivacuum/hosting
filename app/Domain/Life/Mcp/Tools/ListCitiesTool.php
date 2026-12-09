@@ -9,10 +9,12 @@ use Laravel\Mcp\Server\Attributes\Description;
 use Laravel\Mcp\Server\Attributes\Name;
 use Laravel\Mcp\Server\Attributes\Title;
 use Laravel\Mcp\Server\Tool;
+use Laravel\Mcp\Server\Tools\Annotations\IsReadOnly;
 
 #[Name('list-cities')]
 #[Title('List Cities')]
 #[Description('Returns all cities. Every trip and gig belongs to one city, every city to one country (country_id matches id from list-countries). The list is bilingual (title_ru / title_en). slug is the URL part of the public city page.')]
+#[IsReadOnly]
 class ListCitiesTool extends Tool
 {
     public function handle()
