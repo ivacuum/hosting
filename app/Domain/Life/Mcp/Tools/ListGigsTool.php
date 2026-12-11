@@ -4,6 +4,7 @@ namespace App\Domain\Life\Mcp\Tools;
 
 use App\Domain\Life\GigStatus;
 use App\Domain\Life\Models\Gig;
+use App\Domain\Mcp\McpEnum;
 use Illuminate\Contracts\JsonSchema\JsonSchema;
 use Laravel\Mcp\Response;
 use Laravel\Mcp\Server\Attributes\Description;
@@ -43,7 +44,7 @@ class ListGigsTool extends Tool
                 'title_ru' => $gig->title_ru,
                 'title_en' => $gig->title_en,
                 'date' => $gig->date->toDateString(),
-                'status' => mb_strtolower($gig->status->name),
+                'status' => McpEnum::value($gig->status),
                 'meta_description_ru' => $gig->meta_description_ru,
                 'meta_description_en' => $gig->meta_description_en,
                 'meta_image' => $gig->meta_image,
@@ -71,7 +72,7 @@ class ListGigsTool extends Tool
                     'meta_image' => $schema->string()->description('Link preview image URL. Empty when not set.')->required(),
                     'slug' => $schema->string()->required(),
                     'status' => $schema->string()
-                        ->enum(array_map(fn (GigStatus $status) => mb_strtolower($status->name), GigStatus::cases()))
+                        ->enum(McpEnum::values(GigStatus::class))
                         ->required(),
                     'title_en' => $schema->string()->required(),
                     'title_ru' => $schema->string()->required(),

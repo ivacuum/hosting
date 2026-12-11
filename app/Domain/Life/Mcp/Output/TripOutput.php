@@ -4,6 +4,7 @@ namespace App\Domain\Life\Mcp\Output;
 
 use App\Domain\Life\Models\Trip;
 use App\Domain\Life\TripStatus;
+use App\Domain\Mcp\McpEnum;
 use Illuminate\Contracts\JsonSchema\JsonSchema;
 
 class TripOutput
@@ -18,7 +19,7 @@ class TripOutput
             'title_en' => $trip->title_en,
             'date_start' => $trip->date_start->toDateTimeLocalString(),
             'date_end' => $trip->date_end->toDateTimeLocalString(),
-            'status' => mb_strtolower($trip->status->name),
+            'status' => McpEnum::value($trip->status),
             'meta_description_ru' => $trip->meta_description_ru,
             'meta_description_en' => $trip->meta_description_en,
             'meta_image' => $trip->meta_image,
@@ -37,7 +38,7 @@ class TripOutput
             'meta_image' => $schema->string()->description('Link preview image: a photo file name like IMG_1234.jpg within the trip, or a full URL. Empty when not set.')->required(),
             'slug' => $schema->string()->required(),
             'status' => $schema->string()
-                ->enum(array_map(fn (TripStatus $status) => mb_strtolower($status->name), TripStatus::cases()))
+                ->enum(McpEnum::values(TripStatus::class))
                 ->required(),
             'title_en' => $schema->string()->required(),
             'title_ru' => $schema->string()->required(),

@@ -8,6 +8,7 @@ use App\Domain\Life\Models\Trip;
 use App\Domain\Life\PhotoMetadataField;
 use App\Domain\Life\PhotoStatus;
 use App\Domain\Life\Scope\PhotoNearScope;
+use App\Domain\Mcp\McpEnum;
 use App\Domain\Spatial\Point;
 use Illuminate\Contracts\JsonSchema\JsonSchema;
 use Illuminate\Database\Eloquent\Builder;
@@ -35,7 +36,7 @@ class ListPhotosTool extends Tool
     public function handle(Request $request): ResponseFactory
     {
         $validated = $request->validate([
-            'status' => ['sometimes', Rule::in(['published', 'hidden'])],
+            'status' => ['sometimes', Rule::in(McpEnum::values(PhotoStatus::class))],
             'untagged' => ['sometimes', 'boolean'],
             'missing' => ['sometimes', 'array'],
             'missing.*' => [Rule::enum(PhotoMetadataField::class)],
@@ -63,10 +64,7 @@ class ListPhotosTool extends Tool
                 'tags' => fn ($query) => $query->select('tags.id'),
             ])
             ->where('id', '>', (int) ($validated['after_id'] ?? 0))
-            ->when(isset($validated['status']), fn (Builder $query) => $query->where(
-                'status',
-                $validated['status'] === 'published' ? PhotoStatus::Published : PhotoStatus::Hidden,
-            ))
+            ->when(isset($validated['status']), fn (Builder $query) => $query->where('status', McpEnum::from(PhotoStatus::class, $validated['status'])))
             ->when($validated['untagged'] ?? false, fn (Builder $query) => $query->whereDoesntHave('tags'))
             ->when($missingColumns !== [], fn (Builder $query) => $query->where(function (Builder $query) use ($missingColumns) {
                 foreach ($missingColumns as $column) {
@@ -95,7 +93,7 @@ class ListPhotosTool extends Tool
                 ->items($schema->object([
                     'id' => $schema->integer()->required(),
                     'slug' => $schema->string()->required(),
-                    'status' => $schema->string()->enum(['published', 'hidden'])->required(),
+                    'status' => $schema->string()->enum(McpEnum::values(PhotoStatus::class))->required(),
                     'rel' => $schema->object([
                         'type' => $schema->string()->enum([new Trip()->getMorphClass(), new Gig()->getMorphClass()])->required(),
                         'id' => $schema->integer()->required(),
@@ -128,7 +126,7 @@ class ListPhotosTool extends Tool
     {
         return [
             'status' => $schema->string()
-                ->enum(['published', 'hidden'])
+                ->enum(McpEnum::values(PhotoStatus::class))
                 ->description('Only photos with this status. Omit to get both.'),
             'untagged' => $schema->boolean()
                 ->description('Only photos without tags.'),
@@ -156,7 +154,7 @@ class ListPhotosTool extends Tool
         return [
             'id' => $photo->id,
             'slug' => $photo->slug,
-            'status' => $photo->isPublished() ? 'published' : 'hidden',
+            'status' => McpEnum::value($photo->status),
             'rel' => [
                 'type' => $photo->rel_type,
                 'id' => $rel->id,

@@ -7,6 +7,7 @@ use App\Domain\Life\Models\Artist;
 use App\Domain\Life\Models\City;
 use App\Domain\Life\Models\Gig;
 use App\Domain\Life\Rule\LifeSlug;
+use App\Domain\Mcp\McpEnum;
 use Illuminate\Contracts\JsonSchema\JsonSchema;
 use Illuminate\Validation\Rule;
 use Laravel\Mcp\Request;
@@ -61,7 +62,7 @@ class CreateGigTool extends Tool
             'title_ru' => $gig->title_ru,
             'title_en' => $gig->title_en,
             'date' => $gig->date->toDateString(),
-            'status' => mb_strtolower($gig->status->name),
+            'status' => McpEnum::value($gig->status),
         ]);
     }
 
@@ -97,7 +98,7 @@ class CreateGigTool extends Tool
             'date' => $schema->string()->required(),
             'id' => $schema->integer()->required(),
             'slug' => $schema->string()->required(),
-            'status' => $schema->string()->required(),
+            'status' => $schema->string()->enum(McpEnum::values(GigStatus::class))->required(),
             'title_en' => $schema->string()->required(),
             'title_ru' => $schema->string()->required(),
         ];
