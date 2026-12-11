@@ -25,7 +25,7 @@ class CreateCityTool extends Tool
     {
         $validated = $request->validate([
             'country_id' => ['required', 'integer', Rule::exists(Country::class, 'id')],
-            'slug' => [...LifeSlug::rules(new City), 'max:255', 'regex:/^[a-z0-9-]+$/'],
+            'slug' => LifeSlug::rules(new City),
             'title_ru' => ['required', 'string', 'max:255'],
             'title_en' => ['required', 'string', 'max:255'],
             'iata' => ['nullable', 'string', 'regex:/^[A-Z]{3}$/'],

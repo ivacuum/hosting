@@ -21,7 +21,7 @@ class CreateArtistTool extends Tool
     public function handle(Request $request)
     {
         $validated = $request->validate([
-            'slug' => [...LifeSlug::rules(new Artist), 'max:255', 'regex:/^[a-z0-9-]+$/'],
+            'slug' => LifeSlug::rules(new Artist),
             'title' => ['required', 'string', 'max:255'],
         ], [
             'slug.unique' => 'This slug is already used by a city, trip, gig, or artist. Call list-artists to check whether the artist exists.',

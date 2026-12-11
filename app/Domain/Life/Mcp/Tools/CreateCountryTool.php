@@ -4,6 +4,7 @@ namespace App\Domain\Life\Mcp\Tools;
 
 use App\Domain\Life\Mcp\Output\CountryOutput;
 use App\Domain\Life\Models\Country;
+use App\Domain\Life\Rule\LifeSlug;
 use Illuminate\Contracts\JsonSchema\JsonSchema;
 use Illuminate\Validation\Rule;
 use Laravel\Mcp\Request;
@@ -21,7 +22,7 @@ class CreateCountryTool extends Tool
     public function handle(Request $request)
     {
         $validated = $request->validate([
-            'slug' => ['required', 'string', 'max:255', 'regex:/^[a-z0-9-]+$/', Rule::unique(Country::class, 'slug')],
+            'slug' => ['required', 'string', 'max:255', 'regex:' . LifeSlug::PATTERN, Rule::unique(Country::class, 'slug')],
             'title_ru' => ['required', 'string', 'max:255'],
             'title_en' => ['required', 'string', 'max:255'],
             'emoji' => ['nullable', 'string', 'max:20'],

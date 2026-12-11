@@ -61,7 +61,7 @@ class AcpCitiesTest extends TestCase
         $country = CountryFactory::new()->create();
 
         \Livewire::test(CityForm::class)
-            ->set('slug', 'phpunit slug')
+            ->set('slug', 'phpunit-slug')
             ->set('titleEn', 'phpunit en')
             ->set('titleRu', 'phpunit ru')
             ->set('countryId', $country->id)
@@ -70,7 +70,7 @@ class AcpCitiesTest extends TestCase
             ->assertRedirect('/acp/cities');
 
         $this->assertDatabaseHas('cities', [
-            'slug' => 'phpunit slug',
+            'slug' => 'phpunit-slug',
             'title_en' => 'phpunit en',
             'title_ru' => 'phpunit ru',
             'country_id' => $country->id,

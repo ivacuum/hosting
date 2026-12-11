@@ -11,12 +11,16 @@ use Illuminate\Validation\Rules\Unique;
 
 class LifeSlug
 {
+    public const string PATTERN = '/^[a-z0-9._-]+$/';
+
     public static function rules(Artist|City|Gig|Trip $model): array
     {
         return [
             'bail',
             'required',
             'string',
+            'max:255',
+            'regex:' . self::PATTERN,
             Rule::unique(Artist::class, 'slug')
                 ->when($model instanceof Artist, static fn (Unique $rule) => $rule->ignoreModel($model)),
             Rule::unique(City::class, 'slug')

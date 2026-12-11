@@ -27,7 +27,7 @@ class CreateTripTool extends Tool
     {
         $validated = $request->validate([
             'city_id' => ['required', 'integer', Rule::exists(City::class, 'id')],
-            'slug' => [...LifeSlug::rules(new Trip), 'max:255', 'regex:/^[a-z0-9.-]+$/'],
+            'slug' => LifeSlug::rules(new Trip),
             'date_start' => ['required', 'date_format:Y-m-d\TH:i:s'],
             'date_end' => ['required', 'date_format:Y-m-d\TH:i:s', 'after_or_equal:date_start'],
             'title_ru' => ['nullable', 'string', 'max:255'],
