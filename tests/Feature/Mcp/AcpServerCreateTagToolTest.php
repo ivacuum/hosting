@@ -3,8 +3,8 @@
 namespace Tests\Feature\Mcp;
 
 use App\Domain\Life\Factory\TagFactory;
-use App\Domain\Mcp\Servers\AcpServer;
 use App\Domain\Life\Mcp\Tools\CreateTagTool;
+use App\Domain\Mcp\Servers\AcpServer;
 use Illuminate\Foundation\Testing\DatabaseTransactions;
 use Tests\TestCase;
 
@@ -42,7 +42,7 @@ class AcpServerCreateTagToolTest extends TestCase
         AcpServer::tool(CreateTagTool::class, [
             'title_ru' => 'phpunit что-то-ещё',
             'title_en' => 'phpunit sunset',
-        ])->assertHasErrors();
+        ])->assertHasErrors(['A tag with this title_en already exists.']);
     }
 
     public function testCreateTagRejectsDuplicateByRuTitle(): void
@@ -52,6 +52,6 @@ class AcpServerCreateTagToolTest extends TestCase
         AcpServer::tool(CreateTagTool::class, [
             'title_ru' => 'phpunit закат',
             'title_en' => 'phpunit something-else',
-        ])->assertHasErrors();
+        ])->assertHasErrors(['A tag with this title_ru already exists.']);
     }
 }

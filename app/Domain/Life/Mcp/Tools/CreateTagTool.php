@@ -5,6 +5,7 @@ namespace App\Domain\Life\Mcp\Tools;
 use App\Domain\Life\Mcp\Output\TagOutput;
 use App\Domain\Life\Models\Tag;
 use Illuminate\Contracts\JsonSchema\JsonSchema;
+use Illuminate\Validation\Rule;
 use Laravel\Mcp\Request;
 use Laravel\Mcp\Response;
 use Laravel\Mcp\Server\Attributes\Description;
@@ -20,18 +21,12 @@ class CreateTagTool extends Tool
     public function handle(Request $request)
     {
         $validated = $request->validate([
-            'title_ru' => ['required', 'string', 'max:50'],
-            'title_en' => ['required', 'string', 'max:50'],
+            'title_ru' => ['required', 'string', 'max:50', Rule::unique(Tag::class, 'title_ru')],
+            'title_en' => ['required', 'string', 'max:50', Rule::unique(Tag::class, 'title_en')],
+        ], [
+            'title_ru.unique' => 'A tag with this title_ru already exists. Call list-tags to find its id.',
+            'title_en.unique' => 'A tag with this title_en already exists. Call list-tags to find its id.',
         ]);
-
-        $exists = Tag::query()
-            ->where('title_ru', $validated['title_ru'])
-            ->orWhere('title_en', $validated['title_en'])
-            ->exists();
-
-        if ($exists) {
-            return Response::error("A tag with title_ru=\"{$validated['title_ru']}\" or title_en=\"{$validated['title_en']}\" already exists. Call list-tags to find its id.");
-        }
 
         $tag = new Tag;
         $tag->title_en = $validated['title_en'];
