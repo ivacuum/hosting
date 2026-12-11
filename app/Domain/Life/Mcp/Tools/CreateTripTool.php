@@ -45,8 +45,8 @@ class CreateTripTool extends Tool
         $trip->status = TripStatus::Inactive;
         $trip->date_start = $validated['date_start'];
         $trip->date_end = $validated['date_end'];
-        $trip->title_en = $validated['title_en'] ?? $city->title_en;
-        $trip->title_ru = $validated['title_ru'] ?? $city->title_ru;
+        $trip->title_en = filled($validated['title_en'] ?? null) ? $validated['title_en'] : $city->title_en;
+        $trip->title_ru = filled($validated['title_ru'] ?? null) ? $validated['title_ru'] : $city->title_ru;
         $trip->save();
 
         logs()->info('mcp.trip_created', [

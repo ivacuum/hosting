@@ -22,6 +22,7 @@ class AcpServerCreateTripToolTest extends TestCase
             'slug' => 'phpunit-trip.2024.05.18',
             'date_start' => '2024-05-18T09:15:00',
             'date_end' => '2024-05-21T21:40:00',
+            'title_ru' => '',
         ])
             ->assertOk()
             ->assertName('create-trip')

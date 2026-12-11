@@ -24,6 +24,7 @@ class AcpServerCreateGigToolTest extends TestCase
             'city_id' => $city->id,
             'slug' => 'phpunit_gig.2019.spb',
             'date' => '2019-07-28T20:00:00',
+            'title_en' => '   ',
         ])
             ->assertOk()
             ->assertName('create-gig')

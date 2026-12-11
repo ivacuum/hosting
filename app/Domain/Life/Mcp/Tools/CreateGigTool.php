@@ -43,8 +43,8 @@ class CreateGigTool extends Tool
         $gig->slug = $validated['slug'];
         $gig->status = GigStatus::Hidden;
         $gig->date = $validated['date'];
-        $gig->title_en = $validated['title_en'] ?? $artist->title;
-        $gig->title_ru = $validated['title_ru'] ?? $artist->title;
+        $gig->title_en = filled($validated['title_en'] ?? null) ? $validated['title_en'] : $artist->title;
+        $gig->title_ru = filled($validated['title_ru'] ?? null) ? $validated['title_ru'] : $artist->title;
         $gig->save();
 
         logs()->info('mcp.gig_created', [
