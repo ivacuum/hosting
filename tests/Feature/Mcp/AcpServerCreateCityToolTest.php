@@ -5,7 +5,6 @@ namespace Tests\Feature\Mcp;
 use App\Domain\Life\Factory\CountryFactory;
 use App\Domain\Life\Factory\TripFactory;
 use App\Domain\Life\Mcp\Tools\CreateCityTool;
-use App\Domain\Life\Models\City;
 use App\Domain\Mcp\Servers\AcpServer;
 use Illuminate\Foundation\Testing\DatabaseTransactions;
 use Tests\TestCase;
@@ -36,13 +35,9 @@ class AcpServerCreateCityToolTest extends TestCase
                 ->where('iata', 'BEG')
                 ->where('title_ru', 'phpunit Белград')
                 ->where('title_en', 'phpunit Belgrade')
+                ->where('point', ['lat' => 44.8125, 'lon' => 20.4612])
+                ->where('hashtags', '#belgrade')
             );
-
-        $city = City::query()->where('slug', 'phpunit-city')->firstOrFail();
-
-        $this->assertSame('#belgrade', $city->hashtags);
-        $this->assertEqualsWithDelta(44.8125, (float) $city->point->lat, 0.00001);
-        $this->assertEqualsWithDelta(20.4612, (float) $city->point->lon, 0.00001);
     }
 
     public function testCreateCityRejectsSlugTakenByTrip(): void

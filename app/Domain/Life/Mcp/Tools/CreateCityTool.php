@@ -2,6 +2,7 @@
 
 namespace App\Domain\Life\Mcp\Tools;
 
+use App\Domain\Life\Mcp\Output\CityOutput;
 use App\Domain\Life\Models\City;
 use App\Domain\Life\Models\Country;
 use App\Domain\Life\Rule\LifeSlug;
@@ -54,14 +55,7 @@ class CreateCityTool extends Tool
             'slug' => $city->slug,
         ]);
 
-        return Response::structured([
-            'id' => $city->id,
-            'country_id' => $city->country_id,
-            'slug' => $city->slug,
-            'iata' => $city->iata,
-            'title_en' => $city->title_en,
-            'title_ru' => $city->title_ru,
-        ]);
+        return Response::structured(CityOutput::fromModel($city));
     }
 
     #[\Override]
@@ -94,13 +88,6 @@ class CreateCityTool extends Tool
     #[\Override]
     public function outputSchema(JsonSchema $schema): array
     {
-        return [
-            'country_id' => $schema->integer()->required(),
-            'iata' => $schema->string()->required(),
-            'id' => $schema->integer()->required(),
-            'slug' => $schema->string()->required(),
-            'title_en' => $schema->string()->required(),
-            'title_ru' => $schema->string()->required(),
-        ];
+        return CityOutput::schema($schema);
     }
 }

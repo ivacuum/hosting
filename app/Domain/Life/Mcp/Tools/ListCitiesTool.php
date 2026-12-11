@@ -2,6 +2,7 @@
 
 namespace App\Domain\Life\Mcp\Tools;
 
+use App\Domain\Life\Mcp\Output\CityOutput;
 use App\Domain\Life\Models\City;
 use Illuminate\Contracts\JsonSchema\JsonSchema;
 use Laravel\Mcp\Response;
@@ -21,18 +22,8 @@ class ListCitiesTool extends Tool
     {
         $cities = City::query()
             ->orderBy(City::titleField())
-            ->get(['id', 'country_id', 'slug', 'iata', 'title_ru', 'title_en', 'point'])
-            ->map(fn (City $city) => [
-                'id' => $city->id,
-                'country_id' => $city->country_id,
-                'slug' => $city->slug,
-                'iata' => $city->iata,
-                'title_ru' => $city->title_ru,
-                'title_en' => $city->title_en,
-                'point' => $city->point === null
-                    ? null
-                    : ['lat' => (float) $city->point->lat, 'lon' => (float) $city->point->lon],
-            ]);
+            ->get(['id', 'country_id', 'slug', 'iata', 'title_ru', 'title_en', 'point', 'hashtags'])
+            ->map(CityOutput::fromModel(...));
 
         return Response::structured([
             'cities' => $cities->all(),
@@ -46,18 +37,7 @@ class ListCitiesTool extends Tool
         return [
             'cities' => $schema->array()
                 ->description('List of cities.')
-                ->items($schema->object([
-                    'country_id' => $schema->integer()->required(),
-                    'iata' => $schema->string()->description('Airport IATA code, empty when unknown.')->required(),
-                    'id' => $schema->integer()->required(),
-                    'point' => $schema->object([
-                        'lat' => $schema->number()->required(),
-                        'lon' => $schema->number()->required(),
-                    ])->nullable()->required(),
-                    'slug' => $schema->string()->required(),
-                    'title_en' => $schema->string()->required(),
-                    'title_ru' => $schema->string()->required(),
-                ]))
+                ->items($schema->object(CityOutput::schema($schema)))
                 ->required(),
             'total' => $schema->integer()
                 ->description('Total number of cities.')
