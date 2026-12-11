@@ -50,7 +50,7 @@ class AcpServerListPhotosToolTest extends TestCase
 
     public function testListPhotosReturnsPhotoFieldsPageByPage(): void
     {
-        $trip = TripFactory::new()->withDates('2019-07-13 00:00:00', '2019-07-15 00:00:00')->create();
+        $trip = TripFactory::new()->withDates('2019-07-13 09:15:00', '2019-07-15 21:40:00')->create();
         $tag = TagFactory::new()->withTitle('phpunit закат', 'phpunit sunset')->create();
         $first = PhotoFactory::new()
             ->withTrip($trip)
@@ -74,8 +74,8 @@ class AcpServerListPhotosToolTest extends TestCase
                     'id' => $trip->id,
                     'slug' => $trip->slug,
                     'city_id' => $trip->city_id,
-                    'starts_on' => '2019-07-13',
-                    'ends_on' => '2019-07-15',
+                    'date_start' => '2019-07-13T09:15:00',
+                    'date_end' => '2019-07-15T21:40:00',
                 ],
                 'point' => ['lat' => 37.2886, 'lon' => 127.0151],
                 'taken_at' => '2019-07-14T16:20:05',

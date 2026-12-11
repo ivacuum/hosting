@@ -101,8 +101,8 @@ class ListPhotosTool extends Tool
                         'id' => $schema->integer()->required(),
                         'slug' => $schema->string()->required(),
                         'city_id' => $schema->integer()->required(),
-                        'starts_on' => $schema->string()->description('e.g. 2019-07-14')->required(),
-                        'ends_on' => $schema->string()->description('e.g. 2019-07-14')->required(),
+                        'date_start' => $schema->string()->description('Local time without timezone, e.g. 2019-07-14T09:15:00. For a gig, both dates are the gig date.')->required(),
+                        'date_end' => $schema->string()->description('Local time without timezone, e.g. 2019-07-16T21:40:00.')->required(),
                     ])->required(),
                     'point' => $schema->object([
                         'lat' => $schema->number()->required(),
@@ -162,8 +162,8 @@ class ListPhotosTool extends Tool
                 'id' => $rel->id,
                 'slug' => $rel->slug,
                 'city_id' => $rel->city_id,
-                'starts_on' => ($rel instanceof Gig ? $rel->date : $rel->date_start)->toDateString(),
-                'ends_on' => ($rel instanceof Gig ? $rel->date : $rel->date_end)->toDateString(),
+                'date_start' => ($rel instanceof Gig ? $rel->date : $rel->date_start)->toDateTimeLocalString(),
+                'date_end' => ($rel instanceof Gig ? $rel->date : $rel->date_end)->toDateTimeLocalString(),
             ],
             'point' => $photo->point === null
                 ? null
