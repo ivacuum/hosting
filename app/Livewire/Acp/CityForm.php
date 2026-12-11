@@ -3,10 +3,12 @@
 namespace App\Livewire\Acp;
 
 use App\Domain\Life\Models\City;
+use App\Domain\Life\Models\Country;
 use App\Domain\Life\Rule\LifeSlug;
 use App\Domain\Spatial\Point;
 use App\Livewire\WithCountryIds;
 use App\Livewire\WithGoto;
+use Illuminate\Validation\Rule;
 use Livewire\Attributes\Authorize;
 use Livewire\Attributes\Locked;
 use Livewire\Attributes\Validate;
@@ -20,7 +22,6 @@ class CityForm extends Component
     #[Locked]
     public int|null $id = null;
 
-    #[Validate(['required', 'integer', 'min:1'])]
     public int|null $countryId = null;
 
     #[Validate(['nullable', 'string'])]
@@ -92,6 +93,7 @@ class CityForm extends Component
     {
         return [
             'slug' => LifeSlug::rules(City::query()->find($this->id) ?? new City),
+            'countryId' => ['required', 'integer', Rule::exists(Country::class, 'id')],
         ];
     }
 }

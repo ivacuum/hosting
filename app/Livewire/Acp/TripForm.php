@@ -89,7 +89,7 @@ class TripForm extends Component
     {
         return [
             'slug' => LifeSlug::rules(Trip::query()->find($this->id) ?? new Trip),
-            'cityId' => 'required|integer|min:1',
+            'cityId' => ['required', 'integer', Rule::exists(City::class, 'id')],
             'status' => new Enum(TripStatus::class),
             'dateEnd' => 'required|date|after_or_equal:dateStart',
             'titleEn' => Rule::requiredIf($this->id !== null),

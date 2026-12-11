@@ -4,12 +4,14 @@ namespace App\Livewire\Acp;
 
 use App\Domain\Life\GigStatus;
 use App\Domain\Life\Models\Artist;
+use App\Domain\Life\Models\City;
 use App\Domain\Life\Models\Gig;
 use App\Domain\Life\Rule\LifeSlug;
 use App\Livewire\WithArtistIds;
 use App\Livewire\WithCityIds;
 use App\Livewire\WithGoto;
 use Carbon\CarbonImmutable;
+use Illuminate\Validation\Rule;
 use Livewire\Attributes\Authorize;
 use Livewire\Attributes\Locked;
 use Livewire\Attributes\Validate;
@@ -104,9 +106,9 @@ class GigForm extends Component
         return [
             'date' => 'required|date',
             'slug' => LifeSlug::rules(Gig::query()->find($this->id) ?? new Gig),
-            'cityId' => 'required|integer|min:1',
+            'cityId' => ['required', 'integer', Rule::exists(City::class, 'id')],
             'status' => 'required',
-            'artistId' => 'required|integer|min:1',
+            'artistId' => ['required', 'integer', Rule::exists(Artist::class, 'id')],
             'metaImage' => 'string',
             'metaDescriptionEn' => 'string',
             'metaDescriptionRu' => 'string',
