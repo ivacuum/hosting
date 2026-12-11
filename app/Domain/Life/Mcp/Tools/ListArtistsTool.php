@@ -2,6 +2,7 @@
 
 namespace App\Domain\Life\Mcp\Tools;
 
+use App\Domain\Life\Mcp\Output\ArtistOutput;
 use App\Domain\Life\Models\Artist;
 use Illuminate\Contracts\JsonSchema\JsonSchema;
 use Laravel\Mcp\Response;
@@ -22,11 +23,7 @@ class ListArtistsTool extends Tool
         $artists = Artist::query()
             ->orderBy('title')
             ->get(['id', 'slug', 'title'])
-            ->map(fn (Artist $artist) => [
-                'id' => $artist->id,
-                'slug' => $artist->slug,
-                'title' => $artist->title,
-            ]);
+            ->map(ArtistOutput::fromModel(...));
 
         return Response::structured([
             'artists' => $artists->all(),
@@ -40,11 +37,7 @@ class ListArtistsTool extends Tool
         return [
             'artists' => $schema->array()
                 ->description('List of artists.')
-                ->items($schema->object([
-                    'id' => $schema->integer()->required(),
-                    'slug' => $schema->string()->required(),
-                    'title' => $schema->string()->required(),
-                ]))
+                ->items($schema->object(ArtistOutput::schema($schema)))
                 ->required(),
             'total' => $schema->integer()
                 ->description('Total number of artists.')

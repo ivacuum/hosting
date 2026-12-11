@@ -2,6 +2,7 @@
 
 namespace App\Domain\Life\Mcp\Tools;
 
+use App\Domain\Life\Mcp\Output\TagOutput;
 use App\Domain\Life\Models\Tag;
 use Illuminate\Contracts\JsonSchema\JsonSchema;
 use Laravel\Mcp\Request;
@@ -43,11 +44,7 @@ class CreateTagTool extends Tool
             'title_en' => $tag->title_en,
         ]);
 
-        return Response::structured([
-            'id' => $tag->id,
-            'title_en' => $tag->title_en,
-            'title_ru' => $tag->title_ru,
-        ]);
+        return Response::structured(TagOutput::fromModel($tag));
     }
 
     #[\Override]
@@ -66,10 +63,6 @@ class CreateTagTool extends Tool
     #[\Override]
     public function outputSchema(JsonSchema $schema): array
     {
-        return [
-            'id' => $schema->integer()->required(),
-            'title_en' => $schema->string()->required(),
-            'title_ru' => $schema->string()->required(),
-        ];
+        return TagOutput::schema($schema);
     }
 }

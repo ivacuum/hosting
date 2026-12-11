@@ -2,6 +2,7 @@
 
 namespace App\Domain\Life\Mcp\Tools;
 
+use App\Domain\Life\Mcp\Output\TagOutput;
 use App\Domain\Life\Models\Tag;
 use Illuminate\Contracts\JsonSchema\JsonSchema;
 use Laravel\Mcp\Response;
@@ -20,11 +21,7 @@ class ListTagsTool extends Tool
         $tags = Tag::query()
             ->orderBy(Tag::titleField())
             ->get(['id', 'title_ru', 'title_en'])
-            ->map(fn (Tag $tag) => [
-                'id' => $tag->id,
-                'title_ru' => $tag->title_ru,
-                'title_en' => $tag->title_en,
-            ]);
+            ->map(TagOutput::fromModel(...));
 
         return Response::structured([
             'tags' => $tags->all(),
@@ -38,11 +35,7 @@ class ListTagsTool extends Tool
         return [
             'tags' => $schema->array()
                 ->description('List of available tags.')
-                ->items($schema->object([
-                    'id' => $schema->integer()->required(),
-                    'title_en' => $schema->string()->required(),
-                    'title_ru' => $schema->string()->required(),
-                ]))
+                ->items($schema->object(TagOutput::schema($schema)))
                 ->required(),
             'total' => $schema->integer()
                 ->description('Total number of available tags.')

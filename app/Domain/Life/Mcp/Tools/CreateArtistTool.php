@@ -2,6 +2,7 @@
 
 namespace App\Domain\Life\Mcp\Tools;
 
+use App\Domain\Life\Mcp\Output\ArtistOutput;
 use App\Domain\Life\Models\Artist;
 use App\Domain\Life\Rule\LifeSlug;
 use Illuminate\Contracts\JsonSchema\JsonSchema;
@@ -36,11 +37,7 @@ class CreateArtistTool extends Tool
             'slug' => $artist->slug,
         ]);
 
-        return Response::structured([
-            'id' => $artist->id,
-            'slug' => $artist->slug,
-            'title' => $artist->title,
-        ]);
+        return Response::structured(ArtistOutput::fromModel($artist));
     }
 
     #[\Override]
@@ -59,10 +56,6 @@ class CreateArtistTool extends Tool
     #[\Override]
     public function outputSchema(JsonSchema $schema): array
     {
-        return [
-            'id' => $schema->integer()->required(),
-            'slug' => $schema->string()->required(),
-            'title' => $schema->string()->required(),
-        ];
+        return ArtistOutput::schema($schema);
     }
 }
