@@ -34,6 +34,25 @@ class AcpServerListPhotosToolTest extends TestCase
             ->assertStructuredContentPath('photos.*.id', [$untagged->id, $hiddenUntagged->id, $tagged->id]);
     }
 
+    public function testListPhotosFiltersByTripGigAndTag(): void
+    {
+        $tag = TagFactory::new()->create();
+        $trip = TripFactory::new()->create();
+        $tripPhoto = PhotoFactory::new()->withTrip($trip)->create();
+        $taggedTripPhoto = PhotoFactory::new()->withTrip($trip)->withTag($tag)->create();
+        $taggedGigPhoto = PhotoFactory::new()->withGig()->withTag($tag)->create();
+        $afterId = $tripPhoto->id - 1;
+
+        AcpServer::tool(ListPhotosTool::class, ['after_id' => $afterId, 'trip_id' => $trip->id])
+            ->assertStructuredContentPath('photos.*.id', [$tripPhoto->id, $taggedTripPhoto->id]);
+
+        AcpServer::tool(ListPhotosTool::class, ['after_id' => $afterId, 'gig_id' => $taggedGigPhoto->rel_id])
+            ->assertStructuredContentPath('photos.*.id', [$taggedGigPhoto->id]);
+
+        AcpServer::tool(ListPhotosTool::class, ['after_id' => $afterId, 'tag_id' => $tag->id])
+            ->assertStructuredContentPath('photos.*.id', [$taggedTripPhoto->id, $taggedGigPhoto->id]);
+    }
+
     public function testListPhotosNearPlace(): void
     {
         $fortressGate = PhotoFactory::new()->withTrip()->withPoint('37.2873', '127.0262')->create();

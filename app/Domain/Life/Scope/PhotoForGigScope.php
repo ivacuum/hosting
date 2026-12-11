@@ -1,0 +1,21 @@
+<?php
+
+namespace App\Domain\Life\Scope;
+
+use App\Domain\Life\Models\Gig;
+use Illuminate\Database\Eloquent\Builder;
+
+class PhotoForGigScope
+{
+    public function __construct(private int|null $id = null) {}
+
+    public function __invoke(Builder $query): void
+    {
+        if ($this->id === null) {
+            return;
+        }
+
+        $query->where('rel_type', new Gig()->getMorphClass())
+            ->where('rel_id', $this->id);
+    }
+}

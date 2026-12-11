@@ -7,6 +7,9 @@ use App\Domain\Life\Models\Photo;
 use App\Domain\Life\Models\Trip;
 use App\Domain\Life\PhotoMetadataField;
 use App\Domain\Life\PhotoStatus;
+use App\Domain\Life\Scope\PhotoForGigScope;
+use App\Domain\Life\Scope\PhotoForTagScope;
+use App\Domain\Life\Scope\PhotoForTripScope;
 use App\Domain\Life\Scope\PhotoNearScope;
 use App\Domain\Mcp\McpEnum;
 use App\Domain\Spatial\Point;
@@ -37,6 +40,9 @@ class ListPhotosTool extends Tool
     {
         $validated = $request->validate([
             'status' => ['sometimes', Rule::in(McpEnum::values(PhotoStatus::class))],
+            'trip_id' => ['sometimes', 'integer'],
+            'gig_id' => ['sometimes', 'integer'],
+            'tag_id' => ['sometimes', 'integer'],
             'untagged' => ['sometimes', 'boolean'],
             'missing' => ['sometimes', 'array'],
             'missing.*' => [Rule::enum(PhotoMetadataField::class)],
@@ -65,6 +71,9 @@ class ListPhotosTool extends Tool
             ])
             ->where('id', '>', (int) ($validated['after_id'] ?? 0))
             ->when(isset($validated['status']), fn (Builder $query) => $query->where('status', McpEnum::from(PhotoStatus::class, $validated['status'])))
+            ->tap(new PhotoForTripScope($validated['trip_id'] ?? null))
+            ->tap(new PhotoForGigScope($validated['gig_id'] ?? null))
+            ->tap(new PhotoForTagScope($validated['tag_id'] ?? null))
             ->when($validated['untagged'] ?? false, fn (Builder $query) => $query->whereDoesntHave('tags'))
             ->when($missingColumns !== [], fn (Builder $query) => $query->where(function (Builder $query) use ($missingColumns) {
                 foreach ($missingColumns as $column) {
@@ -128,6 +137,12 @@ class ListPhotosTool extends Tool
             'status' => $schema->string()
                 ->enum(McpEnum::values(PhotoStatus::class))
                 ->description('Only photos with this status. Omit to get both.'),
+            'trip_id' => $schema->integer()
+                ->description('Only photos of this trip, id from list-trips.'),
+            'gig_id' => $schema->integer()
+                ->description('Only photos of this gig, id from list-gigs.'),
+            'tag_id' => $schema->integer()
+                ->description('Only photos with this tag, id from list-tags.'),
             'untagged' => $schema->boolean()
                 ->description('Only photos without tags.'),
             'missing' => $schema->array()
