@@ -23,6 +23,7 @@ The author acts as an experienced **Urban Observer**. The tone is **neutral, con
 - **Genre:** Urban exploration / Travel log / Infrastructure review.
 - **Vibe:** "How does this work?", "How much does it cost?", "Why is this here?", rather than "Look how beautiful this is."
 - **Evolution:** Consistent style since 2007.
+- **Concrete language:** Describe what is actually in the frame instead of falling back on generic filler labels.
 
 ## Usage Guide
 
@@ -120,6 +121,7 @@ IMG_1236.jpeg
 - **Image filenames:** Keep `IMG_xxxx.yyy` lines as is.
 - **No Sub-Agents:** Do not use sub-agents to describe photos. Sub-agents process images in isolation and lose the context of the whole story.
 - **One unit at a time:** Write each photo's description to the file immediately after processing it. Do NOT batch multiple writes—the process will likely hang with nothing written.
+- **Avoid boring filler words:** Never use words like `typical`, `classic`, `usual`, `ordinary`, `standard`, `familiar` (or Russian equivalents like «типичный», «классический», «обычный», «привычный», «типовой», «как обычно»). Name the concrete detail instead.
 
 ### 6. Translation & Localization
 
