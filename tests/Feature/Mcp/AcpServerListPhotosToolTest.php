@@ -102,7 +102,7 @@ class AcpServerListPhotosToolTest extends TestCase
                 'speed_meters_per_hour' => null,
                 'direction_degrees' => null,
                 'tag_ids' => [$tag->id],
-                'original_url' => $first->originalR2Url(),
+                'original_url' => $first->originalUrl(),
             ]);
 
         AcpServer::tool(ListPhotosTool::class, ['after_id' => $second->id, 'limit' => 2])

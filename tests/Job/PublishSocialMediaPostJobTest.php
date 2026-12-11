@@ -43,7 +43,7 @@ class PublishSocialMediaPostJobTest extends TestCase
 
         \Http::assertSent(static function (Request $request) {
             return $request->url() === 'https://graph.instagram.com/v23.0/me/media?access_token=token'
-                && $request['image_url'] === 'https://life-r2.ivacuum.org/test/IMG_1234.jpg'
+                && $request['image_url'] === 'https://life.ivacuum.org/test/IMG_1234.jpg'
                 && $request['caption'] === 'caption';
         });
 
@@ -108,7 +108,7 @@ class PublishSocialMediaPostJobTest extends TestCase
 
         \Http::assertSent(static function (Request $request) {
             return $request->url() === 'https://graph.instagram.com/v23.0/me/media?access_token=token'
-                && $request['image_url'] === 'https://life-r2.ivacuum.org/test/IMG_1234.jpg'
+                && $request['image_url'] === 'https://life.ivacuum.org/test/IMG_1234.jpg'
                 && $request['caption'] === 'caption';
         });
 

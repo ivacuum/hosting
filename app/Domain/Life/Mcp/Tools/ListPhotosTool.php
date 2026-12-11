@@ -186,7 +186,7 @@ class ListPhotosTool extends Tool
             'speed_meters_per_hour' => $photo->speed,
             'direction_degrees' => $photo->direction,
             'tag_ids' => $photo->tags->pluck('id')->all(),
-            'original_url' => $photo->originalR2Url(),
+            'original_url' => $photo->originalUrl(),
         ];
     }
 }
