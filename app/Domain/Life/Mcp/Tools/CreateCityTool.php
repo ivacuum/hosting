@@ -15,10 +15,12 @@ use Laravel\Mcp\Server\Attributes\Description;
 use Laravel\Mcp\Server\Attributes\Name;
 use Laravel\Mcp\Server\Attributes\Title;
 use Laravel\Mcp\Server\Tool;
+use Laravel\Mcp\Server\Tools\Annotations\IsDestructive;
 
 #[Name('create-city')]
 #[Title('Create City')]
 #[Description('Creates a new city in an existing country. Call list-cities first: use this only when the city is missing. Call list-countries for country_id, or create-country when the country is missing too. The slug must be unique across cities, trips, gigs, and artists because they share one URL space. Returns the created city.')]
+#[IsDestructive(false)]
 class CreateCityTool extends Tool
 {
     public function handle(Request $request)

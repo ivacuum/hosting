@@ -15,10 +15,12 @@ use Laravel\Mcp\Server\Attributes\Description;
 use Laravel\Mcp\Server\Attributes\Name;
 use Laravel\Mcp\Server\Attributes\Title;
 use Laravel\Mcp\Server\Tool;
+use Laravel\Mcp\Server\Tools\Annotations\IsDestructive;
 
 #[Name('create-trip')]
 #[Title('Create Trip')]
 #[Description('Creates a new trip of the site owner to an existing city. Call list-trips first: use this only when the trip is missing. Call list-cities for city_id, or create-city when the city is missing too. The trip is created inactive, so it is not public until the owner publishes it. The slug must be unique across cities, trips, gigs, and artists because they share one URL space. Returns the created trip.')]
+#[IsDestructive(false)]
 class CreateTripTool extends Tool
 {
     private const int OWNER_ID = 1;

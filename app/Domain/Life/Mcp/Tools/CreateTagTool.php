@@ -12,10 +12,12 @@ use Laravel\Mcp\Server\Attributes\Description;
 use Laravel\Mcp\Server\Attributes\Name;
 use Laravel\Mcp\Server\Attributes\Title;
 use Laravel\Mcp\Server\Tool;
+use Laravel\Mcp\Server\Tools\Annotations\IsDestructive;
 
 #[Name('create-tag')]
 #[Title('Create Tag')]
 #[Description('Creates a new tag with bilingual titles. Use only when vision recognition finds a salient concept that is not present in the list-tags vocabulary. Returns the id of the created tag, which can then be passed to assign-tags. Rejects duplicates by title_ru or title_en.')]
+#[IsDestructive(false)]
 class CreateTagTool extends Tool
 {
     public function handle(Request $request)

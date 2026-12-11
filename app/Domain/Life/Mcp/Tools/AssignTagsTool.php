@@ -12,10 +12,14 @@ use Laravel\Mcp\Server\Attributes\Description;
 use Laravel\Mcp\Server\Attributes\Name;
 use Laravel\Mcp\Server\Attributes\Title;
 use Laravel\Mcp\Server\Tool;
+use Laravel\Mcp\Server\Tools\Annotations\IsDestructive;
+use Laravel\Mcp\Server\Tools\Annotations\IsIdempotent;
 
 #[Name('assign-tags')]
 #[Title('Assign Tags')]
 #[Description('Attaches the given tag ids to the given photo. Idempotent: tags already attached are silently skipped, and the composite key on taggable prevents duplicates. Use attach semantics — already-present tags are never removed.')]
+#[IsIdempotent]
+#[IsDestructive(false)]
 class AssignTagsTool extends Tool
 {
     public function __construct(

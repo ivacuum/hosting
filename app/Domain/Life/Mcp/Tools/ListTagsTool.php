@@ -10,10 +10,12 @@ use Laravel\Mcp\Server\Attributes\Description;
 use Laravel\Mcp\Server\Attributes\Name;
 use Laravel\Mcp\Server\Attributes\Title;
 use Laravel\Mcp\Server\Tool;
+use Laravel\Mcp\Server\Tools\Annotations\IsReadOnly;
 
 #[Name('list-tags')]
 #[Title('List Tags')]
 #[Description('Returns the full controlled vocabulary of tags available for assigning to photos. Use the returned id values when calling assign-tags. The list is bilingual (title_ru / title_en).')]
+#[IsReadOnly]
 class ListTagsTool extends Tool
 {
     public function handle()

@@ -12,10 +12,12 @@ use Laravel\Mcp\Server\Attributes\Description;
 use Laravel\Mcp\Server\Attributes\Name;
 use Laravel\Mcp\Server\Attributes\Title;
 use Laravel\Mcp\Server\Tool;
+use Laravel\Mcp\Server\Tools\Annotations\IsDestructive;
 
 #[Name('create-artist')]
 #[Title('Create Artist')]
 #[Description('Creates a new artist. Call list-artists first: use this only when the artist is missing. The slug must be unique across cities, trips, gigs, and artists because they share one URL space. Returns the created artist.')]
+#[IsDestructive(false)]
 class CreateArtistTool extends Tool
 {
     public function handle(Request $request)

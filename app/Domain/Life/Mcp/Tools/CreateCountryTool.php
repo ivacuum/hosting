@@ -13,10 +13,12 @@ use Laravel\Mcp\Server\Attributes\Description;
 use Laravel\Mcp\Server\Attributes\Name;
 use Laravel\Mcp\Server\Attributes\Title;
 use Laravel\Mcp\Server\Tool;
+use Laravel\Mcp\Server\Tools\Annotations\IsDestructive;
 
 #[Name('create-country')]
 #[Title('Create Country')]
 #[Description('Creates a new country with bilingual titles. Call list-countries first: use this only when the country is missing. Rejects a duplicate slug. Returns the created country.')]
+#[IsDestructive(false)]
 class CreateCountryTool extends Tool
 {
     public function handle(Request $request)

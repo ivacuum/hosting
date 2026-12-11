@@ -14,12 +14,14 @@ use Laravel\Mcp\Server\Attributes\Description;
 use Laravel\Mcp\Server\Attributes\Name;
 use Laravel\Mcp\Server\Attributes\Title;
 use Laravel\Mcp\Server\Tool;
+use Laravel\Mcp\Server\Tools\Annotations\IsDestructive;
 use Laravel\Mcp\Server\Tools\Annotations\IsIdempotent;
 
 #[Name('update-photo-metadata')]
 #[Title('Update Photo Metadata')]
 #[Description('Fills empty EXIF metadata of photos. A field that already has a value is never overwritten, so repeating a call changes nothing. Omitted and null fields are skipped. Field names and units match list-photos.')]
 #[IsIdempotent]
+#[IsDestructive(false)]
 class UpdatePhotoMetadataTool extends Tool
 {
     private const int MAX_PHOTOS = 200;

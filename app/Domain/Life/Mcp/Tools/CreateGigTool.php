@@ -16,10 +16,12 @@ use Laravel\Mcp\Server\Attributes\Description;
 use Laravel\Mcp\Server\Attributes\Name;
 use Laravel\Mcp\Server\Attributes\Title;
 use Laravel\Mcp\Server\Tool;
+use Laravel\Mcp\Server\Tools\Annotations\IsDestructive;
 
 #[Name('create-gig')]
 #[Title('Create Gig')]
 #[Description('Creates a new gig (concert) of an existing artist in an existing city. Call list-gigs first: use this only when the gig is missing. Call list-artists and list-cities for the ids, or create-artist and create-city when they are missing too. The gig is created hidden, so it is not public until the owner publishes it. The slug must be unique across cities, trips, gigs, and artists because they share one URL space. Returns the created gig.')]
+#[IsDestructive(false)]
 class CreateGigTool extends Tool
 {
     public function handle(Request $request)
