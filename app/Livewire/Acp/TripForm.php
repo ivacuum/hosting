@@ -28,8 +28,6 @@ class TripForm extends Component
     public string|null $titleEn = '';
     public string|null $titleRu = '';
     public string|null $metaImage = '';
-    public string|null $metaTitleEn = '';
-    public string|null $metaTitleRu = '';
     public string|null $metaDescriptionEn = '';
     public string|null $metaDescriptionRu = '';
     public TripStatus $status = TripStatus::Published;
@@ -58,8 +56,6 @@ class TripForm extends Component
             $this->titleRu = $trip->title_ru;
             $this->dateStart = $trip->date_start->toDateTimeLocalString();
             $this->metaImage = $trip->meta_image;
-            $this->metaTitleEn = $trip->meta_title_en;
-            $this->metaTitleRu = $trip->meta_title_ru;
             $this->metaDescriptionEn = $trip->meta_description_en;
             $this->metaDescriptionRu = $trip->meta_description_ru;
         } else {
@@ -100,8 +96,6 @@ class TripForm extends Component
             'titleRu' => Rule::requiredIf($this->id !== null),
             'dateStart' => 'required|date',
             'metaImage' => 'string',
-            'metaTitleEn' => 'string',
-            'metaTitleRu' => 'string',
             'metaDescriptionEn' => 'string',
             'metaDescriptionRu' => 'string',
         ];
@@ -125,8 +119,6 @@ class TripForm extends Component
         $trip->title_ru = $this->titleRu;
         $trip->date_start = $this->dateStart;
         $trip->meta_image = $this->metaImage;
-        $trip->meta_title_en = $this->metaTitleEn;
-        $trip->meta_title_ru = $this->metaTitleRu;
         $trip->meta_description_en = $this->metaDescriptionEn;
         $trip->meta_description_ru = $this->metaDescriptionRu;
         $trip->save();

@@ -20,8 +20,8 @@ class AcpServerCreateTripToolTest extends TestCase
         AcpServer::tool(CreateTripTool::class, [
             'city_id' => $city->id,
             'slug' => 'phpunit-trip.2024.05.18',
-            'starts_on' => '2024-05-18',
-            'ends_on' => '2024-05-21',
+            'date_start' => '2024-05-18T09:15:00',
+            'date_end' => '2024-05-21T21:40:00',
         ])
             ->assertOk()
             ->assertName('create-trip')
@@ -31,9 +31,10 @@ class AcpServerCreateTripToolTest extends TestCase
                 ->where('slug', 'phpunit-trip.2024.05.18')
                 ->where('title_ru', 'phpunit Белград')
                 ->where('title_en', 'phpunit Belgrade')
-                ->where('starts_on', '2024-05-18')
-                ->where('ends_on', '2024-05-21')
+                ->where('date_start', '2024-05-18T09:15:00')
+                ->where('date_end', '2024-05-21T21:40:00')
                 ->where('status', 'inactive')
+                ->etc()
             );
 
         $this->assertDatabaseHas('trips', [
@@ -41,6 +42,8 @@ class AcpServerCreateTripToolTest extends TestCase
             'city_id' => $city->id,
             'slug' => 'phpunit-trip.2024.05.18',
             'status' => TripStatus::Inactive->value,
+            'date_start' => '2024-05-18 09:15:00',
+            'date_end' => '2024-05-21 21:40:00',
         ]);
     }
 
@@ -51,8 +54,8 @@ class AcpServerCreateTripToolTest extends TestCase
         AcpServer::tool(CreateTripTool::class, [
             'city_id' => $city->id,
             'slug' => 'phpunit-trip.2024',
-            'starts_on' => '2024-05-18',
-            'ends_on' => '2024-05-17',
+            'date_start' => '2024-05-18T09:15:00',
+            'date_end' => '2024-05-18T09:14:59',
         ])->assertHasErrors(['должна быть дата не ранее']);
     }
 }

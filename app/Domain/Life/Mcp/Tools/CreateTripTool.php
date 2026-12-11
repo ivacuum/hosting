@@ -2,6 +2,7 @@
 
 namespace App\Domain\Life\Mcp\Tools;
 
+use App\Domain\Life\Mcp\Output\TripOutput;
 use App\Domain\Life\Models\City;
 use App\Domain\Life\Models\Trip;
 use App\Domain\Life\Rule\LifeSlug;
@@ -27,8 +28,8 @@ class CreateTripTool extends Tool
         $validated = $request->validate([
             'city_id' => ['required', 'integer', Rule::exists(City::class, 'id')],
             'slug' => [...LifeSlug::rules(new Trip), 'max:255', 'regex:/^[a-z0-9.-]+$/'],
-            'starts_on' => ['required', 'date_format:Y-m-d'],
-            'ends_on' => ['required', 'date_format:Y-m-d', 'after_or_equal:starts_on'],
+            'date_start' => ['required', 'date_format:Y-m-d\TH:i:s'],
+            'date_end' => ['required', 'date_format:Y-m-d\TH:i:s', 'after_or_equal:date_start'],
             'title_ru' => ['nullable', 'string', 'max:255'],
             'title_en' => ['nullable', 'string', 'max:255'],
         ], [
@@ -42,8 +43,8 @@ class CreateTripTool extends Tool
         $trip->city_id = $city->id;
         $trip->slug = $validated['slug'];
         $trip->status = TripStatus::Inactive;
-        $trip->date_start = $validated['starts_on'];
-        $trip->date_end = $validated['ends_on'];
+        $trip->date_start = $validated['date_start'];
+        $trip->date_end = $validated['date_end'];
         $trip->title_en = $validated['title_en'] ?? $city->title_en;
         $trip->title_ru = $validated['title_ru'] ?? $city->title_ru;
         $trip->save();
@@ -54,16 +55,7 @@ class CreateTripTool extends Tool
             'slug' => $trip->slug,
         ]);
 
-        return Response::structured([
-            'id' => $trip->id,
-            'city_id' => $trip->city_id,
-            'slug' => $trip->slug,
-            'title_ru' => $trip->title_ru,
-            'title_en' => $trip->title_en,
-            'starts_on' => $trip->date_start->toDateString(),
-            'ends_on' => $trip->date_end->toDateString(),
-            'status' => mb_strtolower($trip->status->name),
-        ]);
+        return Response::structured(TripOutput::fromModel($trip));
     }
 
     #[\Override]
@@ -73,14 +65,14 @@ class CreateTripTool extends Tool
             'city_id' => $schema->integer()
                 ->description('id from list-cities.')
                 ->required(),
-            'ends_on' => $schema->string()
-                ->description('Last day of the trip, e.g. 2024-05-21.')
+            'date_end' => $schema->string()
+                ->description('When the trip ends, usually the departure time of the plane, train or bus. Local time without timezone, e.g. 2024-05-21T21:40:00.')
+                ->required(),
+            'date_start' => $schema->string()
+                ->description('When the trip starts, usually the arrival time of the plane, train or bus. Local time without timezone, e.g. 2024-05-18T09:15:00. Orders trips that start on the same day.')
                 ->required(),
             'slug' => $schema->string()
                 ->description('Lowercase city slug and dot-separated date, for example "belgrade.2024" or "belgrade.2024.05.18" when the city already has a trip that year.')
-                ->required(),
-            'starts_on' => $schema->string()
-                ->description('First day of the trip, e.g. 2024-05-18.')
                 ->required(),
             'title_en' => $schema->string()
                 ->description('English trip title. Defaults to the English city title.'),
@@ -92,15 +84,6 @@ class CreateTripTool extends Tool
     #[\Override]
     public function outputSchema(JsonSchema $schema): array
     {
-        return [
-            'city_id' => $schema->integer()->required(),
-            'ends_on' => $schema->string()->required(),
-            'id' => $schema->integer()->required(),
-            'slug' => $schema->string()->required(),
-            'starts_on' => $schema->string()->required(),
-            'status' => $schema->string()->required(),
-            'title_en' => $schema->string()->required(),
-            'title_ru' => $schema->string()->required(),
-        ];
+        return TripOutput::schema($schema);
     }
 }
