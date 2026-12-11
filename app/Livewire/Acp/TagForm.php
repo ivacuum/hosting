@@ -45,10 +45,12 @@ class TagForm extends Component
         return [
             'titleRu' => [
                 'required',
+                'max:50',
                 Rule::unique(Tag::class, 'title_ru')->ignore($tag),
             ],
             'titleEn' => [
                 'required',
+                'max:50',
                 Rule::unique(Tag::class, 'title_en')->ignore($tag),
             ],
         ];
