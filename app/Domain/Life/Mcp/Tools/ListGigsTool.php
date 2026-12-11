@@ -2,9 +2,8 @@
 
 namespace App\Domain\Life\Mcp\Tools;
 
-use App\Domain\Life\GigStatus;
+use App\Domain\Life\Mcp\Output\GigOutput;
 use App\Domain\Life\Models\Gig;
-use App\Domain\Mcp\McpEnum;
 use Illuminate\Contracts\JsonSchema\JsonSchema;
 use Laravel\Mcp\Response;
 use Laravel\Mcp\Server\Attributes\Description;
@@ -15,7 +14,7 @@ use Laravel\Mcp\Server\Tools\Annotations\IsReadOnly;
 
 #[Name('list-gigs')]
 #[Title('List Gigs')]
-#[Description('Returns all gigs (concerts) ordered by date. Every gig belongs to one artist (artist_id matches id from list-artists) and one city (city_id matches id from list-cities). Photos reference gigs by id. Only published gigs are public.')]
+#[Description('Returns all gigs (concerts) ordered by start time. Every gig belongs to one artist (artist_id matches id from list-artists) and one city (city_id matches id from list-cities). Photos reference gigs by id. Only published gigs are public.')]
 #[IsReadOnly]
 class ListGigsTool extends Tool
 {
@@ -36,19 +35,7 @@ class ListGigsTool extends Tool
                 'meta_description_en',
                 'meta_image',
             ])
-            ->map(fn (Gig $gig) => [
-                'id' => $gig->id,
-                'artist_id' => $gig->artist_id,
-                'city_id' => $gig->city_id,
-                'slug' => $gig->slug,
-                'title_ru' => $gig->title_ru,
-                'title_en' => $gig->title_en,
-                'date' => $gig->date->toDateString(),
-                'status' => McpEnum::value($gig->status),
-                'meta_description_ru' => $gig->meta_description_ru,
-                'meta_description_en' => $gig->meta_description_en,
-                'meta_image' => $gig->meta_image,
-            ]);
+            ->map(GigOutput::fromModel(...));
 
         return Response::structured([
             'gigs' => $gigs->all(),
@@ -62,21 +49,7 @@ class ListGigsTool extends Tool
         return [
             'gigs' => $schema->array()
                 ->description('List of gigs.')
-                ->items($schema->object([
-                    'artist_id' => $schema->integer()->required(),
-                    'city_id' => $schema->integer()->required(),
-                    'date' => $schema->string()->description('e.g. 2019-07-14')->required(),
-                    'id' => $schema->integer()->required(),
-                    'meta_description_en' => $schema->string()->description('Search engine and link preview description. Empty when not written yet.')->required(),
-                    'meta_description_ru' => $schema->string()->description('Search engine and link preview description. Empty when not written yet.')->required(),
-                    'meta_image' => $schema->string()->description('Link preview image URL. Empty when not set.')->required(),
-                    'slug' => $schema->string()->required(),
-                    'status' => $schema->string()
-                        ->enum(McpEnum::values(GigStatus::class))
-                        ->required(),
-                    'title_en' => $schema->string()->required(),
-                    'title_ru' => $schema->string()->required(),
-                ]))
+                ->items($schema->object(GigOutput::schema($schema)))
                 ->required(),
             'total' => $schema->integer()
                 ->description('Total number of gigs.')

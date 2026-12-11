@@ -23,7 +23,7 @@ class AcpServerCreateGigToolTest extends TestCase
             'artist_id' => $artist->id,
             'city_id' => $city->id,
             'slug' => 'phpunit_gig.2019.spb',
-            'date' => '2019-07-28',
+            'date' => '2019-07-28T20:00:00',
         ])
             ->assertOk()
             ->assertName('create-gig')
@@ -34,14 +34,16 @@ class AcpServerCreateGigToolTest extends TestCase
                 ->where('slug', 'phpunit_gig.2019.spb')
                 ->where('title_ru', 'phpunit Rammstein')
                 ->where('title_en', 'phpunit Rammstein')
-                ->where('date', '2019-07-28')
+                ->where('date', '2019-07-28T20:00:00')
                 ->where('status', 'hidden')
+                ->etc()
             );
 
         $this->assertDatabaseHas('gigs', [
             'artist_id' => $artist->id,
             'slug' => 'phpunit_gig.2019.spb',
             'status' => GigStatus::Hidden->value,
+            'date' => '2019-07-28 20:00:00',
         ]);
     }
 }

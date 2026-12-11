@@ -3,11 +3,11 @@
 namespace App\Domain\Life\Mcp\Tools;
 
 use App\Domain\Life\GigStatus;
+use App\Domain\Life\Mcp\Output\GigOutput;
 use App\Domain\Life\Models\Artist;
 use App\Domain\Life\Models\City;
 use App\Domain\Life\Models\Gig;
 use App\Domain\Life\Rule\LifeSlug;
-use App\Domain\Mcp\McpEnum;
 use Illuminate\Contracts\JsonSchema\JsonSchema;
 use Illuminate\Validation\Rule;
 use Laravel\Mcp\Request;
@@ -28,7 +28,7 @@ class CreateGigTool extends Tool
             'artist_id' => ['required', 'integer', Rule::exists(Artist::class, 'id')],
             'city_id' => ['required', 'integer', Rule::exists(City::class, 'id')],
             'slug' => [...LifeSlug::rules(new Gig), 'max:255', 'regex:/^[a-z0-9._-]+$/'],
-            'date' => ['required', 'date_format:Y-m-d'],
+            'date' => ['required', 'date_format:Y-m-d\TH:i:s'],
             'title_ru' => ['nullable', 'string', 'max:255'],
             'title_en' => ['nullable', 'string', 'max:255'],
         ], [
@@ -54,16 +54,7 @@ class CreateGigTool extends Tool
             'slug' => $gig->slug,
         ]);
 
-        return Response::structured([
-            'id' => $gig->id,
-            'artist_id' => $gig->artist_id,
-            'city_id' => $gig->city_id,
-            'slug' => $gig->slug,
-            'title_ru' => $gig->title_ru,
-            'title_en' => $gig->title_en,
-            'date' => $gig->date->toDateString(),
-            'status' => McpEnum::value($gig->status),
-        ]);
+        return Response::structured(GigOutput::fromModel($gig));
     }
 
     #[\Override]
@@ -77,7 +68,7 @@ class CreateGigTool extends Tool
                 ->description('id from list-cities.')
                 ->required(),
             'date' => $schema->string()
-                ->description('Concert day, e.g. 2024-05-18.')
+                ->description('When the gig starts. Local time without timezone, e.g. 2024-05-18T20:00:00.')
                 ->required(),
             'slug' => $schema->string()
                 ->description('Lowercase artist slug and dot-separated year, for example "rammstein.2019". When the artist already has a gig that year, add the month or the city slug: "rammstein.2016.07", "rammstein.2019.spb".')
@@ -92,15 +83,6 @@ class CreateGigTool extends Tool
     #[\Override]
     public function outputSchema(JsonSchema $schema): array
     {
-        return [
-            'artist_id' => $schema->integer()->required(),
-            'city_id' => $schema->integer()->required(),
-            'date' => $schema->string()->required(),
-            'id' => $schema->integer()->required(),
-            'slug' => $schema->string()->required(),
-            'status' => $schema->string()->enum(McpEnum::values(GigStatus::class))->required(),
-            'title_en' => $schema->string()->required(),
-            'title_ru' => $schema->string()->required(),
-        ];
+        return GigOutput::schema($schema);
     }
 }
