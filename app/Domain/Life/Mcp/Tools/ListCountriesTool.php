@@ -2,6 +2,7 @@
 
 namespace App\Domain\Life\Mcp\Tools;
 
+use App\Domain\Life\Mcp\Output\CountryOutput;
 use App\Domain\Life\Models\Country;
 use Illuminate\Contracts\JsonSchema\JsonSchema;
 use Laravel\Mcp\Response;
@@ -21,14 +22,8 @@ class ListCountriesTool extends Tool
     {
         $countries = Country::query()
             ->orderBy(Country::titleField())
-            ->get(['id', 'slug', 'emoji', 'title_ru', 'title_en'])
-            ->map(fn (Country $country) => [
-                'id' => $country->id,
-                'slug' => $country->slug,
-                'emoji' => $country->emoji,
-                'title_ru' => $country->title_ru,
-                'title_en' => $country->title_en,
-            ]);
+            ->get(['id', 'slug', 'emoji', 'title_ru', 'title_en', 'hashtags'])
+            ->map(CountryOutput::fromModel(...));
 
         return Response::structured([
             'countries' => $countries->all(),
@@ -42,13 +37,7 @@ class ListCountriesTool extends Tool
         return [
             'countries' => $schema->array()
                 ->description('List of countries.')
-                ->items($schema->object([
-                    'emoji' => $schema->string()->required(),
-                    'id' => $schema->integer()->required(),
-                    'slug' => $schema->string()->required(),
-                    'title_en' => $schema->string()->required(),
-                    'title_ru' => $schema->string()->required(),
-                ]))
+                ->items($schema->object(CountryOutput::schema($schema)))
                 ->required(),
             'total' => $schema->integer()
                 ->description('Total number of countries.')

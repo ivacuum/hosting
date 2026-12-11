@@ -2,6 +2,7 @@
 
 namespace App\Domain\Life\Mcp\Tools;
 
+use App\Domain\Life\Mcp\Output\CountryOutput;
 use App\Domain\Life\Models\Country;
 use Illuminate\Contracts\JsonSchema\JsonSchema;
 use Illuminate\Validation\Rule;
@@ -42,13 +43,7 @@ class CreateCountryTool extends Tool
             'slug' => $country->slug,
         ]);
 
-        return Response::structured([
-            'id' => $country->id,
-            'slug' => $country->slug,
-            'emoji' => $country->emoji,
-            'title_en' => $country->title_en,
-            'title_ru' => $country->title_ru,
-        ]);
+        return Response::structured(CountryOutput::fromModel($country));
     }
 
     #[\Override]
@@ -74,12 +69,6 @@ class CreateCountryTool extends Tool
     #[\Override]
     public function outputSchema(JsonSchema $schema): array
     {
-        return [
-            'emoji' => $schema->string()->required(),
-            'id' => $schema->integer()->required(),
-            'slug' => $schema->string()->required(),
-            'title_en' => $schema->string()->required(),
-            'title_ru' => $schema->string()->required(),
-        ];
+        return CountryOutput::schema($schema);
     }
 }

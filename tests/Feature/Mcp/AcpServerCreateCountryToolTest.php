@@ -29,6 +29,7 @@ class AcpServerCreateCountryToolTest extends TestCase
                 ->where('emoji', '🇷🇸')
                 ->where('title_ru', 'phpunit Сербия')
                 ->where('title_en', 'phpunit Serbia')
+                ->where('hashtags', '#serbia')
             );
 
         $this->assertDatabaseHas('countries', [
