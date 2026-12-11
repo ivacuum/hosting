@@ -15,7 +15,7 @@ use Laravel\Mcp\Server\Tools\Annotations\IsReadOnly;
 
 #[Name('list-trips')]
 #[Title('List Trips')]
-#[Description('Returns all trips of the site owner ordered by start time. Every trip belongs to one city (city_id matches id from list-cities). Photos reference trips by id. Only published trips are public; inactive and hidden trips are drafts or private.')]
+#[Description('Returns all trips of the site owner ordered by start time. Every trip belongs to one city (city_id matches id from list-cities). Photos reference trips by id. Published trips link to their page. Inactive trips are plans, listed publicly without a link. Hidden trips are private and not shown anywhere.')]
 #[IsReadOnly]
 class ListTripsTool extends Tool
 {

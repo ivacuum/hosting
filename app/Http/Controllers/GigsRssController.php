@@ -2,8 +2,8 @@
 
 namespace App\Http\Controllers;
 
-use App\Domain\Life\GigStatus;
 use App\Domain\Life\Models\Gig;
+use App\Domain\Life\Scope\GigPublishedScope;
 
 class GigsRssController
 {
@@ -16,7 +16,7 @@ class GigsRssController
         ];
 
         $items = Gig::query()
-            ->where('status', GigStatus::Published)
+            ->tap(new GigPublishedScope)
             ->where('meta_image', '<>', '')
             ->take(50)
             ->orderByDesc('date')

@@ -9,6 +9,7 @@ use App\Domain\Life\Models\City;
 use App\Domain\Life\Models\Country;
 use App\Domain\Life\Models\Gig;
 use App\Domain\Life\Models\Trip;
+use App\Domain\Life\Scope\GigPublishedScope;
 use App\Domain\Life\Scope\TripNextScope;
 use App\Domain\Life\Scope\TripOfAdminScope;
 use App\Domain\Life\Scope\TripPreviousScope;
@@ -228,7 +229,10 @@ class LifeController
 
     protected function getGig(string $slug): Gig|null
     {
-        return Gig::query()->firstWhere('slug', $slug);
+        return Gig::query()
+            ->where('slug', $slug)
+            ->tap(new GigPublishedScope)
+            ->first();
     }
 
     protected function getTrip(string $slug): Trip|null

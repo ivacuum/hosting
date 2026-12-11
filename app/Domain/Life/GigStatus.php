@@ -4,20 +4,20 @@ namespace App\Domain\Life;
 
 enum GigStatus: int
 {
-    case Hidden = 0;
+    case Inactive = 0;
     case Published = 1;
 
     public function i18n(): string
     {
         return match ($this) {
-            self::Hidden => __('Скрыт'),
+            self::Inactive => __('Неактивен'),
             self::Published => __('Опубликован'),
         };
     }
 
-    public function isHidden(): bool
+    public function isInactive(): bool
     {
-        return $this === self::Hidden;
+        return $this === self::Inactive;
     }
 
     public function isPublished(): bool

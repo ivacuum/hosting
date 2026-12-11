@@ -2,11 +2,11 @@
 
 namespace App\Console\Commands;
 
-use App\Domain\Life\GigStatus;
 use App\Domain\Life\Models\City;
 use App\Domain\Life\Models\Country;
 use App\Domain\Life\Models\Gig;
 use App\Domain\Life\Models\Trip;
+use App\Domain\Life\Scope\GigPublishedScope;
 use App\Domain\Life\Scope\TripOfAdminScope;
 use App\Domain\Life\Scope\TripPublishedScope;
 use App\Models\News;
@@ -394,7 +394,7 @@ class SitemapBuild extends Command
     {
         return Gig::query()
             ->select(['id', 'slug'])
-            ->where('status', GigStatus::Published)
+            ->tap(new GigPublishedScope)
             ->lazyById();
     }
 

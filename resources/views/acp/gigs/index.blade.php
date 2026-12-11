@@ -23,7 +23,7 @@
       <td class="md:text-right">{{ ViewHelper::paginatorIteration($models, $loop) }}</td>
       <td><a href="{{ Acp::show($model) }}">{{ $model->title }}</a></td>
       <td>
-        @if ($model->status->isHidden())
+        @if ($model->status->isInactive())
           <span class="tooltipped tooltipped-n" aria-label="Заметка пишется">
             @svg (pencil)
           </span>

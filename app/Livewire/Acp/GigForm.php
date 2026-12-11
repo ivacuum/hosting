@@ -70,7 +70,7 @@ class GigForm extends Component
                 $this->date = $gig->date->toDateTimeLocalString();
                 $this->slug = $gig->slug;
                 $this->cityId = $gig->city_id;
-                $this->status = GigStatus::Hidden;
+                $this->status = GigStatus::Inactive;
                 $this->titleEn = $gig->title_en;
                 $this->titleRu = $gig->title_ru;
                 $this->artistId = $gig->artist_id;

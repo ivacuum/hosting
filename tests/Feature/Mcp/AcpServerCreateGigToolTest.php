@@ -36,14 +36,14 @@ class AcpServerCreateGigToolTest extends TestCase
                 ->where('title_ru', 'phpunit Rammstein')
                 ->where('title_en', 'phpunit Rammstein')
                 ->where('date', '2019-07-28T20:00:00')
-                ->where('status', 'hidden')
+                ->where('status', 'inactive')
                 ->etc()
             );
 
         $this->assertDatabaseHas('gigs', [
             'artist_id' => $artist->id,
             'slug' => 'phpunit_gig.2019.spb',
-            'status' => GigStatus::Hidden->value,
+            'status' => GigStatus::Inactive->value,
             'date' => '2019-07-28 20:00:00',
         ]);
     }

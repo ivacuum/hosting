@@ -59,7 +59,7 @@ class AcpGigsTest extends TestCase
             ->assertSet('metaDescriptionRu', 'Описание концерта на русском')
             ->assertSet('date', '2024-03-01T20:00:00')
             ->assertSet('slug', 'phpunit-artist.2024.03.01')
-            ->assertSet('status', GigStatus::Hidden);
+            ->assertSet('status', GigStatus::Inactive);
     }
 
     public function testEdit(): void
@@ -122,13 +122,13 @@ class AcpGigsTest extends TestCase
         $gig = GigFactory::new()->create();
 
         \Livewire::test(GigForm::class, ['id' => $gig->id])
-            ->set('status', GigStatus::Hidden->value)
+            ->set('status', GigStatus::Inactive->value)
             ->call('submit')
             ->assertHasNoErrors()
             ->assertRedirect('/acp/gigs');
 
         $gig->refresh();
 
-        $this->assertSame(GigStatus::Hidden, $gig->status);
+        $this->assertSame(GigStatus::Inactive, $gig->status);
     }
 }

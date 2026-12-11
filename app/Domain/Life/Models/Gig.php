@@ -50,7 +50,7 @@ class Gig extends Model
 
     #[\Override]
     protected $attributes = [
-        'status' => GigStatus::Hidden,
+        'status' => GigStatus::Inactive,
         'meta_image' => '',
         'meta_description_en' => '',
         'meta_description_ru' => '',

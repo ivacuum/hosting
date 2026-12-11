@@ -14,7 +14,7 @@ use Laravel\Mcp\Server\Tools\Annotations\IsReadOnly;
 
 #[Name('list-gigs')]
 #[Title('List Gigs')]
-#[Description('Returns all gigs (concerts) ordered by start time. Every gig belongs to one artist (artist_id matches id from list-artists) and one city (city_id matches id from list-cities). Photos reference gigs by id. Only published gigs are public.')]
+#[Description('Returns all gigs (concerts) ordered by start time. Every gig belongs to one artist (artist_id matches id from list-artists) and one city (city_id matches id from list-cities). Photos reference gigs by id. Published gigs link to their page. Inactive gigs are listed publicly without a link.')]
 #[IsReadOnly]
 class ListGigsTool extends Tool
 {

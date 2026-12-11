@@ -4,6 +4,7 @@ namespace Tests\Feature;
 
 use App\Domain\Life\Factory\GigFactory;
 use App\Domain\Life\Factory\TripFactory;
+use App\Domain\Life\GigStatus;
 use Illuminate\Foundation\Testing\DatabaseTransactions;
 use PHPUnit\Framework\Attributes\TestWith;
 use Tests\TestCase;
@@ -87,12 +88,18 @@ class LifeTest extends TestCase
     {
         $gig = GigFactory::new()->create();
         $gig->createStoryFile();
+        $inactiveGig = GigFactory::new()->withStatus(GigStatus::Inactive)->create();
+        $inactiveGig->createStoryFile();
 
         $this->get("life/{$gig->slug}")
             ->assertOk()
             ->assertHasCustomTitle();
 
+        $this->get("life/{$inactiveGig->slug}")
+            ->assertNotFound();
+
         $gig->deleteStoryFile();
+        $inactiveGig->deleteStoryFile();
     }
 
     public function testIndex(): void

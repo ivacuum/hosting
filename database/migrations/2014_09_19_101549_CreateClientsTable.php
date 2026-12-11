@@ -188,7 +188,7 @@ return new class extends Migration {
             $table->string('title_en')->default('');
             $table->string('slug')->unique();
             $table->timestamp('date');
-            $table->tinyInteger('status')->unsigned()->default(App\Domain\Life\GigStatus::Hidden);
+            $table->tinyInteger('status')->unsigned()->default(App\Domain\Life\GigStatus::Inactive);
             $table->string('meta_title_ru')->default('');
             $table->string('meta_title_en')->default('');
             $table->string('meta_description_ru')->default('');
