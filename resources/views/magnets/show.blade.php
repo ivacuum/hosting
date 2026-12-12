@@ -34,7 +34,7 @@
     @svg (calendar-o)
     {{ ViewHelper::dateShort($magnet->registered_at) }}
   </span>
-  <span class="svg-flex svg-label svg-muted tooltipped tooltipped-n" aria-label="@lang('model.magnet.views')">
+  <span class="svg-flex svg-label svg-muted tooltipped tooltipped-n" aria-label="@lang('model.views')">
     @svg (eye)
     {{ ViewHelper::number($magnet->views) }}
   </span>
