@@ -1,6 +1,6 @@
 <?php
 
-namespace App\Domain\RateLimit\Events;
+namespace App\Domain\RateLimit\Event;
 
 readonly class RateLimitExceeded
 {

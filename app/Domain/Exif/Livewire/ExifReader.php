@@ -7,7 +7,7 @@ use App\Domain\Exif\GetExifValueForHumansAction;
 use App\Domain\Exif\GetPointFromGpsDataAction;
 use App\Domain\Exif\GetSpeedInMetersPerHourFromGpsDataAction;
 use App\Domain\Exif\GetTakenAtFromExifDataAction;
-use App\Domain\Exif\Jobs\DeleteTempLivewireFileJob;
+use App\Domain\Exif\Job\DeleteTempLivewireFileJob;
 use App\Domain\Exif\RateLimit\ExifReaderRateLimiter;
 use App\Domain\Exif\ReadExifDataAction;
 use Carbon\CarbonImmutable;

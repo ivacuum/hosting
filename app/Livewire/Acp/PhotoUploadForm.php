@@ -7,7 +7,7 @@ use App\Domain\Exif\GetDirectionInDegreesFromGpsDataAction;
 use App\Domain\Exif\GetPointFromGpsDataAction;
 use App\Domain\Exif\GetSpeedInMetersPerHourFromGpsDataAction;
 use App\Domain\Exif\GetTakenAtFromExifDataAction;
-use App\Domain\Exif\Jobs\DeleteTempLivewireFileJob;
+use App\Domain\Exif\Job\DeleteTempLivewireFileJob;
 use App\Domain\Exif\ReadRawExifDataAction;
 use App\Domain\Life\Action\FindUploadedPhotoAction;
 use App\Domain\Life\Action\ListGigsForInputSelectAction;

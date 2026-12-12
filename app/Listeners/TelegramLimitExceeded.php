@@ -2,7 +2,7 @@
 
 namespace App\Listeners;
 
-use App\Domain\RateLimit\Events\RateLimitExceeded;
+use App\Domain\RateLimit\Event\RateLimitExceeded;
 
 class TelegramLimitExceeded extends TelegramNotifier
 {

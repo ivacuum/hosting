@@ -3,7 +3,7 @@
 namespace Tests\Unit;
 
 use App\Domain\Exif\RateLimit\ExifReaderRateLimiter;
-use App\Domain\RateLimit\Events\RateLimitExceeded;
+use App\Domain\RateLimit\Event\RateLimitExceeded;
 use Illuminate\Foundation\Testing\DatabaseTransactions;
 use Illuminate\Support\Facades\Event;
 use Tests\TestCase;

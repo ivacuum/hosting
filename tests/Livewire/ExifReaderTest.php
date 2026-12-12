@@ -2,7 +2,7 @@
 
 namespace Tests\Livewire;
 
-use App\Domain\Exif\Jobs\DeleteTempLivewireFileJob;
+use App\Domain\Exif\Job\DeleteTempLivewireFileJob;
 use App\Domain\Exif\Livewire\ExifReader;
 use App\Domain\Exif\ReadRawExifDataAction;
 use Carbon\CarbonImmutable;

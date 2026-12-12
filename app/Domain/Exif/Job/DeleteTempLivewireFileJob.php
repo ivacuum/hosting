@@ -1,6 +1,6 @@
 <?php
 
-namespace App\Domain\Exif\Jobs;
+namespace App\Domain\Exif\Job;
 
 use App\Jobs\AbstractJob;
 use Illuminate\Queue\Attributes\Delay;

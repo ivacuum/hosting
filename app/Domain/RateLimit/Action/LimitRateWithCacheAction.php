@@ -2,7 +2,7 @@
 
 namespace App\Domain\RateLimit\Action;
 
-use App\Domain\RateLimit\Events\RateLimitExceeded;
+use App\Domain\RateLimit\Event\RateLimitExceeded;
 use Illuminate\Cache\RateLimiter;
 use Illuminate\Cache\RateLimiting\Limit;
 

@@ -2,7 +2,7 @@
 
 namespace Tests\Unit;
 
-use App\Domain\RateLimit\Events\RateLimitExceeded;
+use App\Domain\RateLimit\Event\RateLimitExceeded;
 use App\Factory\UserFactory;
 use App\RateLimit\IssueRateLimiter;
 use Illuminate\Foundation\Testing\DatabaseTransactions;
