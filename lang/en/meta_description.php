@@ -3,6 +3,9 @@
 return [
     '/' => 'Personal website of Sergei Pankov also known as vacuum. Useful resources and notes.',
 
+    'dc' => 'Guide to DC++ clients and peer-to-peer file sharing. Download links and popular hubs to connect to.',
+    'dc/strongdc' => 'Download the latest version of StrongDC++. Main features and hubs to connect to.',
+
     'games' => "Thoughts and screenshots about games I've tried or beaten.",
     'games/{game}' => 'Thoughts and screenshots about the game.',
 

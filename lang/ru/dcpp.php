@@ -10,4 +10,15 @@ return [
     'developer_site' => 'Официальный сайт',
     'strongdc_install' => 'Инструкция по установке и настройке StrongDC++',
     'earlier_versions' => 'Ранние версии',
+
+    'dcpp' => 'DC++',
+    'airdc' => 'AirDC++',
+    'apexdc' => 'ApexDC++',
+    'jucydc' => 'Jucy DC++',
+    'kalugadc' => 'Kaluga DC++',
+    'pelinkdc' => 'PeLinkDC++',
+    'strongdc' => 'StrongDC++',
+    'flylinkdc' => 'FlyLinkDC++',
+    'greylinkdc' => 'GreyLinkDC++',
+    'shakespeer' => 'ShakesPeer',
 ];

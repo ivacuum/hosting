@@ -40,6 +40,7 @@ return [
     'city.title' => 'Город',
     'city.trips_count' => 'Поездки',
 
+    'comment.html' => 'HTML',
     'comment.text' => 'Текст',
     'comment.status' => 'Состояние',
 

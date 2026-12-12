@@ -48,6 +48,7 @@ return [
     'emails.index' => 'Emails',
 
     'external-identities.show' => 'Social account',
+    'external-identities.user' => 'Owner',
     'external-identities.index' => 'Social accounts',
 
     'files.add' => 'Create file',

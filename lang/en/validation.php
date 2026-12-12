@@ -114,6 +114,12 @@ return [
         'files' => [
             'max' => 'You can upload up to :max files at once',
         ],
+        'slug' => [
+            'unique' => 'This URL is already taken',
+        ],
+        'username' => [
+            'unique' => 'This username is already taken, please choose another',
+        ],
     ],
 
     'attributes' => [],

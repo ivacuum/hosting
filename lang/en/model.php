@@ -44,6 +44,8 @@ return [
 
     'country.emoji' => 'Flag emoji',
     'country.title' => 'Country',
+    'country.title_en' => 'Country',
+    'country.title_ru' => 'Country RU',
     'country.trips_count' => 'Trips',
     'country.cities_count' => 'Cities',
 
@@ -62,7 +64,12 @@ return [
     'file.downloads' => 'Downloads',
     'file.created_at' => 'Added on',
 
+    'image.slug' => 'Image',
+    'image.user_id' => 'Author',
     'image.image_size' => 'Image size',
+
+    'issue.title' => 'Subject',
+    'issue.created_at' => 'Created at',
 
     'gig.date' => 'Date',
     'gig.status' => 'Status',
@@ -87,11 +94,14 @@ return [
     'magnet.related_query' => 'Related query',
 
     'news.html' => 'HTML',
+    'news.title' => 'Title',
     'news.status' => 'Status',
+    'news.created_at' => 'Created at',
 
     'radical.level' => 'Level',
     'radical.meaning' => 'Meaning',
     'radical.character' => 'Radical',
+    'radical.kanji_string' => 'Kanji string',
     'radical.kanjis_count' => 'Kanji',
 
     'server.host' => 'Host',
@@ -113,6 +123,7 @@ return [
     'trip.meta_description_ru' => 'Meta description RU',
 
     'user.avatar' => 'Avatar',
+    'user.created_at' => 'Registered at',
     'user.last_login_at' => 'Last login',
 
     'vocabulary.level' => 'Level',

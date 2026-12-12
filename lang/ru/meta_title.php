@@ -3,12 +3,17 @@
 return [
     '/' => 'Сергей Панков · vacuum.kaluga',
 
+    'contact' => 'Обратная связь',
+
+    'dc' => 'О DC++',
     'dc/airdc' => 'Скачать AirDC++ 3.41',
     'dc/apexdc' => 'Скачать ApexDC++ 1.6.4 rus, русский, русифицированный, русификатор',
+    'dc/clients' => 'Клиенты DC++',
     'dc/dcpp' => 'Скачать DC++ 0.782',
     'dc/faq' => 'FAQ (ЧаВо) по DC++ | Решение проблем с DC++',
     'dc/flylinkdc' => 'Скачать FlyLinkDC++ r504 rus, русский, русифицированный, русификатор',
     'dc/greylinkdc' => 'Скачать GreyLinkDC++ 0.49 rus, русский, русифицированный, русификатор',
+    'dc/hubs' => 'Популярные DC++ хабы',
     'dc/jucydc' => 'Скачать Jucy DC++ 0.85 для Windows, Linux и macOS',
     'dc/kalugadc' => 'Скачать Kaluga DC++ rus, русский, русифицированный, русификатор',
     'dc/pelinkdc' => 'Скачать PeLinkDC++ 5.95 rus, русский, русифицированный, русификатор',
@@ -17,17 +22,35 @@ return [
     'dc/strongdc' => 'Скачать StrongDC++ 2.42 rus, русский, русифицированный, русификатор',
     'dc/strongdc_install' => 'Инструкция по установке и настройке StrongDC++',
 
-    'japanese/hiragana-katakana' => 'Тренажер хираганы и катаканы онлайн, трейнер японских азбук',
+    'docs' => 'Документация',
+    'docs/amazon-s3' => 'Amazon S3',
+    'docs/freebsd' => 'FreeBSD · Сниппеты для выполнения различных задач',
+    'docs/nginx' => 'Nginx',
+    'docs/trips' => 'Поездки · Документация',
 
+    'gallery' => 'Галерея',
+    'gallery/preview' => 'Просмотр миниатюры',
+    'gallery/upload' => 'Загрузка изображений',
+    'gallery/view' => 'Просмотр изображения',
+
+    'games' => 'Игры',
+
+    'japanese' => 'Японский язык',
+    'japanese/hiragana-katakana' => 'Тренажер хираганы и катаканы онлайн, трейнер японских азбук',
     'japanese/wanikani' => 'WaniKani V · Японский язык',
     'japanese/wanikani/kanji' => 'Кандзи',
     'japanese/wanikani/kanji/{character}' => ':kanji',
+    'japanese/wanikani/level' => 'Уровни',
+    'japanese/wanikani/level/{level}' => 'Уровень :level',
     'japanese/wanikani/radicals' => 'Ключи',
     'japanese/wanikani/radicals/{meaning}' => ':radical',
     'japanese/wanikani/vocabulary' => 'Словарные слова',
     'japanese/wanikani/vocabulary/{characters}' => ':vocab',
+    'japanese/words-trainer' => 'Тренажер по набору слов хираганой и катаканой',
 
+    'korean' => 'Корейский язык',
     'korean/hangul' => 'Тренажер хангыля онлайн, трейнер корейского алфавита',
+    'korean/psy' => 'Кириллизация песен PSY',
     'korean/psy/all-night-long' => 'Кириллизация песни PSY — All Night Long',
     'korean/psy/as-time-goes-by' => 'Кириллизация песни As Time Goes By',
     'korean/psy/bird' => 'Кириллизация песни PSY — Bird',
@@ -60,6 +83,36 @@ return [
     'korean/psy/white-night' => 'Кириллизация песни PSY — White Night',
     'korean/psy/you-move-me' => 'Кириллизация песни PSY — You Move Me',
 
+    'life' => 'Заметки',
+    'life/books' => 'Понравившиеся книги',
+    'life/calendar' => 'Календарь поездок',
+    'life/chillout' => 'Chillout',
+    'life/cities' => 'Посещенные города',
+    'life/countries' => 'Посещенные страны',
+    'life/english' => 'Английский',
+    'life/favorite-posts' => 'Любимые посты',
+    'life/german' => 'Немецкий',
+    'life/gigs' => 'Посещенные и ожидаемые концерты',
+    'life/laundry' => 'Условные обозначения стирки',
+    'life/movies' => 'Любимые фильмы и сериалы',
+    'life/podcasts' => 'Подкасты',
+    'life/using-in-travels' => 'Какими вещами и сервисами пользуюсь в путешествиях',
+
+    'magnets' => 'Магнеты',
+    'magnets/add' => 'Добавить раздачу',
+    'magnets/comments' => 'Комментарии',
+    'magnets/faq' => 'Помощь',
+
+    'news' => 'Новости',
+
+    'photos' => 'Фотки',
+    'photos/cities' => 'Города',
+    'photos/countries' => 'Страны',
+    'photos/faq' => 'Помощь',
+    'photos/map' => 'Карта',
+    'photos/tags' => 'Тэги',
+    'photos/trips' => 'Поездки',
+
     'retracker' => 'Что такое ретрекер и как его использовать · retracker.local',
     'retracker/dev' => 'О разработке ретрекера',
     'retracker/usage' => 'Как использовать ретрекер',
@@ -69,4 +122,8 @@ return [
     'trainers/numbers/synopsis' => 'Краткий обзор чисел языка',
 
     'torrent' => 'Торрент-трекер в локальной сети Билайн-Калуга',
+
+    '@{login}/travel' => 'Заметки',
+    '@{login}/travel/cities' => 'Посещенные города',
+    '@{login}/travel/countries' => 'Посещенные страны',
 ];
