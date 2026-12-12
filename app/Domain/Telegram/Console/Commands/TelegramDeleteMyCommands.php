@@ -1,7 +1,8 @@
 <?php
 
-namespace App\Console\Commands;
+namespace App\Domain\Telegram\Console\Commands;
 
+use App\Console\Commands\Command;
 use App\Domain\Telegram\Api\LanguageCode;
 use App\Domain\Telegram\Api\TelegramClient;
 use Illuminate\Console\Attributes\Description;

@@ -2,19 +2,20 @@
 
 namespace App\Domain\Telegram\Action;
 
+use App\Domain\Config;
 use App\Domain\Telegram\Job\SendTelegramMessageJob;
 
 class NotifyAdminViaTelegramAction
 {
     public function execute(string $text): void
     {
-        $chatId = config('services.telegram.admin_id');
+        $chatId = Config::TelegramAdminId->get();
 
-        if ($chatId === null) {
+        if (!$chatId) {
             return;
         }
 
-        if (\App::isLocal()) {
+        if (app()->isLocal()) {
             $text = "\xF0\x9F\x9A\xA7 local\n{$text}";
         }
 

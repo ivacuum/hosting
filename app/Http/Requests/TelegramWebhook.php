@@ -3,8 +3,8 @@
 namespace App\Http\Requests;
 
 use App\Domain\Config;
-use App\Support\Telegram\CallbackQuery;
-use App\Support\Telegram\Message;
+use App\Domain\Telegram\Webhook\CallbackQuery;
+use App\Domain\Telegram\Webhook\Message;
 use Illuminate\Foundation\Http\Attributes\FailOnUnknownFields;
 use Illuminate\Foundation\Http\FormRequest;
 

@@ -1,7 +1,8 @@
 <?php
 
-namespace App\Console\Commands;
+namespace App\Domain\Telegram\Console\Commands;
 
+use App\Console\Commands\Command;
 use App\Domain\Telegram\Action\NotifyAdminViaTelegramAction;
 use Illuminate\Console\Attributes\Description;
 use Illuminate\Console\Attributes\Signature;

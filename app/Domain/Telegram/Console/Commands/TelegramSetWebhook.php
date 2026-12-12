@@ -1,7 +1,8 @@
 <?php
 
-namespace App\Console\Commands;
+namespace App\Domain\Telegram\Console\Commands;
 
+use App\Console\Commands\Command;
 use App\Domain\Telegram\Api\TelegramClient;
 use App\Http\Controllers\TelegramWebhookController;
 use Illuminate\Console\Attributes\Description;

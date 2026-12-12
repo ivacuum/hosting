@@ -128,6 +128,8 @@ class MagnetTest extends TestCase
     {
         \Queue::fake();
 
+        config(['services.telegram.admin_id' => 12345]);
+
         $this
             ->from('magnets')
             ->post('magnets/request', ['query' => 'query'])

@@ -1,6 +1,6 @@
 <?php
 
-namespace App\Support\Telegram;
+namespace App\Domain\Telegram\Webhook;
 
 use App\Domain\Config;
 
