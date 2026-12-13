@@ -43,7 +43,7 @@ use App\Domain\Steam\SteamLanguage;
     @endru
   </div>
   <div class="my-4 -mx-4 sm:mx-0">
-    <img class="aspect-1920/620" src="{{ $game->libraryHero() }}" alt="" loading="lazy">
+    <img class="aspect-1920/620 w-full" src="{{ $game->libraryHero() }}" alt="" loading="lazy">
   </div>
 
   @if($reviewTpl)
