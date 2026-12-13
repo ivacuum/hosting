@@ -96,7 +96,7 @@ abstract class Base extends Controller
     protected function saveUrlIntended(string|null $goto): void
     {
         if ($goto) {
-            \Redirect::setIntendedUrl($goto);
+            redirect()->setIntendedUrl($goto);
         }
     }
 }

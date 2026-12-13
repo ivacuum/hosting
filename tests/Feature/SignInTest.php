@@ -79,6 +79,17 @@ class SignInTest extends TestCase
         $this->assertGuest();
     }
 
+    public function testFormGuestIgnoresExternalGoto(): void
+    {
+        $this->get('auth/login?' . http_build_query(['goto' => 'https://example.com']))
+            ->assertOk()
+            ->assertSessionMissing('url.intended');
+
+        $this->get('auth/login?' . http_build_query(['goto' => '/magnets']))
+            ->assertOk()
+            ->assertSessionHas('url.intended', '/magnets');
+    }
+
     public function testFormUser(): void
     {
         $this->be(UserFactory::new()->make())
@@ -240,6 +251,17 @@ class SignInTest extends TestCase
             ->assertRedirectContains('https://accounts.google.com/o/oauth2/auth');
 
         $this->assertGuest();
+    }
+
+    public function testGoogleRedirectIgnoresExternalGoto(): void
+    {
+        $this->get('auth/google?' . http_build_query(['goto' => 'https://example.com']))
+            ->assertRedirectContains('https://accounts.google.com/o/oauth2/auth')
+            ->assertSessionMissing('url.intended');
+
+        $this->get('auth/google?' . http_build_query(['goto' => '/news#comment-add']))
+            ->assertRedirectContains('https://accounts.google.com/o/oauth2/auth')
+            ->assertSessionHas('url.intended', '/news#comment-add');
     }
 
     #[TestWith([false], 'personal computer')]

@@ -2,8 +2,8 @@
 
 namespace App\Http\Requests;
 
+use App\Action\SanitizeRelativeRedirectAction;
 use Illuminate\Foundation\Http\FormRequest;
-use Uri\WhatWg\Url;
 
 class MailClickForm extends FormRequest
 {
@@ -32,17 +32,10 @@ class MailClickForm extends FormRequest
             return $goto;
         }
 
-        $base = new Url($this->getSchemeAndHttpHost());
-        $destination = Url::parse($goto, $base);
+        $destination = app(SanitizeRelativeRedirectAction::class)->execute($goto);
 
-        abort_if(
-            $destination === null
-            || $destination->getScheme() !== $base->getScheme()
-            || $destination->getAsciiHost() !== $base->getAsciiHost()
-            || $destination->getPort() !== $base->getPort(),
-            403,
-        );
+        abort_if($destination === null, 403);
 
-        return $destination->toAsciiString();
+        return $destination;
     }
 }

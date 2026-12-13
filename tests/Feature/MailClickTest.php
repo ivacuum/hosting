@@ -77,14 +77,14 @@ class MailClickTest extends TestCase
         $this->assertAuthenticatedAs($signedIn);
     }
 
-    public function testInvalidSignaturesAllowSameOriginRedirectsWithoutAuthentication(): void
+    public function testInvalidSignaturesAllowRelativeRedirectsWithoutAuthentication(): void
     {
         $email = EmailFactory::new()->withUser(UserFactory::new()->inactive())->create();
         $clicks = $email->clicks;
 
         $queries = [
             ['goto' => '/my?tab=profile#name'],
-            ['goto' => 'http://localhost/my?tab=profile#name', 'signature' => 'invalid'],
+            ['goto' => '/my?tab=profile#name', 'signature' => 'invalid'],
         ];
 
         foreach ($queries as $query) {
@@ -104,6 +104,7 @@ class MailClickTest extends TestCase
 
         $destinations = [
             'https://example.com',
+            'http://localhost/my?tab=profile#name',
             '//example.com',
             '/\\example.com',
             'http://localhost@example.com',

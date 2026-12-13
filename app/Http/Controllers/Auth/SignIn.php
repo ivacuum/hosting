@@ -19,7 +19,7 @@ class SignIn extends Controller
     public function index(SignInIndexForm $request)
     {
         if ($request->goto) {
-            \Redirect::setIntendedUrl($request->goto);
+            redirect()->setIntendedUrl($request->goto);
         }
 
         return view('auth.login');

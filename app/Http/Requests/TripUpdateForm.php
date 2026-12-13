@@ -30,6 +30,8 @@ class TripUpdateForm extends FormRequest
     ): array {
         return [
             ...HtmlFormInfrastructureRules::rules(),
+            '_save' => ['nullable'],
+            'goto' => ['nullable', 'string'],
             'slug' => [
                 'bail',
                 'required',

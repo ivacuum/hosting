@@ -8,11 +8,15 @@ use Illuminate\Http\Request;
 
 class RedirectAfterUpdateAction
 {
-    public function __construct(private Request $request, private ParseRouteDataAction $parseRouteData) {}
+    public function __construct(
+        private Request $request,
+        private ParseRouteDataAction $parseRouteData,
+        private SanitizeRelativeRedirectAction $sanitizeRelativeRedirect,
+    ) {}
 
     public function execute(Model $model, string $method = 'index'): RedirectResponse
     {
-        $goto = $this->request->input('goto', '');
+        $goto = $this->sanitizeRelativeRedirect->execute($this->request->input('goto'));
         $controller = $this->parseRouteData->execute()->controller;
 
         if ($this->request->exists('_save')) {

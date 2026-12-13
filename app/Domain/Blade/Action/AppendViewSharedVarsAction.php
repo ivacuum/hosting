@@ -3,6 +3,7 @@
 namespace App\Domain\Blade\Action;
 
 use App\Action\ParseRouteDataAction;
+use App\Action\SanitizeRelativeRedirectAction;
 use App\Domain\Config;
 use App\Domain\I18n\Action\GetLocaleUriAction;
 use App\Utilities\EnvironmentForCss;
@@ -18,6 +19,7 @@ class AppendViewSharedVarsAction
         private Factory $view,
         private GetLocaleUriAction $getLocaleUri,
         private HeadManager $head,
+        private SanitizeRelativeRedirectAction $sanitizeRelativeRedirect,
     ) {}
 
     public function execute(Request $request): void
@@ -63,7 +65,7 @@ class AppendViewSharedVarsAction
             'pageLanguageLinks' => $languageLinks,
             'preferredLanguageLink' => $preferredLink,
 
-            'goto' => $request->input('goto'),
+            'goto' => $this->sanitizeRelativeRedirect->execute($request->input('goto')),
             'isMobile' => $browserEnv->isMobile(),
             'routeUri' => $routeUri,
             'isCrawler' => $browserEnv->isCrawler(),

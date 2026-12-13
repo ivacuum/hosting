@@ -2,6 +2,7 @@
 
 namespace App\Http\Requests\Auth;
 
+use App\Action\SanitizeRelativeRedirectAction;
 use Illuminate\Foundation\Http\Attributes\FailOnUnknownFields;
 use Illuminate\Foundation\Http\FormRequest;
 
@@ -21,7 +22,7 @@ class VkRedirectForm extends FormRequest
     #[\Override]
     protected function passedValidation(): void
     {
-        $this->goto = $this->input('goto');
+        $this->goto = app(SanitizeRelativeRedirectAction::class)->execute($this->input('goto'));
         $this->shouldRevoke = $this->boolean('revoke');
     }
 }

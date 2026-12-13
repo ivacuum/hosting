@@ -33,6 +33,7 @@ class AppendViewSharedVarsActionTest extends TestCase
 
     #[TestWith(['/', null])]
     #[TestWith(['/?goto=/news', '/news'])]
+    #[TestWith(['/?goto=https://example.com', null])]
     public function testViewVarsGoto(string $url, string|null $expected): void
     {
         $this->get($url)

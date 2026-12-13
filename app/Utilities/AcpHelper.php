@@ -41,7 +41,9 @@ class AcpHelper
 
     public function go(array $query = []): string
     {
-        return fullUrl($query);
+        $queryString = http_build_query(array_merge(request()->query(), $query));
+
+        return request()->getPathInfo() . ($queryString === '' ? '' : '?' . $queryString);
     }
 
     public function show(Model $model, Model|string|int|null $id = null): string

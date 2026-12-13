@@ -17,7 +17,7 @@ class UrlHelper
     {
         return path(
             [$controller, 'edit'],
-            [$model, 'goto' => static::go() . "#{$model->getRouteKeyName()}-{$model->getRouteKey()}"]
+            [$model, 'goto' => $this->go() . "#{$model->getRouteKeyName()}-{$model->getRouteKey()}"]
         );
     }
 
@@ -35,7 +35,9 @@ class UrlHelper
 
     public function go(array $query = []): string
     {
-        return fullUrl($query);
+        $queryString = http_build_query(array_merge(request()->query(), $query));
+
+        return request()->getPathInfo() . ($queryString === '' ? '' : '?' . $queryString);
     }
 
     public function setSort(Sort $sort): self
