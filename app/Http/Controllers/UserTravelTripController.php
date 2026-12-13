@@ -17,6 +17,7 @@ class UserTravelTripController extends UserTravelController
     public function index(User $traveler, LifeIndexForm $request)
     {
         $trips = Trip::query()
+            ->select(Trip::COLUMNS_LIST)
             ->with('user')
             ->withCount('photos')
             ->whereBelongsTo($traveler)
@@ -24,7 +25,7 @@ class UserTravelTripController extends UserTravelController
             ->when($request->from, static fn (Builder $query) => $query->where('date_start', '>=', $request->from))
             ->when($request->to, static fn (Builder $query) => $query->where('date_start', '<=', $request->to))
             ->orderBy('date_start', $request->from || $request->to ? 'asc' : 'desc')
-            ->get(Trip::COLUMNS_LIST)
+            ->get()
             ->groupBy(static fn (Trip $model) => $model->year);
 
         \Breadcrumbs::push(__('Заметки'));

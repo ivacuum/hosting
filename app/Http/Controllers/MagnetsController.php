@@ -87,7 +87,7 @@ class MagnetsController
             ->tap(new MagnetPublishedScope)
             ->withCount('commentsPublished AS comments_count')
             ->orderByDesc('registered_at')
-            ->simplePaginate(null, ['id']);
+            ->simplePaginate();
 
         return view('magnets.my', ['magnets' => $magnets]);
     }

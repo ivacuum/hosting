@@ -14,11 +14,12 @@ class MyTripController
     public function index()
     {
         $models = Trip::query()
+            ->select(Trip::COLUMNS_LIST)
             ->with('user')
             ->withCount('comments', 'photos')
             ->whereBelongsTo(request()->user())
             ->orderByDesc('date_start')
-            ->paginate(40, Trip::COLUMNS_LIST);
+            ->paginate(40);
 
         return view('my.trips.index', ['models' => $models]);
     }
