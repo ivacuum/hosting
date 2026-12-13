@@ -20,6 +20,7 @@ use App\Domain\Life\Scope\PhotoPublishedScope;
 use App\Http\Requests\PhotoShowForm;
 use App\Http\Requests\PhotosMapForm;
 use App\Utilities\CityHelper;
+use Illuminate\Http\JsonResponse;
 
 class PhotoController
 {
@@ -100,7 +101,7 @@ class PhotoController
     public function map(PhotosMapForm $request, GetPhotoPointsAction $getPhotoPoints)
     {
         if ($request->expectsJson()) {
-            return $getPhotoPoints->execute($request->tripId);
+            return JsonResponse::fromJsonString($getPhotoPoints->execute($request->tripId));
         }
 
         return view('photos.map', ['photo' => $request->photo]);

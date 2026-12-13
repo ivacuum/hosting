@@ -14,7 +14,7 @@ class GetPhotoPointsAction
 {
     public function __construct(private Repository $cache) {}
 
-    public function execute(int|null $tripId): array
+    public function execute(int|null $tripId): string
     {
         if ($tripId !== null) {
             return $this->photoPoints($tripId);
@@ -25,11 +25,11 @@ class GetPhotoPointsAction
         return $this->cache->remember(
             $key->key(app()->getLocale()),
             $key->ttl(),
-            fn (): array => $this->photoPoints(null),
+            fn (): string => $this->photoPoints(null),
         );
     }
 
-    private function photoPoints(int|null $tripId): array
+    private function photoPoints(int|null $tripId): string
     {
         $photos = Photo::query()
             ->tap(new PhotoForTripScope($tripId))
@@ -38,7 +38,6 @@ class GetPhotoPointsAction
             ->orderBy('id')
             ->get();
 
-        return new PhotoPointCollectionResponse($photos)
-            ->jsonSerialize();
+        return json_encode(new PhotoPointCollectionResponse($photos), JSON_THROW_ON_ERROR);
     }
 }
