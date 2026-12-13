@@ -25,7 +25,7 @@ class PhotoObserver
             $this->cache->forgetMyVisibleTrips();
         }
 
-        if ($photo->wasRecentlyCreated || $photo->wasChanged(['point', 'status', 'rel_type', 'rel_id', 'slug'])) {
+        if ($photo->wasRecentlyCreated || $photo->wasChanged(['point', 'direction', 'status', 'rel_type', 'rel_id', 'slug'])) {
             $this->cache->forgetPhotoPoints();
         }
     }
