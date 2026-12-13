@@ -39,5 +39,5 @@
 @ru
   <p>Видеозапись выступления.</p>
 @endru
-<livewire:youtube title="Oomph 2015, Moscow, Russia" v="FfETlcHkmCU"/>
+<x-youtube title="Oomph 2015, Moscow, Russia" v="FfETlcHkmCU"/>
 @endsection

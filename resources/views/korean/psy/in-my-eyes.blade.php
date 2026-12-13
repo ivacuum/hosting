@@ -3,9 +3,9 @@
 @section('content')
 <x-korean-cyrillization>
   <x-slot name="info">
-    <livewire:youtube title="190824 싸이 흠뻑쇼 2019 대전 (막공) - 정규공연 Full Ver." v="kAyvn15zdr8" start="1247"/>
-    <livewire:youtube title="181224 싸이 콘서트 올나잇 스탠드 2018 막공 내 눈에는(In My Eyes)" v="WSGIk8prsE0"/>
-    <livewire:youtube title="【TVPP】PSY - In My Eyes, 싸이 - 내 눈에는 @ PSY concert 'Happening'" v="_oUkatqcsys"/>
+    <x-youtube title="190824 싸이 흠뻑쇼 2019 대전 (막공) - 정규공연 Full Ver." v="kAyvn15zdr8" start="1247"/>
+    <x-youtube title="181224 싸이 콘서트 올나잇 스탠드 2018 막공 내 눈에는(In My Eyes)" v="WSGIk8prsE0"/>
+    <x-youtube title="【TVPP】PSY - In My Eyes, 싸이 - 내 눈에는 @ PSY concert 'Happening'" v="_oUkatqcsys"/>
   </x-slot>
 
   당신은 너무나 섹시해

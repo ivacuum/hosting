@@ -82,5 +82,5 @@
 @ru
   <p>Шоколад не выдержал парилки в салоне, поэтому превратился в жидкий.</p>
 @endru
-<livewire:youtube title="Hot Chocolate" v="ThNnFs0DG9g"/>
+<x-youtube title="Hot Chocolate" v="ThNnFs0DG9g"/>
 @endsection

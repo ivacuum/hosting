@@ -133,5 +133,5 @@
 @ru
   <p>Видеозапись выступления.</p>
 @endru
-<livewire:youtube title="Dream Theater 2026-02-20, Seoul, Korea" v="Dj61WpO38DQ"/>
+<x-youtube title="Dream Theater 2026-02-20, Seoul, Korea" v="Dj61WpO38DQ"/>
 @endsection

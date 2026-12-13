@@ -177,7 +177,7 @@
 @ru
   <p>Гранд Макет — миниатюра России от запада до востока. На осмотр всего представленного запросто уходит три часа и больше. Можно взять бинокль и аудиогида, чтобы познать больше деталей.</p>
 @endru
-<livewire:youtube title="Grand Maket, Saint Petersburg, Russia 2021" v="fr7sIYFTCK4"/>
+<x-youtube title="Grand Maket, Saint Petersburg, Russia 2021" v="fr7sIYFTCK4"/>
 @include('tpl.pic-2x', ['pic' => 'IMG_7664.jpg'])
 
 @ru
@@ -231,7 +231,7 @@
 @ru
   <p>Еще смена ночи и дня.</p>
 @endru
-<livewire:youtube title="Night/Day change at Grand Maket, Saint Petersburg, Russia 2021" v="z9rv8YXI5fY"/>
+<x-youtube title="Night/Day change at Grand Maket, Saint Petersburg, Russia 2021" v="z9rv8YXI5fY"/>
 @include('tpl.fotorama-2x', ['pics' => [
   'IMG_7621.jpg',
   'IMG_7623.jpg',

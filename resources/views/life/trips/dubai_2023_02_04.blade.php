@@ -120,7 +120,7 @@
   'IMG_2016.jpg',
 ]])
 
-<livewire:youtube title="Expo 2020 Water Flow, Dubai, UAE, February 2023" v="Uc7d8Jz4B28"/>
+<x-youtube title="Expo 2020 Water Flow, Dubai, UAE, February 2023" v="Uc7d8Jz4B28"/>
 
 @ru
   <p>Ближний столб позволил сделать снимок против солнца. Круглая конструкция впереди — поднимающаяся обзорная площадка.</p>

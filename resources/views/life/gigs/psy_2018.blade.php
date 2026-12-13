@@ -55,7 +55,7 @@
 ">7:43</a>, <a class="link" href="https://youtu.be/cJgK1T3uzBU?t=525
 ">8:45</a> и <a class="link" href="https://youtu.be/cJgK1T3uzBU?t=2830">47:10</a> — прыгает весь стадион, включая трибуны! Где еще такое увидишь?!</p>
 @endru
-<livewire:youtube title="PSY Live @ Korea Univ. IPSELENTI 2018" v="cJgK1T3uzBU"/>
+<x-youtube title="PSY Live @ Korea Univ. IPSELENTI 2018" v="cJgK1T3uzBU"/>
 
 <h3 class="font-medium text-2xl mb-2 mt-12">@ru Анонс и покупка билета @en Announcement and ticket purchase @endru</h3>
 
@@ -453,50 +453,50 @@
 @ru
   <p>Впервые записал на концерте пачку собственных видосов. Было пофиг на качество и стабилизацию — самому было интересно какой выйдет результат. Вдруг на память что достойное останется. Плюс актуально было записывать спокойные и неизвестные песни, все равно подпевать не мог. Записал в итоге десять видосов, из которых выделил бы всего один: 29-й трек из сета, где на экране сам себя заснял. Но смотреть лучше всего равно ту версию, что по ссылке в сете, так как она с нормальной стабилизацией и лучшим качеством.</p>
 @endru
-<livewire:youtube title="Gangnam Style (강남스타일)" v="i5klAF-1Qww"/>
+<x-youtube title="Gangnam Style (강남스타일)" v="i5klAF-1Qww"/>
 
 @ru
   <p>Движущаяся дополнительная сцена.</p>
 @en
   <p>Moving second scene.</p>
 @endru
-<livewire:youtube title="GENTLEMAN (젠틀맨)" v="Nvf6nYJDf5k"/>
+<x-youtube title="GENTLEMAN (젠틀맨)" v="Nvf6nYJDf5k"/>
 
 @ru
   <p>Активные песни.</p>
 @en
   <p>Energetic songs.</p>
 @endru
-<livewire:youtube title="We are the one" v="V_BchYEfUAY"/>
-<livewire:youtube title="Napal Baji (나발바지)" v="i9qPaUptbmc"/>
-<livewire:youtube title="DADDY" v="FkYjKUTRhpA"/>
-<livewire:youtube title="Rock Medley (락 메들리)" v="PMaZCOVfejc"/>
+<x-youtube title="We are the one" v="V_BchYEfUAY"/>
+<x-youtube title="Napal Baji (나발바지)" v="i9qPaUptbmc"/>
+<x-youtube title="DADDY" v="FkYjKUTRhpA"/>
+<x-youtube title="Rock Medley (락 메들리)" v="PMaZCOVfejc"/>
 
 @ru
   <p>Рок-аранжировка хип-хоп песни.</p>
 @endru
-<livewire:youtube title="The End (끝)" v="wqoHYT6z2Uw"/>
+<x-youtube title="The End (끝)" v="wqoHYT6z2Uw"/>
 
 @ru
   <p>Медляки.</p>
 @en
   <p>Slow songs.</p>
 @endru
-<livewire:youtube title="Place to Lean On / Refuge (기댈곳)" v="AAMGCLkW-yc"/>
-<livewire:youtube title="Last Scene (마지막 장면)" v="z1q6Lgi2Bxo"/>
-<livewire:youtube title="What would have been (어땠을까)" v="_aGExr31Zn4"/>
+<x-youtube title="Place to Lean On / Refuge (기댈곳)" v="AAMGCLkW-yc"/>
+<x-youtube title="Last Scene (마지막 장면)" v="z1q6Lgi2Bxo"/>
+<x-youtube title="What would have been (어땠을까)" v="_aGExr31Zn4"/>
 
 @ru
   <p>Полет.</p>
 @en
   <p>Fly.</p>
 @endru
-<livewire:youtube title="Paradise (낙원)" v="H4lo6V-Bt60"/>
+<x-youtube title="Paradise (낙원)" v="H4lo6V-Bt60"/>
 
 @ru
   <p>Полет завершился, а люди поют. Песня бородатых времен, плюс еще и кавер.</p>
 @endru
-<livewire:youtube title="Don't Worry (걱정말아요 그대)" v="OaXl57L2rTc"/>
+<x-youtube title="Don't Worry (걱정말아요 그대)" v="OaXl57L2rTc"/>
 
 <h3 class="font-medium text-2xl mb-2 mt-12">@ru Бонусные материалы @en Bonus materials @endru</h3>
 @ru

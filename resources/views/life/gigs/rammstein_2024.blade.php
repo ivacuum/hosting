@@ -180,9 +180,9 @@ https://www.youtube.com/watch?v=y1CxmKRBHxo
   <p>Video of the show.</p>
 @endru
 {{-- Фан-зона --}}
-<livewire:youtube title="Rammstein 2024, Ušće Park, Belgrade, Serbia" v="xmx69LOrCGk"/>
+<x-youtube title="Rammstein 2024, Ušće Park, Belgrade, Serbia" v="xmx69LOrCGk"/>
 {{-- Трибуны --}}
-<livewire:youtube title="Rammstein 2024, Ušće Park, Belgrade, Serbia" v="pLQzlRpUhlI"/>
+<x-youtube title="Rammstein 2024, Ušće Park, Belgrade, Serbia" v="pLQzlRpUhlI"/>
 
 <h3 class="font-medium text-2xl mb-2 mt-12">@ru Бонусные материалы @en Bonus materials @endru</h3>
 <ul>

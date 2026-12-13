@@ -196,7 +196,7 @@
 @en
   <p>Pier.</p>
 @endru
-<livewire:youtube title="Helsinki Embankment, October 2016" v="JMtH89DsHEw"/>
+<x-youtube title="Helsinki Embankment, October 2016" v="JMtH89DsHEw"/>
 @include('tpl.pic-2x', ['pic' => 'IMG_2119.jpg'])
 
 @ru

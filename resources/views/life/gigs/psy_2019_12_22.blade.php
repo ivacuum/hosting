@@ -83,7 +83,7 @@
 @ru
   <p>Вторая песня: <span class="font-bold">All Night Long</span>. Начинаем прыгать.</p>
 @endru
-<livewire:youtube title="191222 PSY (싸이) — All Night Long (오늘밤새), All Night Stand (올나잇스탠드), Live 2019-12-22" v="OrCDjz1YNJI"/>
+<x-youtube title="191222 PSY (싸이) — All Night Long (오늘밤새), All Night Stand (올나잇스탠드), Live 2019-12-22" v="OrCDjz1YNJI"/>
 @include('tpl.pic-2x', ['pic' => 'IMG_4563.jpg'])
 
 @ru
@@ -94,7 +94,7 @@
 @ru
   <p>Третья песня: <span class="font-bold">The End</span>. Записал ее целиком на видео, так как в предыдущие дни очень понравился свет на ней.</p>
 @endru
-<livewire:youtube title="191222 PSY (싸이) — The End (끝), All Night Stand (올나잇스탠드), Live 2019-12-22" v="z9uM7u2QUbE"/>
+<x-youtube title="191222 PSY (싸이) — The End (끝), All Night Stand (올나잇스탠드), Live 2019-12-22" v="z9uM7u2QUbE"/>
 
 @ru
   <p>Четвертая песня: <span class="font-bold">In My Eyes</span>.</p>
@@ -132,12 +132,12 @@
 @ru
   <p>Седьмая песня: <span class="font-bold">GENTLEMAN</span>. Перед припевами эффектные лазеры. В конце песни заготовка с приглашенным коллективом танцоров.</p>
 @endru
-<livewire:youtube title="191222 PSY (싸이) — GENTLEMAN (젠틀맨), All Night Stand (올나잇스탠드), Live 2019-12-22" v="AyKogyLA2WE"/>
+<x-youtube title="191222 PSY (싸이) — GENTLEMAN (젠틀맨), All Night Stand (올나잇스탠드), Live 2019-12-22" v="AyKogyLA2WE"/>
 
 @ru
   <p>Восьмая песня: <span class="font-bold">Champion</span>. Как же упарывались и синхронизировали музыку со светом!</p>
 @endru
-<livewire:youtube title="191222 PSY (싸이) — Champion (챔피언), All Night Stand (올나잇스탠드), Live 2019-12-22" v="PIxgQmd2K_w"/>
+<x-youtube title="191222 PSY (싸이) — Champion (챔피언), All Night Stand (올나잇스탠드), Live 2019-12-22" v="PIxgQmd2K_w"/>
 
 @ru
   <p>Девятая песня: <span class="font-bold">Napal Baji</span>. Второй сет, новые костюмы. Очень мягкий фиолетовый свет.</p>
@@ -155,13 +155,13 @@
 @ru
   <p>Десятая песня: <span class="font-bold">What Would Have Been</span>. С лав камерой.</p>
 @endru
-<livewire:youtube title="191222 PSY (싸이) — What would have been (어땠을까), All Night Stand (올나잇스탠드), Live 2019-12-22" v="Kt-vVQqhkOk"/>
+<x-youtube title="191222 PSY (싸이) — What would have been (어땠을까), All Night Stand (올나잇스탠드), Live 2019-12-22" v="Kt-vVQqhkOk"/>
 @include('tpl.pic-2x', ['pic' => 'IMG_4616.jpg'])
 
 @ru
   <p>Одиннадцатая песня: <span class="font-bold">DADDY</span>. Мало того, что тут снова эффектные лазеры перед припевами, так еще и на самих припевах такой трюк, что, когда его впервые увидел, у меня отвисла челюсть со словами: «Что происходит? Откуда столько людей на сцене?». Нравится туса в конце песни под конфетти, когда все вышли в середину зала.</p>
 @endru
-<livewire:youtube title="191222 PSY (싸이) — DADDY, All Night Stand (올나잇스탠드), Live 2019-12-22" v="g_w7GDR9XrM"/>
+<x-youtube title="191222 PSY (싸이) — DADDY, All Night Stand (올나잇스탠드), Live 2019-12-22" v="g_w7GDR9XrM"/>
 
 @ru
   <p>Двенадцатая песня: <span class="font-bold">I'm a Guy Like This</span>.</p>
@@ -201,8 +201,8 @@
 @ru
   <p>Шестнадцатая песня: <span class="font-bold">Shake It</span>. Видео вступления и концовки. Вступлению старался подпевать шепотом, но все равно на записи слышно весьма громко.</p>
 @endru
-<livewire:youtube title="191222 PSY (싸이) — Shake It (흔들어주세요) Intro, All Night Stand (올나잇스탠드), Live 2019-12-22" v="WqeqVO2Lf-g"/>
-<livewire:youtube title="191222 PSY (싸이) — Shake It (흔들어주세요) Ending, All Night Stand (올나잇스탠드), Live 2019-12-22" v="t7_tMuIObBk"/>
+<x-youtube title="191222 PSY (싸이) — Shake It (흔들어주세요) Intro, All Night Stand (올나잇스탠드), Live 2019-12-22" v="WqeqVO2Lf-g"/>
+<x-youtube title="191222 PSY (싸이) — Shake It (흔들어주세요) Ending, All Night Stand (올나잇스탠드), Live 2019-12-22" v="t7_tMuIObBk"/>
 @include('tpl.fotorama-2x', ['pics' => [
   'IMG_4651.jpg',
   'IMG_4652.jpg',
@@ -256,18 +256,18 @@
 @ru
   <p>Двадцатая песня: <span class="font-bold">Entertainer</span>. Публика на ней традиционно активнее всего. Заснял как это выглядит. Не перестает впечатлять движуха на трибунах.</p>
 @endru
-<livewire:youtube title="191222 PSY (싸이) — Entertainer (연예인이), All Night Stand (올나잇스탠드), Live 2019-12-22" v="dQUNhQ0d02c"/>
+<x-youtube title="191222 PSY (싸이) — Entertainer (연예인이), All Night Stand (올나잇스탠드), Live 2019-12-22" v="dQUNhQ0d02c"/>
 
 @ru
   <p>Двадцать первая песня: <span class="font-bold">Sigh</span>. Внезапно на сцене более семидесяти человек.</p>
 @endru
-<livewire:youtube title="191222 PSY (싸이) — Sigh (한숨), All Night Stand (올나잇스탠드), Live 2019-12-22" v="rEfWtitMDRg"/>
+<x-youtube title="191222 PSY (싸이) — Sigh (한숨), All Night Stand (올나잇스탠드), Live 2019-12-22" v="rEfWtitMDRg"/>
 @include('tpl.pic-2x', ['pic' => 'IMG_4696.jpg'])
 
 @ru
   <p>Двадцать вторая песня: <span class="font-bold">It's Art</span>. Диско-шар-голова и лазерное шоу.</p>
 @endru
-<livewire:youtube title="191222 PSY (싸이) — It's Art (예술이야), All Night Stand (올나잇스탠드), Live 2019-12-22" v="Dyjtby7j-JA"/>
+<x-youtube title="191222 PSY (싸이) — It's Art (예술이야), All Night Stand (올나잇스탠드), Live 2019-12-22" v="Dyjtby7j-JA"/>
 @include('tpl.fotorama-2x', ['pics' => [
   'IMG_4701.jpg',
   'IMG_4702.jpg',
@@ -303,17 +303,17 @@
 @ru
   <p>Двадцать девятая песня: <span class="font-bold">Refuge</span>. Баллада.</p>
 @endru
-<livewire:youtube title="191222 PSY (싸이) — Place to Lean On / Refuge (기댈곳), All Night Stand (올나잇스탠드), Live 2019-12-22" v="76PdBqO-KBQ"/>
+<x-youtube title="191222 PSY (싸이) — Place to Lean On / Refuge (기댈곳), All Night Stand (올나잇스탠드), Live 2019-12-22" v="76PdBqO-KBQ"/>
 
 @ru
   <p>Местные рок-хиты минувших десятилетий.</p>
 @endru
-<livewire:youtube title="191222 PSY (싸이) — Rock Medley (락 메들리), All Night Stand (올나잇스탠드), Live 2019-12-22" v="KxtruC6NKv8"/>
+<x-youtube title="191222 PSY (싸이) — Rock Medley (락 메들리), All Night Stand (올나잇스탠드), Live 2019-12-22" v="KxtruC6NKv8"/>
 
 @ru
   <p>Тридцать седьмая песня: <span class="font-bold">Last Scene</span>. Баллада.</p>
 @endru
-<livewire:youtube title="191222 PSY (싸이) — Last Scene (마지막 장면), All Night Stand (올나잇스탠드), Live 2019-12-22" v="DMP3nPT8v6E"/>
+<x-youtube title="191222 PSY (싸이) — Last Scene (마지막 장면), All Night Stand (올나잇스탠드), Live 2019-12-22" v="DMP3nPT8v6E"/>
 
 @ru
   <p>Реклама инстаграма. Типа концерт закончился после тридцати семи песен.</p>
@@ -373,7 +373,7 @@
 @ru
   <p>Сорок третья песня: <span class="font-bold">As Time Goes By</span>. Завершается пением без микрофона — неожиданно и мощно.</p>
 @endru
-<livewire:youtube title="191222 PSY (싸이) Ends a Show without a Mic, All Night Stand (올나잇스탠드), Live 2019-12-22" v="SFs1aNnjZIc"/>
+<x-youtube title="191222 PSY (싸이) Ends a Show without a Mic, All Night Stand (올나잇스탠드), Live 2019-12-22" v="SFs1aNnjZIc"/>
 
 @ru
   <p>Вот теперь закончилось. После сорока трех песен. В пять утра.</p>
@@ -460,12 +460,12 @@
 @ru
   <p>Общение с публикой.</p>
 @endru
-<livewire:youtube title="191222 PSY (싸이) Talks with Audience, All Night Stand (올나잇스탠드), Live 2019-12-22" v="c6lHSZKfCzU"/>
+<x-youtube title="191222 PSY (싸이) Talks with Audience, All Night Stand (올나잇스탠드), Live 2019-12-22" v="c6lHSZKfCzU"/>
 
 @ru
   <p>Обращение по возрастам.</p>
 @endru
-<livewire:youtube title="191222 PSY (싸이) Refers to the Audience by Age, All Night Stand (올나잇스탠드), Live 2019-12-22" v="ev9x35h2XDQ"/>
+<x-youtube title="191222 PSY (싸이) Refers to the Audience by Age, All Night Stand (올나잇스탠드), Live 2019-12-22" v="ev9x35h2XDQ"/>
 
 @ru
   <ul>

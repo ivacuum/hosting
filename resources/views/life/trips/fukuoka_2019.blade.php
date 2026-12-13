@@ -184,6 +184,6 @@
 @ru
   <p>Самолеты заходят на посадку примерно каждые пять минут.</p>
 @endru
-<livewire:youtube title="Plane Lands at Fukuoka Airport, Japan, April 2019" v="4YrEpTolo_4"/>
+<x-youtube title="Plane Lands at Fukuoka Airport, Japan, April 2019" v="4YrEpTolo_4"/>
 @include('tpl.pic-2x', ['pic' => 'IMG_9385.jpg'])
 @endsection

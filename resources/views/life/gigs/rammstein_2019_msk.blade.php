@@ -101,7 +101,7 @@
 @en
   <p>Video of the show.</p>
 @endru
-<livewire:youtube title="Rammstein 2019, Luzhniki Stadium, Moscow, Russia" v="hYFAxa5lDMo"/>
+<x-youtube title="Rammstein 2019, Luzhniki Stadium, Moscow, Russia" v="hYFAxa5lDMo"/>
 
 <h3 class="font-medium text-2xl mb-2 mt-12">@ru Бонусные материалы @en Bonus materials @endru</h3>
 <ul>

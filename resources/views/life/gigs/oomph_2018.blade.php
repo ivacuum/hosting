@@ -38,5 +38,5 @@
 @en
   <p>Video of the show.</p>
 @endru
-<livewire:youtube title="Oomph 2018, Moscow, Russia" v="Nv-LLFJYvOI"/>
+<x-youtube title="Oomph 2018, Moscow, Russia" v="Nv-LLFJYvOI"/>
 @endsection

@@ -176,17 +176,17 @@
 @ru
   <p>Эта песня и реакция публики на нее не перестают вдохновлять и заряжать. Даже если ходить на концерты каждый день.</p>
 @endru
-<livewire:youtube title="191221 PSY (싸이) — Entertainer (연예인이) Encore, All Night Stand (올나잇스탠드), Live 2019-12-21" v="4qWy3QAkApA"/>
+<x-youtube title="191221 PSY (싸이) — Entertainer (연예인이) Encore, All Night Stand (올나잇스탠드), Live 2019-12-21" v="4qWy3QAkApA"/>
 
 @ru
   <p>Видеозапись концерта в восьми частях. Со всеми тремя гостями.</p>
 @endru
-<livewire:youtube title="191221~22 광끼의 갓싸이 1부 Full ver. 싸이 올나잇 스탠드 2019" v="QxZEeB7EWDo"/>
-<livewire:youtube title="191221~22 Guest 1 크러쉬 Full ver. 싸이 올나잇 스탠드 2019" v="7eZ5Rn-pkUw"/>
-<livewire:youtube title="191221~22 광끼의 갓싸이 2부 Full ver. 싸이 올나잇 스탠드 2019" v="ku6Eau8UTV4"/>
-<livewire:youtube title="191221~22 Guest 2 헤이즈 Full ver. 싸이 올나잇 스탠드 2019" v="j38gjggr8mY"/>
-<livewire:youtube title="191221~22 광끼의 갓싸이 3부 Full ver. 싸이 올나잇 스탠드 2019" v="52iNeluqHpo"/>
-<livewire:youtube title="191221~22 Guest 3 MFBTY Full ver. 싸이 올나잇 스탠드 2019" v="XL-y3gEld40"/>
-<livewire:youtube title="191221~22 광끼의 갓싸이 4부 Full ver. 싸이 올나잇 스탠드 2019" v="uuBuQA7z-pU"/>
-<livewire:youtube title="191221~22 광끼의 갓싸이 - 앵콜 Full ver. 싸이 올나잇 스탠드 2019" v="X7NVGSgJVwU"/>
+<x-youtube title="191221~22 광끼의 갓싸이 1부 Full ver. 싸이 올나잇 스탠드 2019" v="QxZEeB7EWDo"/>
+<x-youtube title="191221~22 Guest 1 크러쉬 Full ver. 싸이 올나잇 스탠드 2019" v="7eZ5Rn-pkUw"/>
+<x-youtube title="191221~22 광끼의 갓싸이 2부 Full ver. 싸이 올나잇 스탠드 2019" v="ku6Eau8UTV4"/>
+<x-youtube title="191221~22 Guest 2 헤이즈 Full ver. 싸이 올나잇 스탠드 2019" v="j38gjggr8mY"/>
+<x-youtube title="191221~22 광끼의 갓싸이 3부 Full ver. 싸이 올나잇 스탠드 2019" v="52iNeluqHpo"/>
+<x-youtube title="191221~22 Guest 3 MFBTY Full ver. 싸이 올나잇 스탠드 2019" v="XL-y3gEld40"/>
+<x-youtube title="191221~22 광끼의 갓싸이 4부 Full ver. 싸이 올나잇 스탠드 2019" v="uuBuQA7z-pU"/>
+<x-youtube title="191221~22 광끼의 갓싸이 - 앵콜 Full ver. 싸이 올나잇 스탠드 2019" v="X7NVGSgJVwU"/>
 @endsection

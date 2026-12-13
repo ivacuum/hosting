@@ -59,5 +59,5 @@
 @en
   <p>Short footage from the show.</p>
 @endru
-<livewire:youtube title="Steve Vai 2014, Kaluga, Russia" v="OkpMqrPtY7M"/>
+<x-youtube title="Steve Vai 2014, Kaluga, Russia" v="OkpMqrPtY7M"/>
 @endsection

@@ -10,7 +10,7 @@
 @ru
   <p>Что из себя представляет водное шоу? Есть прекрасный клип, который появился прямо в день концерта. Четыре часа за четыре минуты — быстрее и нагляднее не объяснишь.</p>
 @endru
-<livewire:youtube title="Summer Swag Show" v="xqusJtwPC2k"/>
+<x-youtube title="Summer Swag Show" v="xqusJtwPC2k"/>
 
 @ru
   <p>Типов билетов всего два: стоячие и сидячие. Стоимость стоячих мест поближе к сцене составляла <span class="whitespace-nowrap">132&thinsp;000</span> корейских вон, подальше — за <span class="whitespace-nowrap">121&thinsp;000</span> вон. Те же две цены для сидячих мест на трибунах по центру и по краям. Курс корейской воны относительно российского рубля с зимы упал на 15% — хорошая скидка вышла.</p>
@@ -151,18 +151,18 @@
 @ru
   <p>Чей-то влог о концерте в Сувоне. В нем краткая сводка о шоу.</p>
 @endru
-<livewire:youtube title="VLOG" v="n3_k7fc1MYw"/>
+<x-youtube title="VLOG" v="n3_k7fc1MYw"/>
 
 @ru
   <p>Впервые в интернете нашлась полная видеозапись концерта. Еще и летнего. Ни вода, ни пять часов продолжительности не помешали оператору все запечатлеть. Правда, записал он последний концерта тура — в Тэджоне. Из Сувона сложно найти что-то нагляднее, чем упомянутый выше влог.</p>
 @endru
-<livewire:youtube title="PSY 2019 Summer Swag, Daejeon, Set 1, Set 2, Set 3" v="kAyvn15zdr8"/>
-<livewire:youtube title="PSY 2019 Summer Swag, Daejeon, Encore 1, Encore 2" v="pdQViEcdl7c"/>
+<x-youtube title="PSY 2019 Summer Swag, Daejeon, Set 1, Set 2, Set 3" v="kAyvn15zdr8"/>
+<x-youtube title="PSY 2019 Summer Swag, Daejeon, Encore 1, Encore 2" v="pdQViEcdl7c"/>
 
 @ru
   <p>В конце сентября 2020 года по корейскому телевидению показали часовую нарезку лучших моментов летних концертов 2017–2019 годов. Посмотреть можно было только из Кореи, причем впн в этом деле не помог. Добрые люди позднее загрузили запись на ютуб.</p>
 @endru
-<livewire:youtube title="PSY SUMMER SWAG 2017, 2018, 2019" v="CTuhqKy6CLc" start="236"/>
+<x-youtube title="PSY SUMMER SWAG 2017, 2018, 2019" v="CTuhqKy6CLc" start="236"/>
 
 <h3 class="font-medium text-2xl mb-2 mt-12">@ru Бонусные материалы @en Bonus materials @endru</h3>
 <ul>

@@ -3,7 +3,7 @@
 @section('content')
 <x-korean-cyrillization>
   <x-slot name="info">
-    <livewire:youtube title="PSY - 'Celeb' MV" v="vg6Iq_Es3Wk"/>
+    <x-youtube title="PSY - 'Celeb' MV" v="vg6Iq_Es3Wk"/>
   </x-slot>
 
   You so popular, be my formula

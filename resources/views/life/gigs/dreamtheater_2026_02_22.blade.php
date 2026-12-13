@@ -90,5 +90,5 @@
 @en
   <p>Video recording of the performance.</p>
 @endru
-<livewire:youtube title="Dream Theater 2026-02-22, Seoul, Korea" v="3iFRNC1_UlE"/>
+<x-youtube title="Dream Theater 2026-02-22, Seoul, Korea" v="3iFRNC1_UlE"/>
 @endsection

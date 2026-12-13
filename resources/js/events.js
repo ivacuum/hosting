@@ -8,6 +8,7 @@ export default class EventHandlers {
     document.addEventListener('click', this.dcppHubClick)
     document.addEventListener('click', this.magnetClick)
     document.addEventListener('click', this.shareClick)
+    document.addEventListener('click', this.youtubeClick)
 
     // Навигация по заметкам с помощью горячих клавиш
     document.querySelectorAll('.js-trip-shortcuts p').forEach((el) => el.classList.add('js-shortcuts-item'))
@@ -171,6 +172,39 @@ export default class EventHandlers {
       const url = target.getAttribute('href') || ''
 
       navigator.share({ url })
+    }
+  }
+
+  static youtubeClick(e) {
+    const open = e.target.closest('.js-youtube-open')
+
+    if (open !== null) {
+      e.preventDefault()
+
+      const container = open.closest('.js-youtube')
+
+      if (container.querySelector('.js-youtube-expanded') === null) {
+        const template = container.querySelector('.js-youtube-template')
+
+        container.append(template.content.cloneNode(true))
+      }
+
+      container.querySelector('.js-youtube-collapsed').hidden = true
+      App.beacon.push({ event: 'YoutubeOpened' })
+
+      return
+    }
+
+    const close = e.target.closest('.js-youtube-close')
+
+    if (close !== null) {
+      e.preventDefault()
+
+      const container = close.closest('.js-youtube')
+
+      container.querySelector('.js-youtube-expanded')?.remove()
+      container.querySelector('.js-youtube-collapsed').hidden = false
+      App.beacon.push({ event: 'YoutubeClosed' })
     }
   }
 }

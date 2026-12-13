@@ -83,5 +83,5 @@
 @ru
   <p>В мае 2020 года стала доступна профессиональная запись концерта, снятого в Помпеях за несколько дней до Висбадена.</p>
 @endru
-<livewire:youtube title="David Gilmour - Live At Pompeii (Full Concert)" v="NAmOdxZKWjY"/>
+<x-youtube title="David Gilmour - Live At Pompeii (Full Concert)" v="NAmOdxZKWjY"/>
 @endsection

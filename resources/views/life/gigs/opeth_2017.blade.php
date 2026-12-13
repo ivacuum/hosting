@@ -24,5 +24,5 @@
 @ru
   <p>Видеозапись выступления.</p>
 @endru
-<livewire:youtube title="Opeth 2017, Moscow, Russia" v="URhBcvRpt14"/>
+<x-youtube title="Opeth 2017, Moscow, Russia" v="URhBcvRpt14"/>
 @endsection

@@ -43,5 +43,5 @@
 @en
   <p>Fan-zone experience.</p>
 @endru
-<livewire:youtube title="Linkin Park 2015, Moscow, Russia" v="x8i-KQowLZA"/>
+<x-youtube title="Linkin Park 2015, Moscow, Russia" v="x8i-KQowLZA"/>
 @endsection

@@ -3,7 +3,7 @@
 @section('content')
 <x-korean-cyrillization>
   <x-slot name="info">
-    <livewire:youtube title="PSY - 감동이야 (You Move Me) (feat. SUNG SI KYUNG)" v="NXlTG9rqDoA"/>
+    <x-youtube title="PSY - 감동이야 (You Move Me) (feat. SUNG SI KYUNG)" v="NXlTG9rqDoA"/>
   </x-slot>
 
   넌 역시 감동이야, 꿈을 꾸는 듯해

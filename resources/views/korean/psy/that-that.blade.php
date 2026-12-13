@@ -3,16 +3,16 @@
 @section('content')
 <x-korean-cyrillization>
   <x-slot name="info">
-    <livewire:youtube title="PSY - 'That That' MV" v="8dJyRm2jJ-U"/>
-    <livewire:youtube title="PSY - 'That That' Performance Video" v="LjEb5D6uRLU"/>
-    <livewire:youtube title="PSY - 'That That' Live at 고려대 (Korea Uni) 220527" v="TZPjRVScdkk"/>
-    <livewire:youtube title="PSY - 'That That' Live at 한양대 (Hanyang Uni) 220525" v="BUUtLGUWpmY"/>
-    <livewire:youtube title="PSY - 'That That' Live at 단국대 (Dankook Uni) 220519" v="u9QGr2UOWIg"/>
-    <livewire:youtube title="PSY - 'That That' Live at 성균관대 (Sungkyunkwan Uni) 220505" v="o6f8IL_AUgk"/>
-    <livewire:youtube title="PSY - 'That That' [엠카운트다운] Mnet 220505 방송" v="rOyQm1eRKAk"/>
-    <livewire:youtube title="PSY - 'That That' [인기가요] SBS 220501 방송" v="suraT3NfBGY"/>
-    <livewire:youtube title="PSY - 'That That' [쇼! 음악중심] MBC 220430 방송" v="ektTzPxcMAE"/>
-    <livewire:youtube title="PSY - 'That That' [뮤직뱅크/Music Bank] KBS 220429 방송" v="VvGjIJ03GCo"/>
+    <x-youtube title="PSY - 'That That' MV" v="8dJyRm2jJ-U"/>
+    <x-youtube title="PSY - 'That That' Performance Video" v="LjEb5D6uRLU"/>
+    <x-youtube title="PSY - 'That That' Live at 고려대 (Korea Uni) 220527" v="TZPjRVScdkk"/>
+    <x-youtube title="PSY - 'That That' Live at 한양대 (Hanyang Uni) 220525" v="BUUtLGUWpmY"/>
+    <x-youtube title="PSY - 'That That' Live at 단국대 (Dankook Uni) 220519" v="u9QGr2UOWIg"/>
+    <x-youtube title="PSY - 'That That' Live at 성균관대 (Sungkyunkwan Uni) 220505" v="o6f8IL_AUgk"/>
+    <x-youtube title="PSY - 'That That' [엠카운트다운] Mnet 220505 방송" v="rOyQm1eRKAk"/>
+    <x-youtube title="PSY - 'That That' [인기가요] SBS 220501 방송" v="suraT3NfBGY"/>
+    <x-youtube title="PSY - 'That That' [쇼! 음악중심] MBC 220430 방송" v="ektTzPxcMAE"/>
+    <x-youtube title="PSY - 'That That' [뮤직뱅크/Music Bank] KBS 220429 방송" v="VvGjIJ03GCo"/>
   </x-slot>
 
   2022
