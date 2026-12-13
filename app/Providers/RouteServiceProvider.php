@@ -50,7 +50,7 @@ class RouteServiceProvider extends \Illuminate\Foundation\Support\Providers\Rout
         });
 
         RateLimiter::for('mcp', static function (Request $request) {
-            return Limit::perMinute(60)->by($request->bearerToken() ?? $request->ip());
+            return Limit::perMinute(60)->by($request->ip());
         });
 
         RateLimiter::for('password-remind', static function (Request $request) {
