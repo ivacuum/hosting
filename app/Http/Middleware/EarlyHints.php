@@ -28,7 +28,6 @@ class EarlyHints
             "</assets/{$manifest['resources/css/app.css']['file']}>; rel=preload; as=style",
             "</assets/{$manifest['resources/js/app.js']['file']}>; rel=modulepreload; as=script; crossorigin",
             "</assets/{$manifest['resources/css/InterVariable.woff2']['file']}>; rel=preload; as=font; crossorigin",
-            "</assets/{$manifest['resources/css/InterVariable-Italic.woff2']['file']}>; rel=preload; as=font; crossorigin",
         ];
 
         $response->headers->set('Link', implode(', ', $links));
