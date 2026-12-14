@@ -9,8 +9,6 @@ class PruneCache extends Seeder
 {
     public function run(CacheHelper $cache): void
     {
-        $cache->forgetCities();
-        $cache->forgetCountries();
         $cache->forgetGigs();
         $cache->forgetMagnets();
         $cache->forgetPhotoPoints();

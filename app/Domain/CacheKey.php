@@ -6,12 +6,6 @@ use Carbon\CarbonInterval;
 
 enum CacheKey: string
 {
-    case CitiesById = 'cities.id.v4';
-    case CitiesBySlug = 'cities.slug.v4';
-
-    case CountriesById = 'countries.id.v1';
-    case CountriesBySlug = 'countries.slug.v1';
-
     case GamesFrontPageById = 'games.front-page.id';
 
     case IcuLocales = 'icu.locales.v2.{key}';
@@ -59,10 +53,6 @@ enum CacheKey: string
             self::PhotosPoints,
             self::TripsPublishedWithCover => CarbonInterval::week(),
 
-            self::CitiesById,
-            self::CitiesBySlug,
-            self::CountriesById,
-            self::CountriesBySlug,
             self::WanikaniVocabularyIdsByLevels => CarbonInterval::month(),
 
             self::TripsPublishedByCity,

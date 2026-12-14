@@ -63,8 +63,9 @@ class Country extends Model
     {
         $tripCount = resolve(GetTripCountByCitiesAction::class)->execute($userId);
 
-        $cities = \CityHelper::cachedById()
-            ->filter(static fn (City $city) => isset($tripCount[$city->id]))
+        $cities = City::query()
+            ->whereKey(array_keys($tripCount))
+            ->get()
             ->each(static function (City $city) use (&$tripCount) {
                 $city->trips_count = $tripCount[$city->id]['total'] ?? 0;
                 $city->trips_published_count = $tripCount[$city->id]['published'] ?? 0;
@@ -73,8 +74,9 @@ class Country extends Model
 
         $countries = $cities->groupBy('country_id');
 
-        return \CountryHelper::cachedById()
-            ->filter(static fn (self $country) => isset($countries[$country->id]))
+        return self::query()
+            ->whereKey($countries->keys())
+            ->get()
             ->each(static function (self $country) use ($countries) {
                 $country->setRelation('cities', $countries[$country->id]);
 
@@ -87,17 +89,23 @@ class Country extends Model
     public static function allWithPublishedTrips(int $userId = 0)
     {
         $tripCount = resolve(GetTripCountByCitiesAction::class)->execute($userId);
+        $cityIds = array_keys(array_filter(
+            $tripCount,
+            static fn (array $counts) => isset($counts['published']),
+        ));
 
-        $cities = \CityHelper::cachedById()
-            ->filter(static fn (City $city) => isset($tripCount[$city->id]['published']))
+        $cities = City::query()
+            ->whereKey($cityIds)
+            ->get()
             ->each(static function (City $city) use (&$tripCount) {
                 $city->trips_count = $tripCount[$city->id]['published'] ?? 0;
             });
 
         $countries = $cities->groupBy('country_id');
 
-        return \CountryHelper::cachedById()
-            ->filter(static fn (self $country) => isset($countries[$country->id]))
+        return self::query()
+            ->whereKey($countries->keys())
+            ->get()
             ->each(static function (self $country) use ($countries) {
                 $country->trips_count = $countries[$country->id]->sum->trips_count;
             })

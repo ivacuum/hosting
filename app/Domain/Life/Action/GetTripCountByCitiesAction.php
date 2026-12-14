@@ -8,7 +8,7 @@ use Illuminate\Database\Eloquent\Builder;
 
 class GetTripCountByCitiesAction
 {
-    /** @return array<int, array{published: int, total: int}> */
+    /** @return array<int, array{published?: int, total: int}> */
     public function execute(int $userId = 0): array
     {
         $tripCount = [];

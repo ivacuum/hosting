@@ -97,9 +97,10 @@ class TripStatsCalculator
     /** @param \Illuminate\Database\Eloquent\Collection<int, \App\Domain\Life\Models\Trip> $trips */
     private function calculate(Eloquent\Collection $trips): void
     {
-        foreach ($trips as $trip) {
-            $trip->loadCityAndCountry();
+        // Надо перестать кэшировать модели в редисе, чтобы можно было убрать этот вызов
+        $trips->loadMissing('city.country');
 
+        foreach ($trips as $trip) {
             $start = $trip->date_start;
             $end = $trip->date_end;
             $cityId = $trip->city_id;

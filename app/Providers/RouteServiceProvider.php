@@ -15,14 +15,6 @@ class RouteServiceProvider extends \Illuminate\Foundation\Support\Providers\Rout
 
         \Route::pattern('id', '\d+');
 
-        \Route::bind('CityCached', static function (string $slug) {
-            return \CityHelper::findBySlugOrFail($slug);
-        });
-
-        \Route::bind('CountryCached', static function (string $slug) {
-            return \CountryHelper::findBySlugOrFail($slug);
-        });
-
         parent::boot();
     }
 

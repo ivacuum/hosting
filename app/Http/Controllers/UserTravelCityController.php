@@ -16,13 +16,14 @@ class UserTravelCityController extends UserTravelController
     {
         $tripCount = $getTripCountByCities->execute($traveler->id);
 
-        $cities = \CityHelper::cachedById()
-            ->filter(static fn (City $city) => isset($tripCount[$city->id]))
+        $cities = City::query()
+            ->whereKey(array_keys($tripCount))
+            ->orderBy(City::titleField())
+            ->get()
             ->each(static function (City $city) use (&$tripCount) {
                 $city->trips_count = $tripCount[$city->id]['total'] ?? 0;
                 $city->trips_published_count = $tripCount[$city->id]['published'] ?? 0;
-            })
-            ->sortBy(City::titleField());
+            });
 
         \Breadcrumbs::push(__('Заметки'), "@{$traveler->login}/travel");
         \Breadcrumbs::push(__('Города'));
@@ -50,8 +51,6 @@ class UserTravelCityController extends UserTravelController
         }
 
         $trips = $trips->groupBy(static fn (Trip $model) => $model->year);
-
-        $city->loadCountry();
 
         \Breadcrumbs::push(__('Заметки'), "@{$traveler->login}/travel");
         \Breadcrumbs::push(__('Страны'), "@{$traveler->login}/travel/countries");

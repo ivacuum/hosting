@@ -10,22 +10,6 @@ class CacheHelper
 {
     public function __construct(protected Repository $cache) {}
 
-    public function forgetCities(): void
-    {
-        $this->forget(
-            CacheKey::CitiesById,
-            CacheKey::CitiesBySlug,
-        );
-    }
-
-    public function forgetCountries(): void
-    {
-        $this->forget(
-            CacheKey::CountriesById,
-            CacheKey::CountriesBySlug,
-        );
-    }
-
     public function forgetGames(): void
     {
         $this->forget(CacheKey::GamesFrontPageById);

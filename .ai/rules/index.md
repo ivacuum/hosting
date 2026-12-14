@@ -1,10 +1,11 @@
 # Project Rules Index
 
-Before planning or editing, find the row whose globs match the file's path and read that rule file.
+Before planning or editing, check every row for a glob matching the file's path and read every matching rule file. A file may match multiple rows.
 
 | Applies to | Rule file |
 | --- | --- |
 | app/Http/Controllers/Acp/** | .ai/rules/acp.md |
+| app/** | .ai/rules/app-2.md |
 | app/**/*Action.php, app/**, app/**/*Job.php | .ai/rules/app.md |
 | app/Http/Controllers/** | .ai/rules/controllers.md |
 | app/Domain/** | .ai/rules/domain.md |

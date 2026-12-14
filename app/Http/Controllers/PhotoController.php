@@ -7,7 +7,6 @@ use App\Domain\Life\Action\GetTripCountByCitiesAction;
 use App\Domain\Life\Action\GetTripsPublishedByCityAction;
 use App\Domain\Life\Action\GetTripsPublishedByCountryAction;
 use App\Domain\Life\Action\GetTripsPublishedWithCoverAction;
-use App\Domain\Life\Collection\LoadTripCityAndCountry;
 use App\Domain\Life\Models\City;
 use App\Domain\Life\Models\Country;
 use App\Domain\Life\Models\Photo;
@@ -19,7 +18,6 @@ use App\Domain\Life\Scope\PhotoForTripsScope;
 use App\Domain\Life\Scope\PhotoPublishedScope;
 use App\Http\Requests\PhotoShowForm;
 use App\Http\Requests\PhotosMapForm;
-use App\Utilities\CityHelper;
 use Illuminate\Http\JsonResponse;
 
 class PhotoController
@@ -34,21 +32,24 @@ class PhotoController
         return view('photos.index', ['photos' => $photos]);
     }
 
-    public function cities(CityHelper $cityHelper, GetTripCountByCitiesAction $getTripCountByCities)
+    public function cities(GetTripCountByCitiesAction $getTripCountByCities)
     {
         $tripCount = $getTripCountByCities->execute(1);
+        $cityIds = array_keys(array_filter(
+            $tripCount,
+            static fn (array $counts) => ($counts['published'] ?? 0) > 0,
+        ));
 
-        $cities = $cityHelper->cachedById()
-            ->filter(static fn (City $city) => ($tripCount[$city->id]['published'] ?? 0) > 0)
-            ->sortBy(City::titleField());
+        $cities = City::query()
+            ->whereKey($cityIds)
+            ->orderBy(City::titleField())
+            ->get();
 
         return view('photos.cities', ['cities' => $cities]);
     }
 
     public function city(City $city, GetTripsPublishedByCityAction $getTripsPublishedByCity)
     {
-        $city->loadCountry();
-
         $ids = $getTripsPublishedByCity->execute($city->id);
 
         abort_if(empty($ids), 404);
@@ -116,10 +117,6 @@ class PhotoController
         abort_unless($photo->isPublished(), 404);
 
         $photo->load('rel', 'tags');
-
-        if ($photo->rel instanceof Trip) {
-            $photo->rel->loadCityAndCountry();
-        }
 
         $next = Photo::query()
             ->where('id', '>', $photo->id)
@@ -246,9 +243,7 @@ class PhotoController
     public function trips(GetTripsPublishedWithCoverAction $getTripsPublishedWithCover)
     {
         return view('photos.trips', [
-            'trips' => $getTripsPublishedWithCover
-                ->execute()
-                ->transform(new LoadTripCityAndCountry),
+            'trips' => $getTripsPublishedWithCover->execute(),
         ]);
     }
 }

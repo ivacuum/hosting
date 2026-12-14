@@ -17,7 +17,6 @@ use App\Domain\Life\Scope\TripPublishedScope;
 use App\Domain\Life\Scope\TripVisibleScope;
 use App\Domain\Life\TripStatus;
 use App\Http\Requests\LifeIndexForm;
-use App\Utilities\CityHelper;
 use Laravel\Head\Enums\OgType;
 use Laravel\Head\HeadManager;
 
@@ -47,13 +46,14 @@ class LifeController
     {
         $tripCount = $getTripCountByCities->execute(1);
 
-        $cities = \CityHelper::cachedById()
-            ->filter(static fn (City $city) => isset($tripCount[$city->id]))
+        $cities = City::query()
+            ->whereKey(array_keys($tripCount))
+            ->orderBy(City::titleField())
+            ->get()
             ->each(static function (City $city) use (&$tripCount) {
                 $city->trips_count = $tripCount[$city->id]['total'] ?? 0;
                 $city->trips_published_count = $tripCount[$city->id]['published'] ?? 0;
-            })
-            ->sortBy(City::titleField());
+            });
 
         return view('life.cities', [
             'cities' => $cities,
@@ -80,8 +80,6 @@ class LifeController
         }
 
         $trips = $trips->groupBy(static fn (Trip $model) => $model->year);
-
-        $city->loadCountry();
 
         \Breadcrumbs::push(__('Страны'), 'life/countries')
             ->push($city->country->title, "life/countries/{$city->country->slug}")
@@ -171,7 +169,7 @@ class LifeController
         ]);
     }
 
-    public function page(CityHelper $cityHelper, string $page)
+    public function page(string $page)
     {
         if ($page === 'japanese') {
             return redirect(to('japanese'), 301);
@@ -181,7 +179,7 @@ class LifeController
             return $this->trip($trip);
         }
 
-        if ($city = $cityHelper->findBySlug($page)) {
+        if ($city = City::query()->where('slug', $page)->first()) {
             return $this->city($city);
         }
 
@@ -197,8 +195,6 @@ class LifeController
         $tpl = $trip->template();
 
         abort_unless(view()->exists($tpl), 404);
-
-        $trip->loadCityAndCountry();
 
         \Breadcrumbs::push(__('Страны'), 'life/countries')
             ->push($trip->city->country->title, "life/countries/{$trip->city->country->slug}")

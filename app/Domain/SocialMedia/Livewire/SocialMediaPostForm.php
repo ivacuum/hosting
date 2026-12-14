@@ -58,7 +58,6 @@ class SocialMediaPostForm extends Component
             ->execute(auth()->user(), $this->photo?->id);
 
         $this->photo->load('rel');
-        $this->photo->rel->loadCityAndCountry();
 
         $this->caption = "{$this->photo->rel->city->hashtags} {$this->photo->rel->city->country->hashtags}";
     }

@@ -3,10 +3,10 @@
 namespace App\Http\Controllers;
 
 use App\Action\RedirectAfterUpdateAction;
+use App\Domain\Life\Models\City;
 use App\Domain\Life\Models\Trip;
 use App\Http\Requests\TripStoreForm;
 use App\Http\Requests\TripUpdateForm;
-use App\Utilities\CityHelper;
 use Illuminate\Routing\Attributes\Controllers\Authorize;
 
 class MyTripController
@@ -43,11 +43,11 @@ class MyTripController
         return view('my.trips.edit', ['model' => $trip]);
     }
 
-    public function store(TripStoreForm $request, CityHelper $cityHelper)
+    public function store(TripStoreForm $request)
     {
         /** @var \App\Models\User $user */
         $user = $request->user();
-        $city = $cityHelper->findByIdOrFail($request->cityId);
+        $city = City::query()->findOrFail($request->cityId);
 
         $trip = new Trip;
         $trip->slug = $request->slug;
@@ -67,11 +67,10 @@ class MyTripController
     #[Authorize('update', 'trip')]
     public function update(
         Trip $trip,
-        CityHelper $cityHelper,
         TripUpdateForm $request,
         RedirectAfterUpdateAction $redirectAfterUpdate,
     ) {
-        $city = $cityHelper->findByIdOrFail($request->cityId);
+        $city = City::query()->findOrFail($request->cityId);
 
         $trip->slug = $request->slug;
         $trip->status = $request->status;

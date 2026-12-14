@@ -12,15 +12,11 @@ class CountryObserver
 
     public function deleted(): void
     {
-        $this->cache->forgetCities();
-        $this->cache->forgetCountries();
         $this->cache->forgetTrips();
     }
 
     public function saved(): void
     {
-        $this->cache->forgetCities();
-        $this->cache->forgetCountries();
         $this->cache->forgetTrips();
     }
 

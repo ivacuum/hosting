@@ -96,7 +96,6 @@ class TemplatesController
 
         $trip = Trip::query()->first();
         $trip->slug = $slug;
-        $trip->loadCityAndCountry();
 
         if ($request->boolean('images')) {
             $part = $request->integer('part');

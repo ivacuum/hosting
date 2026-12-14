@@ -42,8 +42,6 @@ class UserTravelTripController extends UserTravelController
             ->where('status', TripStatus::Published)
             ->sole();
 
-        $trip->loadCityAndCountry();
-
         \Breadcrumbs::push(__('Заметки'), "@{$traveler->login}/travel")
             ->push(__('Страны'), "@{$traveler->login}/travel/countries")
             ->push($trip->city->country->title, "@{$traveler->login}/travel/countries/{$trip->city->country->slug}")

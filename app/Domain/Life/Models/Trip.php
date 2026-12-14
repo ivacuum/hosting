@@ -164,19 +164,6 @@ class Trip extends Model
         return "{$this->city->country->emoji} {$this->title}, {$this->city->country->title}, {$this->timelinePeriodWithYear()}.";
     }
 
-    public function loadCity(): void
-    {
-        if (!$this->relationLoaded('city')) {
-            $this->setRelation('city', \CityHelper::findById($this->city_id));
-        }
-    }
-
-    public function loadCityAndCountry(): void
-    {
-        $this->loadCity();
-        $this->city->loadCountry();
-    }
-
     public function localizedDate(): string
     {
         return resolve(FormatTripPeriodWithYearAction::class)
