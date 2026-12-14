@@ -18,6 +18,8 @@ use App\Domain\Life\Scope\PhotoForTripsScope;
 use App\Domain\Life\Scope\PhotoPublishedScope;
 use App\Http\Requests\PhotoShowForm;
 use App\Http\Requests\PhotosMapForm;
+use Illuminate\Database\Eloquent\Relations\Relation;
+use Illuminate\Database\Query\JoinClause;
 use Illuminate\Http\JsonResponse;
 
 class PhotoController
@@ -213,11 +215,19 @@ class PhotoController
 
     public function tags()
     {
+        $photoCounts = Photo::query()
+            ->selectRaw('taggable.tag_id, COUNT(*) AS photos_published_count')
+            ->join('taggable', static function (JoinClause $join) {
+                $join->on('taggable.rel_id', '=', 'photos.id')
+                    ->where('taggable.rel_type', Relation::getMorphAlias(Photo::class));
+            })
+            ->tap(new PhotoPublishedScope)
+            ->groupBy('taggable.tag_id');
+
         $tags = Tag::query()
-            ->withCount('photosPublished')
-            ->whereHas('photosPublished')
+            ->joinSub($photoCounts, 'photo_counts', 'photo_counts.tag_id', '=', 'tags.id')
             ->orderBy(Tag::titleField())
-            ->get();
+            ->get(['tags.*', 'photo_counts.photos_published_count']);
 
         return view('photos.tags', ['tags' => $tags]);
     }

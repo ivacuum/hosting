@@ -208,12 +208,16 @@ class PhotoTest extends TestCase
             ->create();
 
         PhotoFactory::new()->withTag($publishedTag)->withTrip()->create();
+        PhotoFactory::new()->withTag($publishedTag)->withTrip()->create();
+        PhotoFactory::new()->hidden()->withTag($publishedTag)->withTrip()->create();
         PhotoFactory::new()->hidden()->withTag($hiddenTag)->withTrip()->create();
 
-        $this->get('photos/tags')
+        $response = $this->get('photos/tags')
             ->assertOk()
             ->assertSee($publishedTag->title)
             ->assertDontSee($hiddenTag->title);
+
+        $this->assertSame(2, $response->viewData('tags')->firstWhere('id', $publishedTag->id)->photos_published_count);
     }
 
     public function testTrip(): void
