@@ -28,6 +28,14 @@ class AppServiceProvider extends ServiceProvider
         Blade::directive('de', static fn () => '<?php elseif ($__locale === "de"): ?>');
         Blade::directive('endru', static fn () => '<?php endif; ?>');
         Blade::directive('lng', static fn () => '<?php echo $localeUri ?>');
+        Blade::directive('pic2x', static fn (string $expression) => '<?php echo \App\Domain\Life\StoryPhotoRenderer::pic('
+            . '$slug ?? $trip->slug, ' . $expression . ', $localeUri, $isCrawler, '
+            . '$isCrawler ? ($__imgAlt ??= isset($trip) ? e($trip->imgAltText()) : \'\') : \'\', '
+            . 'empty($slug)); ?>');
+        Blade::directive('fotorama2x', static fn (string $expression) => '<?php echo \App\Domain\Life\StoryPhotoRenderer::fotorama('
+            . '$slug ?? $trip->slug, ' . $expression . ', $localeUri, $isCrawler, '
+            . '$isCrawler ? ($__imgAlt ??= isset($trip) ? e($trip->imgAltText()) : \'\') : \'\', '
+            . 'isset($slug)); ?>');
         Blade::directive('svg', static function ($expression) {
             $icon = trim($expression, " '\"()");
             $path = base_path("resources/svg/{$icon}.svg");
