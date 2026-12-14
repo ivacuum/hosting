@@ -43,10 +43,12 @@ class PhotoTest extends TestCase
     public function testCountries(): void
     {
         $photo = PhotoFactory::new()->withTrip()->create();
+        $inactiveTrip = TripFactory::new()->inactive()->create();
 
         $this->get('photos/countries')
             ->assertOk()
-            ->assertSee($photo->rel->city->country->title);
+            ->assertSee($photo->rel->city->country->title)
+            ->assertDontSee($inactiveTrip->city->country->title);
     }
 
     public function testCountry(): void

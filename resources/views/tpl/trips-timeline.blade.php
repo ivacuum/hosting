@@ -9,7 +9,7 @@
   @if (isset($previousTrips) && count($previousTrips))
     @foreach ($previousTrips as $previous)
       <div class="{{ !$loop->first ? 'mb-4 md:mb-0' : '' }}">
-        <a class="link" href="{{ $previous->www() }}">{{ $previous->title }}</a>
+        <a class="link" href="{{ $previous->user_id === 1 ? "{$localeUri}/life/{$previous->slug}" : "{$localeUri}/@{$previous->user->login}/travel/{$previous->slug}" }}">{{ $previous->title }}</a>
         <div class="text-xs text-gray-500 dark:text-slate-500">
           {{ $previous->year !== $trip->year ? $previous->localizedDate() : $previous->localizedDateWithoutYear() }}
         </div>
@@ -31,7 +31,7 @@
   @if (isset($nextTrips) && count($nextTrips))
     @foreach ($nextTrips as $next)
       <div class="mb-4 md:mb-0">
-        <a class="link" href="{{ $next->www() }}">{{ $next->title }}</a>
+        <a class="link" href="{{ $next->user_id === 1 ? "{$localeUri}/life/{$next->slug}" : "{$localeUri}/@{$next->user->login}/travel/{$next->slug}" }}">{{ $next->title }}</a>
         <div class="text-xs text-gray-500 dark:text-slate-500">
           {{ $next->year !== $trip->year ? $next->localizedDate() : $next->localizedDateWithoutYear() }}
         </div>

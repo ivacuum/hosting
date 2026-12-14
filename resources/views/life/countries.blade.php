@@ -12,13 +12,13 @@
     @foreach ($countries as $country)
       <li class="{{ !$loop->last ? 'mb-2' : '' }}">
         @if ($country->trips_published_count)
-          <a class="link" href="{{ $country->www() }}"><strong>{{ $country->title }}</strong></a>:
+          <a class="link" href="@lng/life/countries/{{ $country->slug }}"><strong>{{ $country->title }}</strong></a>:
         @else
           <strong>{{ $country->title }}</strong>:
         @endif
         @foreach ($country->cities as $city)
           @if ($city->trips_published_count)
-            <a class="link" href="{{ $city->www() }}">{{ $city->title }}</a>{{ !$loop->last ? ',' : '' }}
+            <a class="link" href="@lng/life/{{ $city->slug }}">{{ $city->title }}</a>{{ !$loop->last ? ',' : '' }}
           @else
             {{ $city->title }}{{ !$loop->last ? ',' : '' }}
           @endif

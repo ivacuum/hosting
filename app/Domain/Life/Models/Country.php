@@ -91,7 +91,7 @@ class Country extends Model
         $tripCount = resolve(GetTripCountByCitiesAction::class)->execute($userId);
         $cityIds = array_keys(array_filter(
             $tripCount,
-            static fn (array $counts) => isset($counts['published']),
+            static fn (array $counts) => $counts['published'] > 0,
         ));
 
         $cities = City::query()

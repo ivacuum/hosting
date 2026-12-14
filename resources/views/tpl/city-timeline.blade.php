@@ -12,7 +12,7 @@
                 @if ($row->id === $trip->id)
                   <mark>{{ $row->timelinePeriod() }}</mark>
                 @elseif ($row->status->isPublished())
-                  <a class="link" href="{{ $row->www() }}">{{ $row->timelinePeriod() }}</a>
+                  <a class="link" href="{{ $row->user_id === 1 ? "{$localeUri}/life/{$row->slug}" : "{$localeUri}/@{$row->user->login}/travel/{$row->slug}" }}">{{ $row->timelinePeriod() }}</a>
                 @else
                   {{ $row->timelinePeriod() }}
                 @endif

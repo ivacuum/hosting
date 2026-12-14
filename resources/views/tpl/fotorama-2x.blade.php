@@ -28,7 +28,7 @@ $alt = $isCrawler && isset($trip) ? $trip->imgAltText() : '';
           <div class="absolute top-0 right-0">
             <a
               class="flex items-center justify-center p-2 text-white hover:text-gray-200 drop-shadow-xs/90 hover:drop-shadow-sm/90"
-              href="{{ to('photos/map', ['photo' => $slug ?? "{$trip->slug}/{$pic}"]) }}"
+              href="@lng/photos/map?photo={{ $slug ?? "{$trip->slug}/{$pic}" }}"
             >
               @svg (map-marker)
             </a>

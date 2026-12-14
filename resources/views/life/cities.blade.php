@@ -17,7 +17,7 @@
         <span class="absolute font-bold uppercase -ml-6">{{ $currentInitial }}</span>
       @endif
       @if ($city->trips_published_count)
-        <a class="link" href="{{ $city->www() }}">{{ $city->title }}</a>
+        <a class="link" href="@lng/life/{{ $city->slug }}">{{ $city->title }}</a>
       @else
         {{ $city->title }}
       @endif

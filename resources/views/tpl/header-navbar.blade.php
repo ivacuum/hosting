@@ -2,7 +2,7 @@
   <div class="container">
     <div class="flex flex-wrap justify-between items-stretch w-full">
       @section('brand')
-        <a class="site-brand font-bold text-lg text-sky-700 flex items-center leading-none hover:text-(--link-hover-color) md:mr-3 text-center pb-[2px] single-story-a" href="{{ to('/') }}">vacuum<br>kaluga</a>
+        <a class="site-brand font-bold text-lg text-sky-700 flex items-center leading-none hover:text-(--link-hover-color) md:mr-3 text-center pb-[2px] single-story-a" href="{{ $localeUri ?: '/' }}">vacuum<br>kaluga</a>
       @show
       <button class="md:hidden px-4 py-3 text-2xl text-gray-500 hover:text-gray-900 dark:hover:text-gray-300 leading-none js-collapse" data-target="#header_menu">
         @svg (three-bars)
@@ -10,13 +10,13 @@
       <nav id="header_menu" class="flex md:flex flex-col md:flex-row order-4 md:order-3 md:mr-auto md:items-center whitespace-nowrap md:whitespace-normal w-full md:w-auto hidden">
         @section('global_menu')
           @component('tpl.menu-item', [
-            'href' => to('life'),
+            'href' => "{$localeUri}/life",
             'isActive' => Str::of($routeUri)->is(['life', 'life/*']),
           ])
             @lang('Заметки')
           @endcomponent
           @component('tpl.menu-item', [
-            'href' => to('news'),
+            'href' => "{$localeUri}/news",
             'isActive' => Str::of($routeUri)->is(['news', 'news/*']),
           ])
             @lang('Новости')
@@ -24,7 +24,7 @@
           @if (!$isCrawler)
             @ru
               @component('tpl.menu-item', [
-                'href' => to('magnets'),
+                'href' => "{$localeUri}/magnets",
                 'isActive' => Str::of($routeUri)->is(['magnets', 'magnets/*']),
               ])
                 @lang('Магнеты')
@@ -32,7 +32,7 @@
             @endru
           @endif
           @component('tpl.menu-item', [
-            'href' => to('photos/trips'),
+            'href' => "{$localeUri}/photos/trips",
             'isActive' => Str::of($routeUri)->is(['photos', 'photos/*']),
           ])
             @lang('Фотки')

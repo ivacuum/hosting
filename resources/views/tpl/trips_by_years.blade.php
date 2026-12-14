@@ -12,7 +12,7 @@
         <div class="{{ !$loop->last ? 'mb-2' : '' }}">
           @if ($model instanceof \App\Domain\Life\Models\Trip)
             @if ($model->status->isPublished())
-              <a class="link mr-1" href="{{ $model->www() }}">{{ $model->title }}</a>
+              <a class="link mr-1" href="{{ $model->user_id === 1 ? "{$localeUri}/life/{$model->slug}" : "{$localeUri}/@{$model->user->login}/travel/{$model->slug}" }}">{{ $model->title }}</a>
             @else
               <span class="mr-1">{{ $model->title }}</span>
             @endif
@@ -25,7 +25,7 @@
             @endif
           @elseif ($model instanceof \App\Domain\Life\Models\Gig)
             @if ($model->status->isPublished())
-              <a class="link mr-1" href="{{ $model->www() }}">{{ $model->artist->title }}</a>
+              <a class="link mr-1" href="@lng/life/{{ $model->slug }}">{{ $model->artist->title }}</a>
             @else
               <span class="mr-1">{{ $model->artist->title }}</span>
             @endif

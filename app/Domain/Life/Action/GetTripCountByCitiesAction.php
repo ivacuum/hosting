@@ -4,26 +4,32 @@ namespace App\Domain\Life\Action;
 
 use App\Domain\Life\Models\Trip;
 use App\Domain\Life\Scope\TripVisibleScope;
+use App\Domain\Life\TripStatus;
 use Illuminate\Database\Eloquent\Builder;
 
 class GetTripCountByCitiesAction
 {
-    /** @return array<int, array{published?: int, total: int}> */
+    /** @return array<int, array{published: int, total: int}> */
     public function execute(int $userId = 0): array
     {
         $tripCount = [];
 
-        Trip::query()
+        $rows = Trip::query()
             ->when($userId > 0, static fn (Builder $query) => $query->where('user_id', $userId))
             ->tap(new TripVisibleScope)
-            ->get(['id', 'city_id', 'status'])
-            ->each(static function (Trip $trip) use (&$tripCount) {
-                if ($trip->status->isPublished()) {
-                    $tripCount[$trip->city_id]['published'] = ($tripCount[$trip->city_id]['published'] ?? 0) + 1;
-                }
+            ->toBase()
+            ->select('city_id')
+            ->selectRaw('COUNT(*) AS total')
+            ->selectRaw('SUM(CASE WHEN status = ? THEN 1 ELSE 0 END) AS published', [TripStatus::Published->value])
+            ->groupBy('city_id')
+            ->get();
 
-                $tripCount[$trip->city_id]['total'] = ($tripCount[$trip->city_id]['total'] ?? 0) + 1;
-            });
+        foreach ($rows as $row) {
+            $tripCount[(int) $row->city_id] = [
+                'published' => (int) $row->published,
+                'total' => (int) $row->total,
+            ];
+        }
 
         return $tripCount;
     }

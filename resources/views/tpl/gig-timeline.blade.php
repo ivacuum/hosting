@@ -14,7 +14,7 @@
                 @if ($row->id === $gig->id)
                   <mark>{{ $row->shortDate() }}</mark>
                 @elseif ($row->status->isPublished())
-                  <a class="link" href="{{ $row->www() }}">{{ $row->shortDate() }}</a>
+                  <a class="link" href="@lng/life/{{ $row->slug }}">{{ $row->shortDate() }}</a>
                 @else
                   {{ $row->shortDate() }}
                 @endif
