@@ -10,6 +10,7 @@ Route::view('503', 'errors.503', status: 503);
 
 Route::view('cv', 'cv');
 Route::view('en/cv', 'cv');
+Route::view('health-up', 'health-up');
 Route::get('instagram/webhook', Controllers\ValidateInstagramWebhookController::class);
 Route::post('instagram/webhook', Controllers\InstagramWebhookController::class);
 Route::get('ip', Controllers\PrintIpController::class);

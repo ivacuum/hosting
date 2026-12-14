@@ -29,6 +29,16 @@ class HomeTest extends TestCase
             ->assertOk();
     }
 
+    public function testHealthUp(): void
+    {
+        $this->get('health-up')
+            ->assertOk()
+            ->assertHeaderMissing('Set-Cookie');
+
+        $this->get('en/health-up')
+            ->assertNotFound();
+    }
+
     public function testIndex(): void
     {
         $this->get('/')

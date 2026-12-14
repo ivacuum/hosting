@@ -88,8 +88,6 @@ Route::middleware('nav:Игры,games')->group(static function () {
     Route::get('games/{game:slug}', [Ctrl\GameController::class, 'show']);
 });
 
-Route::view('health-up', 'health-up');
-
 Route::middleware('nav:Японский язык,japanese')->group(static function () {
     Route::view('japanese', 'japanese.index');
     Route::view('japanese/hiragana-katakana', 'japanese.hiragana-katakana')->middleware('nav:Хирагана и катакана');

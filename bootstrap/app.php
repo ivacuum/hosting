@@ -22,7 +22,6 @@ return Application::configure(basePath: dirname(__DIR__))
     ->withRouting(
         web: __DIR__ . '/../routes/web.php',
         commands: __DIR__ . '/../routes/console.php',
-        health: '/health-up',
         then: static function (): void {
             $locales = array_keys(App\Domain\Config::Locales->get());
             $defaultLocale = App\Domain\Config::DefaultLocale->get();
@@ -57,6 +56,7 @@ return Application::configure(basePath: dirname(__DIR__))
         ...(glob(__DIR__ . '/../app/Domain/*/Console/Commands', GLOB_ONLYDIR) ?: []),
     ])
     ->withMiddleware(static function (Middleware $middleware) {
+        $middleware->preventRequestsDuringMaintenance(except: ['/health-up']);
         $middleware->preventRequestForgery(originOnly: true);
 
         $middleware->redirectTo(
