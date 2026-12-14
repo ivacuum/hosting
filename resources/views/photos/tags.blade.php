@@ -10,7 +10,7 @@
       @if ($initial !== $currentInitial)
         <span class="absolute font-bold uppercase -ml-6">{{ $currentInitial }}</span>
       @endif
-      <a class="link" href="{{ $tag->www() }}">#{{ $tag->title }}</a>
+      <a class="link" href="@lng/photos/tags/{{ $tag->id }}">#{{ $tag->title }}</a>
       <span class="text-xs text-gray-500">{{ $tag->photos_published_count }}</span>
     </div>
     <?php $initial = $currentInitial ?>

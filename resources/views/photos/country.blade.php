@@ -11,7 +11,7 @@
     <div>
       <a
         class="block relative aspect-4/3 w-full overflow-hidden"
-        href="{{ to('photos/{photo}', [$photo, $country->getForeignKey() => $country]) }}"
+        href="@lng/photos/{{ $photo->id }}?country_id={{ $country->id }}"
       >
         <img
           class="absolute inset-0 object-contain size-full"

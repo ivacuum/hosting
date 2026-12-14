@@ -14,7 +14,7 @@
     <div>
       <a
         class="block relative aspect-4/3 w-full overflow-hidden"
-        href="{{ to('photos/{photo}', [$photo, $tag->getForeignKey() => $tag]) }}"
+        href="@lng/photos/{{ $photo->id }}?tag_id={{ $tag->id }}"
       >
         <img
           class="absolute inset-0 object-contain size-full"

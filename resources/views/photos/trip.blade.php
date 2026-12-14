@@ -7,7 +7,7 @@
     <div>
       <a
         class="block relative aspect-4/3 w-full overflow-hidden"
-        href="{{ to('photos/{photo}', [$photo, $trip->getForeignKey() => $trip]) }}"
+        href="@lng/photos/{{ $photo->id }}?trip_id={{ $trip->id }}"
       >
         <img class="absolute inset-0 object-contain size-full" src="{{ $photo->thumbnailUrl() }}" alt="" loading="lazy">
       </a>

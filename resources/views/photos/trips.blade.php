@@ -8,7 +8,7 @@
 <div class="grid md:grid-cols-2 lg:grid-cols-3 -mx-4 sm:mx-0">
   @foreach ($trips as $trip)
     <div class="relative">
-      <a class="block group" href="{{ $trip->www() }}">
+      <a class="block group" href="@lng/life/{{ $trip->slug }}">
         <div class="relative pb-[75%]">
           <img
             class="absolute w-full h-full object-cover bg-gray-700 brightness-3/4 group-hover:brightness-full"

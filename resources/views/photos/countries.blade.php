@@ -12,7 +12,7 @@
       @endif
       <a
         class="link"
-        href="{{ to('photos/countries/{country}', $country->slug) }}"
+        href="@lng/photos/countries/{{ $country->slug }}"
       >{{ $country->title }}</a>
     </div>
     <?php $initial = $currentInitial ?>
