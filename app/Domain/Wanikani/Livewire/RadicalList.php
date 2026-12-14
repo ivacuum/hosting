@@ -8,6 +8,7 @@ use App\Models\User;
 use Illuminate\Container\Attributes\CurrentUser;
 use Illuminate\Contracts\View\View;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\Relations\Relation;
 use Livewire\Component;
 
 class RadicalList extends Component
@@ -36,7 +37,7 @@ class RadicalList extends Component
         if ($user) {
             $this->burned = Burnable::query()
                 ->where('user_id', $user->id)
-                ->where('rel_type', (new Radical)->getMorphClass())
+                ->where('rel_type', Relation::getMorphAlias(Radical::class))
                 ->whereIn('rel_id', $this->radicals->pluck('id'))
                 ->pluck('rel_id')
                 ->flip()

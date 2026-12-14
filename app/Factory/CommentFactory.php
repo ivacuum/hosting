@@ -10,6 +10,7 @@ use App\Models\Comment;
 use App\Models\Issue;
 use App\Models\News;
 use App\Models\User;
+use Illuminate\Database\Eloquent\Relations\Relation;
 
 class CommentFactory
 {
@@ -29,7 +30,7 @@ class CommentFactory
             $relation = $this->relation->create();
 
             $comment->rel_id = $relation->id;
-            $comment->rel_type = $relation->getMorphClass();
+            $comment->rel_type = Relation::getMorphAlias($relation::class);
         }
 
         $comment->save();
@@ -82,7 +83,7 @@ class CommentFactory
     {
         return clone ($this, [
             'relation' => $issue,
-            'relType' => new Issue()->getMorphClass(),
+            'relType' => Relation::getMorphAlias(Issue::class),
         ]);
     }
 
@@ -91,11 +92,9 @@ class CommentFactory
     {
         return clone ($this, [
             'relation' => $magnet ?? MagnetFactory::new(),
-            'relType' => match (true) {
-                $magnet instanceof Magnet => $magnet->getMorphClass(),
-                is_int($magnet) => new Magnet()->getMorphClass(),
-                default => null,
-            },
+            'relType' => $magnet instanceof Magnet || is_int($magnet)
+                ? Relation::getMorphAlias(Magnet::class)
+                : null,
         ]);
     }
 
@@ -104,11 +103,9 @@ class CommentFactory
     {
         return clone ($this, [
             'relation' => $news ?? NewsFactory::new(),
-            'relType' => match (true) {
-                $news instanceof News => $news->getMorphClass(),
-                is_int($news) => new News()->getMorphClass(),
-                default => null,
-            },
+            'relType' => $news instanceof News || is_int($news)
+                ? Relation::getMorphAlias(News::class)
+                : null,
         ]);
     }
 
@@ -129,7 +126,7 @@ class CommentFactory
     {
         return clone ($this, [
             'relation' => $trip,
-            'relType' => new Trip()->getMorphClass(),
+            'relType' => Relation::getMorphAlias(Trip::class),
         ]);
     }
 

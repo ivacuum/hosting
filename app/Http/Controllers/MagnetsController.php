@@ -52,7 +52,7 @@ class MagnetsController
     {
         $comments = Comment::query()
             ->with('rel', 'user')
-            ->tap(new CommentRelationScope(new Magnet))
+            ->tap(new CommentRelationScope(Magnet::class))
             ->tap(new CommentPublishedScope)
             ->orderByDesc('created_at')
             ->take(50)

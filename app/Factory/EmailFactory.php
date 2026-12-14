@@ -8,6 +8,7 @@ use App\Domain\Locale;
 use App\Models\Comment;
 use App\Models\Email;
 use App\Models\User;
+use Illuminate\Database\Eloquent\Relations\Relation;
 
 class EmailFactory
 {
@@ -22,7 +23,7 @@ class EmailFactory
         $email = $this->make();
         $email->user_id ??= ($this->user instanceof UserFactory ? $this->user : UserFactory::new())->create()->id;
 
-        if ($email->rel_type === new User()->getMorphClass() && $this->relation === null) {
+        if ($email->rel_type === Relation::getMorphAlias(User::class) && $this->relation === null) {
             $email->rel_id = $email->user_id;
         }
 
@@ -30,7 +31,7 @@ class EmailFactory
             $trip = $this->relation->create();
 
             $email->rel_id = $trip->id;
-            $email->rel_type = $trip->getMorphClass();
+            $email->rel_type = Relation::getMorphAlias(Trip::class);
         }
 
         $email->save();
@@ -72,7 +73,7 @@ class EmailFactory
     {
         return clone ($this, [
             'relation' => $comment,
-            'relationType' => new Comment()->getMorphClass(),
+            'relationType' => Relation::getMorphAlias(Comment::class),
         ]);
     }
 
@@ -88,7 +89,7 @@ class EmailFactory
         return clone ($this, [
             'template' => 'TripPublishedMail',
             'relation' => $trip ?? TripFactory::new(),
-            'relationType' => new Trip()->getMorphClass(),
+            'relationType' => Relation::getMorphAlias(Trip::class),
         ]);
     }
 
@@ -97,7 +98,7 @@ class EmailFactory
     {
         return clone ($this, [
             'relation' => $user instanceof User || is_int($user) ? $user : null,
-            'relationType' => new User()->getMorphClass(),
+            'relationType' => Relation::getMorphAlias(User::class),
             'user' => $user ?? UserFactory::new(),
         ]);
     }

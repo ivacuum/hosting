@@ -73,7 +73,7 @@ class Comment extends Model
         return static::query()
             ->with('user')
             ->distinct()
-            ->tap(new CommentRelationScope($model))
+            ->tap(new CommentRelationScope($model::class))
             ->where('rel_id', $model->id)
             ->get(['user_id'])
             ->pluck('user')

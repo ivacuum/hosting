@@ -20,6 +20,7 @@ use App\Factory\NewsFactory;
 use App\Factory\UserFactory;
 use App\Livewire\Acp\UserForm;
 use App\Models\User;
+use Illuminate\Database\Eloquent\Relations\Relation;
 use Illuminate\Foundation\Testing\DatabaseTransactions;
 use Tests\TestCase;
 
@@ -70,7 +71,7 @@ class AcpUsersTest extends TestCase
         $this->assertDatabaseMissing('trips', ['user_id' => $user->id]);
         $this->assertDatabaseMissing('emails', ['user_id' => $user->id]);
         $this->assertDatabaseMissing('emails', [
-            'rel_type' => new User()->getMorphClass(),
+            'rel_type' => Relation::getMorphAlias(User::class),
             'rel_id' => $user->id,
         ]);
     }

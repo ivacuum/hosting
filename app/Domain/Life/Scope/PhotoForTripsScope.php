@@ -4,6 +4,7 @@ namespace App\Domain\Life\Scope;
 
 use App\Domain\Life\Models\Trip;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\Relations\Relation;
 
 class PhotoForTripsScope
 {
@@ -15,7 +16,7 @@ class PhotoForTripsScope
             return;
         }
 
-        $query->where('rel_type', new Trip()->getMorphClass())
+        $query->where('rel_type', Relation::getMorphAlias(Trip::class))
             ->whereIn('rel_id', $this->ids);
     }
 }

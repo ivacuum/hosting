@@ -4,8 +4,10 @@ namespace Tests\Feature;
 
 use App\Domain\Life\Factory\PhotoFactory;
 use App\Domain\Life\Factory\TagFactory;
+use App\Domain\Life\Models\Photo;
 use App\Livewire\Acp\PhotoEditForm;
 use App\Livewire\Acp\PhotoUploadForm;
+use Illuminate\Database\Eloquent\Relations\Relation;
 use Illuminate\Foundation\Testing\DatabaseTransactions;
 use Tests\TestCase;
 
@@ -33,7 +35,7 @@ class AcpPhotosTest extends TestCase
 
         $this->assertDatabaseMissing('photos', ['id' => $photo->id]);
         $this->assertDatabaseMissing('taggable', [
-            'rel_type' => $photo->getMorphClass(),
+            'rel_type' => Relation::getMorphAlias(Photo::class),
             'rel_id' => $photo->id,
         ]);
         $this->assertDatabaseHas('tags', ['id' => $tag->id]);

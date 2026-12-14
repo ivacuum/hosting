@@ -10,6 +10,7 @@ use App\Domain\Life\PhotoStatus;
 use App\Domain\Spatial\Point;
 use App\Factory\UserFactory;
 use App\Models\User;
+use Illuminate\Database\Eloquent\Relations\Relation;
 
 class PhotoFactory
 {
@@ -38,14 +39,14 @@ class PhotoFactory
             $gig = $this->gig->create();
 
             $photo->rel_id = $gig->id;
-            $photo->rel_type = $gig->getMorphClass();
+            $photo->rel_type = Relation::getMorphAlias(Gig::class);
         }
 
         if ($this->trip instanceof TripFactory) {
             $trip = $this->trip->withUser($photo->user_id)->create();
 
             $photo->rel_id = $trip->id;
-            $photo->rel_type = $trip->getMorphClass();
+            $photo->rel_type = Relation::getMorphAlias(Trip::class);
         }
 
         $photo->save();
@@ -98,10 +99,10 @@ class PhotoFactory
             default => null,
         };
         $photo->rel_type = match (true) {
-            $this->gig instanceof Gig => $this->gig->getMorphClass(),
-            is_int($this->gig) => new Gig()->getMorphClass(),
-            $this->trip instanceof Trip => $this->trip->getMorphClass(),
-            is_int($this->trip) => new Trip()->getMorphClass(),
+            $this->gig instanceof Gig,
+            is_int($this->gig) => Relation::getMorphAlias(Gig::class),
+            $this->trip instanceof Trip,
+            is_int($this->trip) => Relation::getMorphAlias(Trip::class),
             default => null,
         };
         $photo->direction = $this->directionDegrees;

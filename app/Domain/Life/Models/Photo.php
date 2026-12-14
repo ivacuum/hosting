@@ -16,6 +16,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasOne;
 use Illuminate\Database\Eloquent\Relations\MorphTo;
 use Illuminate\Database\Eloquent\Relations\MorphToMany;
+use Illuminate\Database\Eloquent\Relations\Relation;
 
 /**
  * @property int $id
@@ -96,7 +97,7 @@ class Photo extends Model
 
     public function isGig(): bool
     {
-        return $this->rel_type === (new Gig)->getMorphClass();
+        return $this->rel_type === Relation::getMorphAlias(Gig::class);
     }
 
     public function isOnMap(): bool

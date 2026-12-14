@@ -6,7 +6,9 @@ use App\Domain\Life\Factory\PhotoFactory;
 use App\Domain\Life\Factory\TagFactory;
 use App\Domain\Life\Factory\TripFactory;
 use App\Domain\Life\Mcp\Tools\ListPhotosTool;
+use App\Domain\Life\Models\Trip;
 use App\Domain\Mcp\Servers\AcpServer;
+use Illuminate\Database\Eloquent\Relations\Relation;
 use Illuminate\Foundation\Testing\DatabaseTransactions;
 use Tests\TestCase;
 
@@ -89,7 +91,7 @@ class AcpServerListPhotosToolTest extends TestCase
                 'slug' => $first->slug,
                 'status' => 'published',
                 'rel' => [
-                    'type' => $trip->getMorphClass(),
+                    'type' => Relation::getMorphAlias(Trip::class),
                     'id' => $trip->id,
                     'slug' => $trip->slug,
                     'city_id' => $trip->city_id,

@@ -16,6 +16,7 @@ use App\Domain\Spatial\Point;
 use Illuminate\Contracts\JsonSchema\JsonSchema;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Relations\MorphTo;
+use Illuminate\Database\Eloquent\Relations\Relation;
 use Illuminate\Validation\Rule;
 use Laravel\Mcp\Request;
 use Laravel\Mcp\Response;
@@ -104,7 +105,7 @@ class ListPhotosTool extends Tool
                     'slug' => $schema->string()->required(),
                     'status' => $schema->string()->enum(McpEnum::values(PhotoStatus::class))->required(),
                     'rel' => $schema->object([
-                        'type' => $schema->string()->enum([new Trip()->getMorphClass(), new Gig()->getMorphClass()])->required(),
+                        'type' => $schema->string()->enum([Relation::getMorphAlias(Trip::class), Relation::getMorphAlias(Gig::class)])->required(),
                         'id' => $schema->integer()->required(),
                         'slug' => $schema->string()->required(),
                         'city_id' => $schema->integer()->required(),

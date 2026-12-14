@@ -4,6 +4,7 @@ namespace App\Domain\Life\Scope;
 
 use App\Domain\Life\Models\Gig;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\Relations\Relation;
 
 class PhotoForGigScope
 {
@@ -15,7 +16,7 @@ class PhotoForGigScope
             return;
         }
 
-        $query->where('rel_type', new Gig()->getMorphClass())
+        $query->where('rel_type', Relation::getMorphAlias(Gig::class))
             ->where('rel_id', $this->id);
     }
 }

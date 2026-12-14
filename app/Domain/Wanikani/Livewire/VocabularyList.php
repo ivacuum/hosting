@@ -11,6 +11,7 @@ use App\Models\User;
 use Illuminate\Container\Attributes\CurrentUser;
 use Illuminate\Contracts\View\View;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\Relations\Relation;
 use Livewire\Component;
 
 class VocabularyList extends Component
@@ -58,7 +59,7 @@ class VocabularyList extends Component
         if ($user) {
             $this->burned = Burnable::query()
                 ->where('user_id', $user->id)
-                ->where('rel_type', (new Vocabulary)->getMorphClass())
+                ->where('rel_type', Relation::getMorphAlias(Vocabulary::class))
                 ->whereIn('rel_id', $this->vocabularies->pluck('id'))
                 ->pluck('rel_id')
                 ->flip()

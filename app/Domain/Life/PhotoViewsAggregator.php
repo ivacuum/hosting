@@ -3,6 +3,7 @@
 namespace App\Domain\Life;
 
 use App\Domain\Life\Models\Trip;
+use Illuminate\Database\Eloquent\Relations\Relation;
 
 class PhotoViewsAggregator
 {
@@ -20,7 +21,7 @@ class PhotoViewsAggregator
             \DB::table('photos')
                 ->where([
                     'slug' => $slug,
-                    'rel_type' => new Trip()->getMorphClass(),
+                    'rel_type' => Relation::getMorphAlias(Trip::class),
                 ])
                 ->increment('views', $views);
         }
