@@ -2,10 +2,14 @@
 
 namespace App\Http\Middleware;
 
+use Illuminate\Foundation\Vite;
+use Illuminate\Foundation\ViteException;
 use Illuminate\Http\Request;
 
 class EarlyHints
 {
+    public function __construct(private Vite $vite) {}
+
     public function handle(Request $request, \Closure $next)
     {
         if (!$request->isMethodCacheable()) {
@@ -20,15 +24,29 @@ class EarlyHints
 
         // Еще middleware AddLinkHeadersForPreloadedAssets полезен,
         // но он не сделает preconnect к доменам
-        $manifest = json_decode(file_get_contents(public_path('assets/manifest.json')), associative: true);
-
         $links = [
             '<https://life.ivacuum.org>; rel=preconnect',
             '<https://ivacuum.org>; rel=preconnect',
-            "</assets/{$manifest['resources/css/app.css']['file']}>; rel=preload; as=style",
-            "</assets/{$manifest['resources/js/app.js']['file']}>; rel=modulepreload; as=script; crossorigin",
-            "</assets/{$manifest['resources/css/InterVariable.woff2']['file']}>; rel=preload; as=font; crossorigin",
         ];
+
+        if (!$this->vite->isRunningHot()) {
+            $assets = [
+                'resources/css/app.css' => 'rel=preload; as=style',
+                'resources/js/app.js' => 'rel=modulepreload; as=script; crossorigin',
+                'resources/css/InterVariable.woff2' => 'rel=preload; as=font; crossorigin',
+            ];
+
+            try {
+                foreach ($assets as $asset => $attributes) {
+                    $url = $this->vite->asset($asset);
+
+                    if ($url !== '') {
+                        $links[] = "<{$url}>; {$attributes}";
+                    }
+                }
+            } catch (ViteException) {
+            }
+        }
 
         $response->headers->set('Link', implode(', ', $links));
 
