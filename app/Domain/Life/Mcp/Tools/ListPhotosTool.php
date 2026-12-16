@@ -39,7 +39,7 @@ class ListPhotosTool extends Tool
 
     public function handle(Request $request): ResponseFactory
     {
-        $validated = $request->validate([
+        $request->validate([
             'status' => ['sometimes', Rule::in(McpEnum::values(PhotoStatus::class))],
             'trip_id' => ['sometimes', 'integer'],
             'gig_id' => ['sometimes', 'integer'],
@@ -55,11 +55,11 @@ class ListPhotosTool extends Tool
             'limit' => ['sometimes', 'integer', 'min:1', 'max:' . self::MAX_LIMIT],
         ]);
 
-        $limit = (int) ($validated['limit'] ?? self::DEFAULT_LIMIT);
-        $nearCenter = isset($validated['near'])
-            ? new Point((string) $validated['near']['lat'], (string) $validated['near']['lon'])
+        $limit = $request->integer('limit', self::DEFAULT_LIMIT);
+        $nearCenter = $request->filled('near')
+            ? new Point((string) $request->get('near.lat'), (string) $request->get('near.lon'))
             : null;
-        $missingColumns = array_map(fn (string $field) => PhotoMetadataField::from($field)->column(), $validated['missing'] ?? []);
+        $missingColumns = array_map(fn (string $field) => PhotoMetadataField::from($field)->column(), $request->array('missing'));
 
         $photos = Photo::query()
             ->with([
@@ -70,18 +70,18 @@ class ListPhotosTool extends Tool
                 ]),
                 'tags' => fn ($query) => $query->select('tags.id'),
             ])
-            ->where('id', '>', (int) ($validated['after_id'] ?? 0))
-            ->when(isset($validated['status']), fn (Builder $query) => $query->where('status', McpEnum::from(PhotoStatus::class, $validated['status'])))
-            ->tap(new PhotoForTripScope($validated['trip_id'] ?? null))
-            ->tap(new PhotoForGigScope($validated['gig_id'] ?? null))
-            ->tap(new PhotoForTagScope($validated['tag_id'] ?? null))
-            ->when($validated['untagged'] ?? false, fn (Builder $query) => $query->whereDoesntHave('tags'))
+            ->where('id', '>', $request->integer('after_id'))
+            ->when($request->filled('status'), fn (Builder $query) => $query->where('status', McpEnum::from(PhotoStatus::class, $request->get('status'))))
+            ->tap(new PhotoForTripScope($request->filled('trip_id') ? $request->integer('trip_id') : null))
+            ->tap(new PhotoForGigScope($request->filled('gig_id') ? $request->integer('gig_id') : null))
+            ->tap(new PhotoForTagScope($request->filled('tag_id') ? $request->integer('tag_id') : null))
+            ->when($request->boolean('untagged'), fn (Builder $query) => $query->whereDoesntHave('tags'))
             ->when($missingColumns !== [], fn (Builder $query) => $query->where(function (Builder $query) use ($missingColumns) {
                 foreach ($missingColumns as $column) {
                     $query->orWhereNull($column);
                 }
             }))
-            ->tap(new PhotoNearScope($nearCenter, (float) ($validated['near']['radius_km'] ?? 0)))
+            ->tap(new PhotoNearScope($nearCenter, $request->float('near.radius_km')))
             ->orderBy('id')
             ->limit($limit + 1)
             ->get();
