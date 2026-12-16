@@ -23,7 +23,7 @@ class CreateCountryTool extends Tool
 {
     public function handle(Request $request)
     {
-        $validated = $request->validate([
+        $request->validate([
             'slug' => ['required', 'string', 'max:255', 'regex:' . LifeSlug::PATTERN, Rule::unique(Country::class, 'slug')],
             'title_ru' => ['required', 'string', 'max:255'],
             'title_en' => ['required', 'string', 'max:255'],
@@ -34,11 +34,11 @@ class CreateCountryTool extends Tool
         ]);
 
         $country = new Country;
-        $country->slug = $validated['slug'];
-        $country->emoji = $validated['emoji'] ?? '';
-        $country->title_en = $validated['title_en'];
-        $country->title_ru = $validated['title_ru'];
-        $country->hashtags = $validated['hashtags'] ?? '';
+        $country->slug = $request->get('slug');
+        $country->emoji = $request->get('emoji') ?? '';
+        $country->title_en = $request->get('title_en');
+        $country->title_ru = $request->get('title_ru');
+        $country->hashtags = $request->get('hashtags') ?? '';
         $country->save();
 
         logs()->info('mcp.country_created', [

@@ -25,7 +25,7 @@ class CreateCityTool extends Tool
 {
     public function handle(Request $request)
     {
-        $validated = $request->validate([
+        $request->validate([
             'country_id' => ['required', 'integer', Rule::exists(Country::class, 'id')],
             'slug' => LifeSlug::rules(new City),
             'title_ru' => ['required', 'string', 'max:255'],
@@ -40,14 +40,14 @@ class CreateCityTool extends Tool
         ]);
 
         $city = new City;
-        $city->country_id = $validated['country_id'];
-        $city->slug = $validated['slug'];
-        $city->iata = $validated['iata'] ?? '';
-        $city->title_en = $validated['title_en'];
-        $city->title_ru = $validated['title_ru'];
-        $city->hashtags = $validated['hashtags'] ?? '';
-        $city->point = isset($validated['point'])
-            ? new Point((string) $validated['point']['lat'], (string) $validated['point']['lon'])
+        $city->country_id = $request->integer('country_id');
+        $city->slug = $request->get('slug');
+        $city->iata = $request->get('iata') ?? '';
+        $city->title_en = $request->get('title_en');
+        $city->title_ru = $request->get('title_ru');
+        $city->hashtags = $request->get('hashtags') ?? '';
+        $city->point = $request->filled('point')
+            ? new Point((string) $request->get('point.lat'), (string) $request->get('point.lon'))
             : null;
         $city->save();
 

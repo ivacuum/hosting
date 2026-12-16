@@ -26,7 +26,7 @@ class CreateGigTool extends Tool
 {
     public function handle(Request $request)
     {
-        $validated = $request->validate([
+        $request->validate([
             'artist_id' => ['required', 'integer', Rule::exists(Artist::class, 'id')],
             'city_id' => ['required', 'integer', Rule::exists(City::class, 'id')],
             'slug' => LifeSlug::rules(new Gig),
@@ -37,16 +37,16 @@ class CreateGigTool extends Tool
             'slug.unique' => 'This slug is already used by a city, trip, gig, or artist. Call list-gigs to check whether the gig exists.',
         ]);
 
-        $artist = Artist::query()->findOrFail($validated['artist_id']);
+        $artist = Artist::query()->findOrFail($request->integer('artist_id'));
 
         $gig = new Gig;
         $gig->artist_id = $artist->id;
-        $gig->city_id = $validated['city_id'];
-        $gig->slug = $validated['slug'];
+        $gig->city_id = $request->integer('city_id');
+        $gig->slug = $request->get('slug');
         $gig->status = GigStatus::Inactive;
-        $gig->date = $validated['date'];
-        $gig->title_en = filled($validated['title_en'] ?? null) ? $validated['title_en'] : $artist->title;
-        $gig->title_ru = filled($validated['title_ru'] ?? null) ? $validated['title_ru'] : $artist->title;
+        $gig->date = $request->get('date');
+        $gig->title_en = $request->filled('title_en') ? $request->get('title_en') : $artist->title;
+        $gig->title_ru = $request->filled('title_ru') ? $request->get('title_ru') : $artist->title;
         $gig->save();
 
         logs()->info('mcp.gig_created', [

@@ -22,7 +22,7 @@ class CreateTagTool extends Tool
 {
     public function handle(Request $request)
     {
-        $validated = $request->validate([
+        $request->validate([
             'title_ru' => ['required', 'string', 'max:50', Rule::unique(Tag::class, 'title_ru')],
             'title_en' => ['required', 'string', 'max:50', Rule::unique(Tag::class, 'title_en')],
         ], [
@@ -31,8 +31,8 @@ class CreateTagTool extends Tool
         ]);
 
         $tag = new Tag;
-        $tag->title_en = $validated['title_en'];
-        $tag->title_ru = $validated['title_ru'];
+        $tag->title_en = $request->get('title_en');
+        $tag->title_ru = $request->get('title_ru');
         $tag->save();
 
         logs()->info('mcp.tag_created', [

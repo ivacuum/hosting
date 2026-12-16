@@ -22,7 +22,7 @@ class CreateArtistTool extends Tool
 {
     public function handle(Request $request)
     {
-        $validated = $request->validate([
+        $request->validate([
             'slug' => LifeSlug::rules(new Artist),
             'title' => ['required', 'string', 'max:255'],
         ], [
@@ -30,8 +30,8 @@ class CreateArtistTool extends Tool
         ]);
 
         $artist = new Artist;
-        $artist->slug = $validated['slug'];
-        $artist->title = $validated['title'];
+        $artist->slug = $request->get('slug');
+        $artist->title = $request->get('title');
         $artist->save();
 
         logs()->info('mcp.artist_created', [

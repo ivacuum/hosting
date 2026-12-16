@@ -30,7 +30,7 @@ class UpdatePhotoMetadataTool extends Tool
 
     public function handle(Request $request): ResponseFactory
     {
-        $validated = $request->validate([
+        $request->validate([
             'photos' => ['required', 'array', 'min:1', 'max:' . self::MAX_PHOTOS],
             'photos.*.id' => ['required', 'integer', 'distinct'],
             'photos.*.point' => ['nullable', 'array:lat,lon'],
@@ -42,15 +42,17 @@ class UpdatePhotoMetadataTool extends Tool
             'photos.*.direction_degrees' => ['nullable', 'integer', 'between:0,359'],
         ]);
 
+        $inputs = $request->array('photos');
+
         $photos = Photo::query()
-            ->whereIn('id', array_column($validated['photos'], 'id'))
+            ->whereIn('id', array_column($inputs, 'id'))
             ->get()
             ->keyBy('id');
 
         $updated = [];
         $notFound = [];
 
-        foreach ($validated['photos'] as $input) {
+        foreach ($inputs as $input) {
             $photo = $photos->get($input['id']);
 
             if ($photo === null) {

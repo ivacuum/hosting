@@ -29,25 +29,28 @@ class AssignTagsTool extends Tool
 
     public function handle(Request $request)
     {
-        $validated = $request->validate([
+        $request->validate([
             'photo_id' => ['required', 'integer'],
             'tag_ids' => ['required', 'array', 'min:1'],
             'tag_ids.*' => ['required', 'integer'],
         ]);
 
-        $photo = Photo::query()->find($validated['photo_id']);
+        $photoId = $request->integer('photo_id');
+        $tagIds = $request->array('tag_ids');
+
+        $photo = Photo::query()->find($photoId);
 
         if ($photo === null) {
-            return Response::error("Photo id {$validated['photo_id']} not found.");
+            return Response::error("Photo id {$photoId} not found.");
         }
 
-        $unknown = $this->findUnknownTagIds->execute($validated['tag_ids']);
+        $unknown = $this->findUnknownTagIds->execute($tagIds);
 
         if ($unknown !== []) {
             return Response::error('Unknown tag ids: ' . implode(', ', $unknown) . '. Call list-tags first.');
         }
 
-        $result = $this->assignTagsToPhoto->execute($photo, $validated['tag_ids']);
+        $result = $this->assignTagsToPhoto->execute($photo, $tagIds);
 
         if ($result['attached'] !== []) {
             logs()->info('mcp.tags_attached', [

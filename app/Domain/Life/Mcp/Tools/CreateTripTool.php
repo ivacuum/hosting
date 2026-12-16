@@ -27,7 +27,7 @@ class CreateTripTool extends Tool
 
     public function handle(Request $request)
     {
-        $validated = $request->validate([
+        $request->validate([
             'city_id' => ['required', 'integer', Rule::exists(City::class, 'id')],
             'slug' => LifeSlug::rules(new Trip),
             'date_start' => ['required', 'date_format:Y-m-d\TH:i:s'],
@@ -38,17 +38,17 @@ class CreateTripTool extends Tool
             'slug.unique' => 'This slug is already used by a city, trip, gig, or artist. Call list-trips to check whether the trip exists.',
         ]);
 
-        $city = City::query()->findOrFail($validated['city_id']);
+        $city = City::query()->findOrFail($request->integer('city_id'));
 
         $trip = new Trip;
         $trip->user_id = self::OWNER_ID;
         $trip->city_id = $city->id;
-        $trip->slug = $validated['slug'];
+        $trip->slug = $request->get('slug');
         $trip->status = TripStatus::Inactive;
-        $trip->date_start = $validated['date_start'];
-        $trip->date_end = $validated['date_end'];
-        $trip->title_en = filled($validated['title_en'] ?? null) ? $validated['title_en'] : $city->title_en;
-        $trip->title_ru = filled($validated['title_ru'] ?? null) ? $validated['title_ru'] : $city->title_ru;
+        $trip->date_start = $request->get('date_start');
+        $trip->date_end = $request->get('date_end');
+        $trip->title_en = $request->filled('title_en') ? $request->get('title_en') : $city->title_en;
+        $trip->title_ru = $request->filled('title_ru') ? $request->get('title_ru') : $city->title_ru;
         $trip->save();
 
         logs()->info('mcp.trip_created', [
