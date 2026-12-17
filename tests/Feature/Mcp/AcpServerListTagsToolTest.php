@@ -3,8 +3,8 @@
 namespace Tests\Feature\Mcp;
 
 use App\Domain\Life\Factory\TagFactory;
-use App\Domain\Mcp\Servers\AcpServer;
 use App\Domain\Life\Mcp\Tools\ListTagsTool;
+use App\Domain\Mcp\Servers\AcpServer;
 use Illuminate\Foundation\Testing\DatabaseTransactions;
 use Illuminate\Testing\Fluent\AssertableJson;
 use Tests\TestCase;
