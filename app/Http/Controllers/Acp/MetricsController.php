@@ -4,8 +4,8 @@ namespace App\Http\Controllers\Acp;
 
 use App\Action\Acp\ApplyIndexGoodsAction;
 use App\Domain\Metrics\Models\Metric;
+use App\Domain\Metrics\Scope\MetricWeekScope;
 use App\Domain\SortDirection;
-use App\Scope\MetricWeekScope;
 use Carbon\Carbon;
 use Illuminate\Routing\Attributes\Controllers\Authorize;
 

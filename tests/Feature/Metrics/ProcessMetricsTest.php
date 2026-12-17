@@ -2,10 +2,10 @@
 
 namespace Tests\Feature\Metrics;
 
-use App\Console\Commands\ProcessMetrics;
 use App\Domain\CacheKey;
 use App\Domain\Metrics\Action\FetchMetricsAction;
-use App\Domain\MetricsAggregator;
+use App\Domain\Metrics\Console\Commands\ProcessMetrics;
+use App\Domain\Metrics\MetricsAggregator;
 use App\Events\Stats\HiraganaSelected;
 use App\Events\Stats\MySettingsChanged;
 use Illuminate\Foundation\Testing\DatabaseTransactions;

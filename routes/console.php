@@ -2,6 +2,8 @@
 
 use App\Console\Commands;
 use App\Domain\Config;
+use App\Domain\Metrics\Console\Commands\ProcessMetrics;
+use App\Domain\Metrics\Console\Commands\TrimMetricsStream;
 use Illuminate\Support\Facades\Schedule;
 
 $cronOutput = Config::CronOutput->get();
@@ -12,7 +14,7 @@ $cronOutput = Config::CronOutput->get();
 // 3. day of month 1-31
 // 4. month 1-12
 // 5. day of week 0-7 (0 and 7 is Sunday)
-Schedule::command(Commands\ProcessMetrics::class)
+Schedule::command(ProcessMetrics::class)
     ->withoutOverlapping()
     ->appendOutputTo($cronOutput);
 
@@ -31,7 +33,7 @@ Schedule::command('model:prune', [
     ->twiceDailyAt(first: 2, second: 14, offset: 35)
     ->appendOutputTo($cronOutput);
 
-Schedule::command(Commands\TrimMetricsStream::class)
+Schedule::command(TrimMetricsStream::class)
     ->twiceDailyAt(first: 2, second: 14, offset: 38)
     ->appendOutputTo($cronOutput);
 

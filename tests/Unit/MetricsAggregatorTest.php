@@ -2,7 +2,7 @@
 
 namespace Tests\Unit;
 
-use App\Domain\MetricsAggregator;
+use App\Domain\Metrics\MetricsAggregator;
 use App\Events\Stats\HiraganaSelected;
 use App\Events\Stats\MySettingsChanged;
 use App\Events\Stats\TripViewed;

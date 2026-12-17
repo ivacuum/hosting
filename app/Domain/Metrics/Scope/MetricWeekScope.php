@@ -1,6 +1,6 @@
 <?php
 
-namespace App\Scope;
+namespace App\Domain\Metrics\Scope;
 
 use Illuminate\Database\Eloquent\Builder;
 

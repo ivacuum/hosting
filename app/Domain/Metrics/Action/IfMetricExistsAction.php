@@ -1,6 +1,6 @@
 <?php
 
-namespace App\Action;
+namespace App\Domain\Metrics\Action;
 
 use App\Domain\Metrics\Models\Metric;
 

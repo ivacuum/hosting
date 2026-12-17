@@ -2,7 +2,7 @@
 
 namespace Tests\Feature;
 
-use App\Console\Commands\MetricRename;
+use App\Domain\Metrics\Console\Commands\MetricRename;
 use App\Domain\Metrics\Factory\MetricFactory;
 use App\Events\Stats\Build;
 use App\Events\Stats\HiraganaSelected;

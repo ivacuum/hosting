@@ -1,8 +1,8 @@
 <?php
 
-namespace App\Domain;
+namespace App\Domain\Metrics;
 
-use App\Action\IfMetricExistsAction;
+use App\Domain\Metrics\Action\IfMetricExistsAction;
 
 class MetricsAggregator
 {

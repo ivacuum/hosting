@@ -1,7 +1,8 @@
 <?php
 
-namespace App\Console\Commands;
+namespace App\Domain\Metrics\Console\Commands;
 
+use App\Console\Commands\Command;
 use App\Domain\Metrics\Models\Metric;
 use Illuminate\Console\Attributes\Description;
 use Illuminate\Console\Attributes\Signature;
