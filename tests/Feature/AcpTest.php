@@ -2,6 +2,7 @@
 
 namespace Tests\Feature;
 
+use App\Factory\UserFactory;
 use Illuminate\Foundation\Testing\DatabaseTransactions;
 use Tests\TestCase;
 
@@ -20,6 +21,13 @@ class AcpTest extends TestCase
             ->assertRedirect('acp/dev/thumbnails');
 
         \Storage::disk('temp')->assertMissing('thumbnail.jpg');
+    }
+
+    public function testForbiddenForNonAdmin(): void
+    {
+        $this->be(UserFactory::new()->make())
+            ->get('acp')
+            ->assertForbidden();
     }
 
     public function testRoot(): void
