@@ -2,8 +2,7 @@
 
 namespace App\Livewire;
 
-use App\Models\User;
-use Illuminate\Support\Facades\Auth;
+use Illuminate\Auth\Access\AuthorizationException;
 use Illuminate\Validation\ValidationException;
 use Livewire\Attributes\Validate;
 use Livewire\Component;
@@ -28,25 +27,28 @@ class AvatarManager extends Component
 
     public function deleteAvatar(): void
     {
-        tap(Auth::user(), static function (User $user) {
-            $user->avatar = '';
-            $user->save();
-        });
+        $user = auth()->user() ?? throw new AuthorizationException;
+        $user->avatar = '';
+        $user->save();
 
         $this->avatar = '';
     }
 
     public function mount(): void
     {
-        $this->avatar = Auth::user()->avatarUrl();
+        $user = auth()->user() ?? throw new AuthorizationException;
+
+        $this->avatar = $user->avatarUrl();
     }
 
     public function updatedImage(): void
     {
+        $user = auth()->user() ?? throw new AuthorizationException;
+
         $this->validate();
 
         try {
-            $this->avatar = Auth::user()->uploadAvatar($this->image);
+            $this->avatar = $user->uploadAvatar($this->image);
         } catch (\Throwable $e) {
             throw ValidationException::withMessages(['image' => $e->getMessage()]);
         } finally {

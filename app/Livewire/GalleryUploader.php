@@ -3,7 +3,7 @@
 namespace App\Livewire;
 
 use App\Models\Image;
-use Illuminate\Support\Facades\Auth;
+use Illuminate\Auth\Access\AuthorizationException;
 use Livewire\Component;
 use Livewire\WithFileUploads;
 
@@ -31,10 +31,12 @@ class GalleryUploader extends Component
 
     public function updatedFiles(): void
     {
+        $userId = auth()->id() ?? throw new AuthorizationException;
+
         $this->validate();
 
         foreach ($this->files as $file) {
-            $image = Image::newFromFile($file, Auth::user()->id);
+            $image = Image::newFromFile($file, $userId);
             $image->siteThumbnail($file);
             $image->upload($file);
             $image->save();

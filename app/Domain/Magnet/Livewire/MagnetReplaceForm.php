@@ -9,6 +9,7 @@ use App\Domain\Rto\RtoTemporarilyUnavailableException;
 use App\Domain\Rto\RtoUnreachableException;
 use Illuminate\Contracts\View\View;
 use Illuminate\Http\RedirectResponse;
+use Livewire\Attributes\Authorize;
 use Livewire\Component;
 
 class MagnetReplaceForm extends Component
@@ -21,6 +22,7 @@ class MagnetReplaceForm extends Component
         return view('livewire.magnet-replace-form');
     }
 
+    #[Authorize('update', 'magnet')]
     public function submit(UpdateMagnetAction $updateMagnet): RedirectResponse|null
     {
         $this->validate();
@@ -48,6 +50,8 @@ class MagnetReplaceForm extends Component
 
     public function updatedInput(Rto $rto): void
     {
+        $this->authorize('update', $this->magnet);
+
         $this->input = $rto->findTopicId($this->input);
     }
 

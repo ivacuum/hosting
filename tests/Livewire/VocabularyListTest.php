@@ -12,6 +12,29 @@ class VocabularyListTest extends TestCase
 {
     use DatabaseTransactions;
 
+    public function testBurn(): void
+    {
+        $user = UserFactory::new()->create();
+        $vocab = VocabularyFactory::new()->withLevel(99)->create();
+
+        \Livewire::actingAs($user)
+            ->test(VocabularyList::class, ['level' => 99])
+            ->call('burn', $vocab->id);
+
+        $this->assertSame($user->id, $vocab->burnable->user_id);
+    }
+
+    public function testGuestCannotBurn(): void
+    {
+        $vocab = VocabularyFactory::new()->withLevel(99)->create();
+
+        \Livewire::test(VocabularyList::class, ['level' => 99])
+            ->call('burn', $vocab->id)
+            ->assertForbidden();
+
+        $this->assertNull($vocab->burnable);
+    }
+
     public function testLevel(): void
     {
         VocabularyFactory::new()->withLevel(99)->create();

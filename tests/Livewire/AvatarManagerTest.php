@@ -31,6 +31,52 @@ class AvatarManagerTest extends TestCase
         $this->assertEmpty($user->refresh()->avatar);
     }
 
+    public function testGuestCannotMount(): void
+    {
+        \Livewire::test(AvatarManager::class)
+            ->assertForbidden();
+    }
+
+    public function testLoggedOutUserCannotDeleteAvatar(): void
+    {
+        $user = UserFactory::new()->create();
+        $user->avatar = 'existing.jpg';
+        $user->save();
+
+        $livewire = \Livewire::actingAs($user)->test(AvatarManager::class);
+
+        auth()->logout();
+
+        $livewire
+            ->call('deleteAvatar')
+            ->assertForbidden();
+
+        $this->assertSame('existing.jpg', $user->refresh()->avatar);
+    }
+
+    public function testLoggedOutUserCannotUploadAvatar(): void
+    {
+        \Storage::fake('avatars');
+        \Storage::fake(FileUploadConfiguration::disk());
+
+        $user = UserFactory::new()->create();
+        $file = UploadedFile::fake()->image('avatar.jpg');
+
+        Event::fake(\App\Events\Stats\UserAvatarUploaded::class);
+
+        $livewire = \Livewire::actingAs($user)->test(AvatarManager::class);
+
+        auth()->logout();
+
+        $livewire
+            ->set('image', $file)
+            ->assertForbidden();
+
+        Event::assertNotDispatched(\App\Events\Stats\UserAvatarUploaded::class);
+        $this->assertEmpty($user->refresh()->avatar);
+        $this->assertSame([], \Storage::disk('avatars')->allFiles());
+    }
+
     public function testUserUploadsFirstAvatarAndThenReplacesIt(): void
     {
         \Storage::fake('avatars');

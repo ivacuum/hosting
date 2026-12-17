@@ -8,6 +8,7 @@ use App\Domain\Wanikani\Models\Burnable;
 use App\Domain\Wanikani\Models\Vocabulary;
 use App\Domain\Wanikani\Scope\UserBurnableScope;
 use App\Models\User;
+use Illuminate\Auth\Access\AuthorizationException;
 use Illuminate\Container\Attributes\CurrentUser;
 use Illuminate\Contracts\View\View;
 use Illuminate\Database\Eloquent\Builder;
@@ -28,7 +29,7 @@ class VocabularyList extends Component
 
     public function burn(int $id, BurnAction $burn, ResurrectAction $resurrect): void
     {
-        $userId = auth()->id();
+        $userId = auth()->id() ?? throw new AuthorizationException;
 
         /** @var Vocabulary $vocab */
         $vocab = Vocabulary::query()

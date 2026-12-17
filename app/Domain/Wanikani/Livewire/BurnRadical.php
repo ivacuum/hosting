@@ -6,12 +6,16 @@ use App\Domain\Wanikani\Action\BurnAction;
 use App\Domain\Wanikani\Action\ResurrectAction;
 use App\Domain\Wanikani\Models\Radical;
 use App\Domain\Wanikani\Scope\UserBurnableScope;
+use Illuminate\Auth\Access\AuthorizationException;
 use Illuminate\Contracts\View\View;
+use Livewire\Attributes\Locked;
 use Livewire\Component;
 
 class BurnRadical extends Component
 {
+    #[Locked]
     public int $id;
+
     public bool $burned = false;
 
     public function render(): View
@@ -21,7 +25,7 @@ class BurnRadical extends Component
 
     public function toggleBurned(BurnAction $burn, ResurrectAction $resurrect): void
     {
-        $userId = auth()->id();
+        $userId = auth()->id() ?? throw new AuthorizationException;
 
         /** @var Radical $radical */
         $radical = Radical::query()
