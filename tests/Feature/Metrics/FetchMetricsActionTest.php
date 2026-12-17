@@ -3,20 +3,21 @@
 namespace Tests\Feature\Metrics;
 
 use App\Domain\Metrics\Action\FetchMetricsAction;
-use Illuminate\Foundation\Testing\DatabaseTransactions;
 use Illuminate\Support\Facades\Redis;
+use Predis\Command\RawCommand;
 use Tests\TestCase;
 
 class FetchMetricsActionTest extends TestCase
 {
-    use DatabaseTransactions;
-
     public function testOk(): void
     {
-        Redis::expects('client->executeRaw')
-            ->with(['XREAD', 'COUNT', 999, 'STREAMS', 'vacuum:metrics', '123']);
+        Redis::expects('client->executeCommand')
+            ->with(\Mockery::isEqual(new RawCommand('XREAD', ['COUNT', '999', 'STREAMS', 'vacuum:metrics', '123'])))
+            ->andReturn([['vacuum:metrics', [['123-0', ['json', '[{"event":"TripViewed"}]']]]]]);
 
-        app(FetchMetricsAction::class)
-            ->execute('123');
+        $this->assertSame(
+            ['123-0' => '[{"event":"TripViewed"}]'],
+            app(FetchMetricsAction::class)->execute('123')->all(),
+        );
     }
 }

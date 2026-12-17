@@ -3,6 +3,7 @@
 namespace App\Domain\Metrics;
 
 use Illuminate\Support\Collection;
+use Predis\Command\RawCommand;
 
 class RedisReadStreamCommandFactory
 {
@@ -10,21 +11,21 @@ class RedisReadStreamCommandFactory
     private array $streams = [];
     private int|null $count = null;
 
-    public function make()
+    public function make(): RawCommand
     {
-        $payload = collect(['XREAD'])
+        $arguments = collect()
             ->when($this->count !== null, fn (Collection $collect) => $collect->push('COUNT', (string) $this->count))
             ->push('STREAMS');
 
         foreach ($this->streams as $stream) {
-            $payload->push($stream->stream);
+            $arguments->push($stream->stream);
         }
 
         foreach ($this->streams as $stream) {
-            $payload->push($stream->startId);
+            $arguments->push($stream->startId);
         }
 
-        return $payload->all();
+        return new RawCommand('XREAD', $arguments->all());
     }
 
     public static function new(): self

@@ -18,7 +18,7 @@ class FetchMetricsAction
             ->withStreams(new RedisStream(RedisKey::Metrics, $startId));
 
         $response = Redis::client()
-            ->executeRaw($readStreamCommand->make());
+            ->executeCommand($readStreamCommand->make());
 
         if ($response === null) {
             return collect();
