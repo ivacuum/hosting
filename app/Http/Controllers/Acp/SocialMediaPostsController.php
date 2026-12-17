@@ -32,11 +32,7 @@ class SocialMediaPostsController extends Controller
         $models = SocialMediaPost::query()
             ->with('photo')
             ->when($status, static fn (Builder $query) => $query->where('status', $status))
-            ->orderBy(match ($sort->key) {
-                'views',
-                'photos_count' => $sort->key,
-                default => 'published_at',
-            }, $sort->direction->value)
+            ->orderBy('published_at', $sort->direction->value)
             ->paginate(20);
 
         return view('acp.social-media-posts.index', [
