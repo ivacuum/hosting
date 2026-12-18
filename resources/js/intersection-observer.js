@@ -27,7 +27,7 @@ export default function (selector = '.js-intersection-observer', options = {}) {
     threshold,
     callback,
     fallback,
-  } = Object.assign(defaults, options)
+  } = Object.assign({}, defaults, options)
   let observer
 
   if (window.IntersectionObserver) {
