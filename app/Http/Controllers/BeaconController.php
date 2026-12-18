@@ -11,14 +11,17 @@ class BeaconController
     private const array METRICS = [
         Stats\HiraganaAnswered::class,
         Stats\HiraganaSelected::class,
+        Stats\HiraganaStarted::class,
         Stats\HiraganaAnswerRevealed::class,
 
         Stats\KatakanaAnswered::class,
         Stats\KatakanaSelected::class,
+        Stats\KatakanaStarted::class,
         Stats\KatakanaAnswerRevealed::class,
 
         Stats\KanaAnswered::class,
         Stats\KanaSelected::class,
+        Stats\KanaStarted::class,
         Stats\KanaAnswerRevealed::class,
 
         Stats\NumberSpoken::class,
