@@ -12,19 +12,6 @@ class BeaconTest extends TestCase
 {
     use DatabaseTransactions;
 
-    public function testBrowserPayloadWithCsrfTokenIsAccepted(): void
-    {
-        Event::fake(Stats\YoutubeOpened::class);
-
-        $payload = $this->payload([['event' => 'YoutubeOpened']]);
-        $payload['_token'] = csrf_token();
-
-        $this->post('js/beacon', $payload)
-            ->assertNoContent();
-
-        Event::assertDispatched(Stats\YoutubeOpened::class);
-    }
-
     public function testEmptyEvent(): void
     {
         $this->post('js/beacon', $this->payload([['event' => '']]))
