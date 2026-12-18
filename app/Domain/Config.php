@@ -14,7 +14,6 @@ enum Config implements Htmlable
     case DefaultLocale;
     case DigitalOceanLink;
     case DrimsimLink;
-    case InstagramWebhookVerifyToken;
     case IssueFloodInterval;
     case Locale;
     case Locales;
@@ -39,7 +38,6 @@ enum Config implements Htmlable
             self::DigitalOceanLink => config()->string('cfg.digitalocean_link'),
             self::DrimsimLink => config()->string('cfg.drimsim_link'),
             self::DefaultLocale => config()->string('cfg.default_locale'),
-            self::InstagramWebhookVerifyToken => config()->string('services.instagram.webhook_verify_token'),
             self::IssueFloodInterval => config()->integer('cfg.limits.issue.flood_interval'),
             self::Locale => config()->string('app.locale'),
             self::Locales => config()->array('cfg.locales'),
