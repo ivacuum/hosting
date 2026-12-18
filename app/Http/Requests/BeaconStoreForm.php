@@ -13,7 +13,7 @@ class BeaconStoreForm extends FormRequest
     public function rules(): array
     {
         return [
-            'events' => ['required', 'array'],
+            'events' => ['required', 'array', 'max:100'],
             'events.*.event' => ['required', 'string'],
             'events.*.id' => ['nullable', 'integer'],
             'events.*.slug' => ['nullable', 'string'],
