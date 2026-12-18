@@ -149,7 +149,7 @@ class SignInTest extends TestCase
     {
         Event::fake(UserSignedInWithExternalIdentity::class);
 
-        $user = UserFactory::new()->withEmail('linked@example.com')->create();
+        $user = UserFactory::new()->inactive()->withEmail('linked@example.com')->create();
 
         ExternalIdentityFactory::new()
             ->google()
@@ -167,7 +167,10 @@ class SignInTest extends TestCase
             ->assertRedirect('/')
             ->assertCookie(auth()->guard()->getRecallerName());
 
+        $user->refresh();
+
         $this->assertAuthenticatedAs($user);
+        $this->assertSame(UserStatus::Active, $user->status);
         $this->assertSame(
             1,
             $user->externalIdentities()

@@ -64,8 +64,9 @@ abstract class Base extends Controller
 
         if ($identity !== null) {
             $identity->touch();
+            $identity->user->activate();
 
-            Auth::loginUsingId($identity->user_id, true);
+            Auth::login($identity->user, true);
 
             event(new UserSignedInWithExternalIdentity);
 
