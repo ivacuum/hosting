@@ -53,9 +53,7 @@ class BeaconController
             };
         }
 
-        return response()
-            ->noContent()
-            ->header('Access-Control-Allow-Origin', '*');
+        return response()->noContent();
     }
 
     private function metrics()
