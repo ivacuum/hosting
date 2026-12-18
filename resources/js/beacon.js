@@ -6,8 +6,6 @@ export default class Beacon {
   }
 
   bind() {
-    if (!navigator.sendBeacon) return
-
     document.addEventListener('visibilitychange', () => {
       // При standalone может быть false?
       if (document.visibilityState === 'hidden') {
@@ -27,7 +25,6 @@ export default class Beacon {
   }
 
   send() {
-    if (!navigator.sendBeacon) return
     if (this.data.length === 0) return
 
     const data = new FormData()
