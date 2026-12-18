@@ -7,7 +7,6 @@ export default class Beacon {
 
   bind() {
     document.addEventListener('visibilitychange', () => {
-      // При standalone может быть false?
       if (document.visibilityState === 'hidden') {
         this.send()
       }
