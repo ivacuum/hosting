@@ -36,12 +36,14 @@ class BeaconTest extends TestCase
         Event::fake([
             Stats\YoutubeOpened::class,
             Stats\NewsViewed::class,
+            Stats\TorrentViewed::class,
             Stats\Photo2000Viewed::class,
         ]);
 
         $payload = $this->payload([
             ['event' => 'YoutubeOpened'],
             ['event' => 'NewsViewed', 'id' => 123],
+            ['event' => 'TorrentViewed', 'id' => 456],
             ['event' => 'Photo2000Viewed', 'slug' => '/prague.2017.05/IMG_0128.jpg'],
         ]);
 
@@ -50,6 +52,7 @@ class BeaconTest extends TestCase
 
         Event::assertDispatched(Stats\YoutubeOpened::class);
         Event::assertDispatched(Stats\NewsViewed::class, static fn (Stats\NewsViewed $event) => $event->id === 123);
+        Event::assertDispatched(Stats\TorrentViewed::class, static fn (Stats\TorrentViewed $event) => $event->id === 456);
         Event::assertDispatched(Stats\Photo2000Viewed::class, static fn (Stats\Photo2000Viewed $event) => $event->slug === 'prague.2017.05/IMG_0128.jpg');
     }
 

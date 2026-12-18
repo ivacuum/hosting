@@ -49,7 +49,7 @@ class Application {
       observer.observe()
     } else if (route === 'photos/map') {
       PhotosMap.load()
-    } else if (route === 'magnets') {
+    } else if (route === 'magnets' || route === 'magnets/{magnet}') {
       const observer = MagnetsViewsObserver()
       observer.observe()
     }
