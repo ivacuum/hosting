@@ -30,13 +30,13 @@ class SignIn extends Controller
         if ($this->attemptLogin($request)) {
             $this->loginOkCallback();
 
-            return $this->sendOkResponse($request);
+            return $this->sendAuthenticatedResponse();
         }
 
         if ($this->attemptLogin($request, 'login')) {
             $this->loginCustomOkCallback();
 
-            return $this->sendOkResponse($request);
+            return $this->sendAuthenticatedResponse();
         }
 
         return $this->sendFailedResponse($request);
@@ -121,12 +121,5 @@ class SignIn extends Controller
     protected function sendLoggedOutResponse()
     {
         return redirect(path(HomeController::class));
-    }
-
-    protected function sendOkResponse(SignInForm $request)
-    {
-        $request->session()->regenerate();
-
-        return $this->sendAuthenticatedResponse();
     }
 }
