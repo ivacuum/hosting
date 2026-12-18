@@ -31,7 +31,7 @@ class MyPasswordController
         // Можно будет включить, когда хэш пароля будет сохранен в сессии
         // Auth::logoutOtherDevices($request->newPassword);
 
-        $request->session()->regenerate();
+        $request->session()->regenerate(true);
 
         event(new \App\Events\Stats\MyPasswordChanged);
 
