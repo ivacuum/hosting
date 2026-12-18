@@ -19,14 +19,10 @@ class TelegramWebhook extends FormRequest
     public function authorize(): bool
     {
         $expectedToken = Config::TelegramWebhookSecretToken->get();
-
-        if ($expectedToken === null || $expectedToken === '') {
-            return true;
-        }
-
         $providedToken = $this->header('X-Telegram-Bot-Api-Secret-Token');
 
         return is_string($expectedToken)
+            && $expectedToken !== ''
             && is_string($providedToken)
             && hash_equals($expectedToken, $providedToken);
     }

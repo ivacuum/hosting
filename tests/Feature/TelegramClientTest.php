@@ -245,4 +245,36 @@ class TelegramClientTest extends TestCase
                 && $request['secret_token'] === 'secret';
         });
     }
+
+    public function testSetWebhookCommandFailsWhenSecretUnconfigured(): void
+    {
+        \Http::fake(TelegramApiFake::setWebhook());
+
+        config(['services.telegram.webhook_secret_token' => null]);
+
+        $this->artisan('telegram:set-webhook')
+            ->assertFailed();
+
+        \Http::assertNothingSent();
+    }
+
+    public function testSetWebhookCommandUsesConfiguredSecret(): void
+    {
+        \Http::fake(TelegramApiFake::setWebhook());
+
+        config([
+            'services.telegram.bot_token' => '1234:token',
+            'services.telegram.webhook_secret_token' => 'configured-webhook-secret',
+        ]);
+
+        $this->artisan('telegram:set-webhook')
+            ->doesntExpectOutputToContain('configured-webhook-secret')
+            ->assertSuccessful();
+
+        \Http::assertSent(static function (Request $request): bool {
+            return $request->url() === 'https://api.telegram.org/bot1234:token/setWebhook'
+                && $request['url'] === 'http://localhost/telegram/webhook'
+                && $request['secret_token'] === 'configured-webhook-secret';
+        });
+    }
 }

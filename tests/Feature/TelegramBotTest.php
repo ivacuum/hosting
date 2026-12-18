@@ -9,6 +9,7 @@ use App\Domain\Telegram\TelegramUpdateCallbackQueryFactory;
 use App\Domain\Telegram\TelegramUpdateFactory;
 use Illuminate\Foundation\Testing\DatabaseTransactions;
 use Illuminate\Support\Facades\Event;
+use Illuminate\Testing\TestResponse;
 use PHPUnit\Framework\Attributes\TestWith;
 use Tests\TestCase;
 
@@ -25,8 +26,7 @@ class TelegramBotTest extends TestCase
             ->withTrip()
             ->create();
 
-        $response = $this->postJson(
-            'telegram/webhook',
+        $response = $this->postWebhook(
             TelegramUpdateCallbackQueryFactory::new()
                 ->withData("photoOnMap:{$photo->id}")
                 ->make()
@@ -57,8 +57,7 @@ class TelegramBotTest extends TestCase
         $photo->delete();
 
         $this
-            ->postJson(
-                'telegram/webhook',
+            ->postWebhook(
                 TelegramUpdateCallbackQueryFactory::new()
                     ->withData("photoOnMap:{$photo->id}")
                     ->make()
@@ -85,8 +84,7 @@ class TelegramBotTest extends TestCase
             ->create();
 
         $this
-            ->postJson(
-                'telegram/webhook',
+            ->postWebhook(
                 TelegramUpdateCallbackQueryFactory::new()
                     ->withData("photoOnMap:{$photo->id}")
                     ->make()
@@ -112,8 +110,7 @@ class TelegramBotTest extends TestCase
             ->create();
 
         $this
-            ->postJson(
-                'telegram/webhook',
+            ->postWebhook(
                 TelegramUpdateCallbackQueryFactory::new()
                     ->withData("photoOnMap:{$photo->id}")
                     ->make()
@@ -133,7 +130,7 @@ class TelegramBotTest extends TestCase
         $payload = TelegramUpdateFactory::new()->make();
         unset($payload['message']['text']);
 
-        $this->postJson('telegram/webhook', $payload)
+        $this->postWebhook($payload)
             ->assertOk()
             ->assertExactJson([]);
     }
@@ -145,8 +142,7 @@ class TelegramBotTest extends TestCase
             ->withTrip()
             ->create();
 
-        $response = $this->postJson(
-            'telegram/webhook',
+        $response = $this->postWebhook(
             TelegramUpdateFactory::new()
                 ->photo()
                 ->make()
@@ -159,8 +155,7 @@ class TelegramBotTest extends TestCase
 
     public function testStartCommand(): void
     {
-        $response = $this->postJson(
-            'telegram/webhook',
+        $response = $this->postWebhook(
             TelegramUpdateFactory::new()
                 ->start()
                 ->make()
@@ -180,8 +175,7 @@ class TelegramBotTest extends TestCase
             ->withUser()
             ->create();
 
-        $response = $this->postJson(
-            'telegram/webhook',
+        $response = $this->postWebhook(
             TelegramUpdateFactory::new()
                 ->deeplink('test')
                 ->make()
@@ -200,8 +194,7 @@ class TelegramBotTest extends TestCase
 
     public function testStartCommandWithParameterLinkRequestNotFound(): void
     {
-        $response = $this->postJson(
-            'telegram/webhook',
+        $response = $this->postWebhook(
             TelegramUpdateFactory::new()
                 ->deeplink('test')
                 ->make()
@@ -230,7 +223,9 @@ class TelegramBotTest extends TestCase
 
     #[TestWith(['webhook-secret', 'wrong-secret'], 'Mismatched secret')]
     #[TestWith(['webhook-secret', null], 'Missing header')]
-    public function testUnauthorizedWebhookRejectedBeforePayloadParsing(string $expectedToken, string|null $providedToken): void
+    #[TestWith([null, null], 'Unconfigured secret')]
+    #[TestWith(['', ''], 'Empty secret')]
+    public function testUnauthorizedWebhookRejectedBeforePayloadParsing(string|null $expectedToken, string|null $providedToken): void
     {
         config(['services.telegram.webhook_secret_token' => $expectedToken]);
 
@@ -248,8 +243,7 @@ class TelegramBotTest extends TestCase
         \Http::fake(TelegramApiFake::answerCallbackQuery());
 
         $this
-            ->postJson(
-                'telegram/webhook',
+            ->postWebhook(
                 TelegramUpdateCallbackQueryFactory::new()
                     ->withData('unknown:1')
                     ->make()
@@ -261,5 +255,14 @@ class TelegramBotTest extends TestCase
             ]);
 
         \Http::assertNothingSent();
+    }
+
+    private function postWebhook(array $payload): TestResponse
+    {
+        return $this->postJson(
+            'telegram/webhook',
+            $payload,
+            ['X-Telegram-Bot-Api-Secret-Token' => 'test-telegram-webhook-secret'],
+        );
     }
 }

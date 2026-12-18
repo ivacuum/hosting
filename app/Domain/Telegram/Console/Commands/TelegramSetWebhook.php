@@ -3,24 +3,39 @@
 namespace App\Domain\Telegram\Console\Commands;
 
 use App\Console\Commands\Command;
+use App\Domain\Config;
 use App\Domain\Telegram\Api\TelegramClient;
+use App\Domain\Telegram\Api\TelegramResponse;
 use App\Http\Controllers\TelegramWebhookController;
 use Illuminate\Console\Attributes\Description;
 use Illuminate\Console\Attributes\Signature;
 
-#[Signature('telegram:set-webhook {host?} {--secret}')]
+#[Signature('telegram:set-webhook {host?}')]
 #[Description('Set webhook address')]
 class TelegramSetWebhook extends Command
 {
-    public function handle(TelegramClient $telegram): never
+    public function handle(TelegramClient $telegram): int
     {
-        $secretToken = $this->option('secret')
-            ? \Str::random()
-            : null;
+        $secretToken = Config::TelegramWebhookSecretToken->get();
 
-        $response = $telegram->setWebhook($this->endpoint($this->argument('host')), $secretToken);
+        if (!is_string($secretToken) || $secretToken === '') {
+            $this->error('TELEGRAM_WEBHOOK_SECRET_TOKEN is not set.');
 
-        dd($response, "Secret token: {$secretToken}");
+            return self::FAILURE;
+        }
+
+        $endpoint = $this->endpoint($this->argument('host'));
+        $response = $telegram->setWebhook($endpoint, $secretToken);
+
+        if ($response instanceof TelegramResponse && $response->successful) {
+            $this->info("Webhook set: {$endpoint}");
+
+            return self::SUCCESS;
+        }
+
+        $this->error('Failed to set webhook.');
+
+        return self::FAILURE;
     }
 
     private function endpoint(string|null $host): string
