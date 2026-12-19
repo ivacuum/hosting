@@ -3,6 +3,7 @@
 namespace App\Observers;
 
 use App\Domain\Avatar\Avatar;
+use App\Domain\Config;
 use App\Domain\Life\Models\Photo;
 use App\Domain\Locale;
 use App\Domain\SocialMedia\Models\SocialMediaPost;
@@ -80,7 +81,7 @@ class UserObserver
         $user->salt = Str::trim($user->salt);
         $user->email = Str::trim($user->email);
         $user->avatar = Str::trim($user->avatar);
-        $user->locale ??= Locale::forNotification(config('app.locale'));
+        $user->locale ??= Locale::forNotification(Config::Locale->get());
 
         if (filled($user->login)) {
             $user->login = Str::trim($user->login);

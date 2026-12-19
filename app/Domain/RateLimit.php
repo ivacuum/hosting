@@ -20,11 +20,11 @@ enum RateLimit
         return match ($this) {
             self::CommentByIp => Limit::perDay(config()->integer('cfg.limits.comment.ip')),
             self::CommentByUser => Limit::perDay(config()->integer('cfg.limits.comment.user')),
-            self::CommentFlood => new Limit('', 1, config()->integer('cfg.limits.comment.flood_interval')),
+            self::CommentFlood => new Limit('', 1, Config::CommentFloodInterval->get()),
             self::ExifReader => Limit::perHour(config()->integer('cfg.limits.exif-reader.per_hour')),
             self::IssueByIp => Limit::perDay(config()->integer('cfg.limits.issue.ip')),
             self::IssueByUser => Limit::perDay(config()->integer('cfg.limits.issue.user')),
-            self::IssueFlood => new Limit('', 1, config()->integer('cfg.limits.issue.flood_interval')),
+            self::IssueFlood => new Limit('', 1, Config::IssueFloodInterval->get()),
             self::MagnetGlobal => Limit::perDay(config()->integer('cfg.limits.magnet.per_day')),
         };
     }

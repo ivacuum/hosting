@@ -6,7 +6,7 @@ use App\Action\Acp\ApplyIndexGoodsAction;
 use App\Domain\Metrics\Models\Metric;
 use App\Domain\Metrics\Scope\MetricWeekScope;
 use App\Domain\SortDirection;
-use Carbon\Carbon;
+use Carbon\CarbonImmutable;
 use Illuminate\Routing\Attributes\Controllers\Authorize;
 
 class MetricsController
@@ -50,7 +50,7 @@ class MetricsController
         $daily = [];
 
         foreach ($raw as $date => $count) {
-            $carbon = Carbon::parse($date);
+            $carbon = CarbonImmutable::parse($date);
             $year = $carbon->year;
             $month = $carbon->month;
             $day = $carbon->day;

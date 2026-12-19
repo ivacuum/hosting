@@ -2,6 +2,7 @@
 
 namespace App\Utilities;
 
+use App\Domain\Config;
 use Carbon\CarbonInterface;
 use Illuminate\Contracts\Pagination\LengthAwarePaginator;
 use Illuminate\Support\HtmlString;
@@ -65,7 +66,7 @@ class ViewHelper
             return $result;
         }
 
-        return config('cfg.sitename');
+        return Config::SiteName->get();
     }
 
     public function modelFieldTrans(string $model, string $field): string
