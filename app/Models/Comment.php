@@ -71,7 +71,6 @@ class Comment extends Model
     public function usersForNotification(Issue|Magnet|News|Trip $model)
     {
         return static::query()
-            ->with('user')
             ->distinct()
             ->tap(new CommentRelationScope($model::class))
             ->where('rel_id', $model->id)

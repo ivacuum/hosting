@@ -18,7 +18,6 @@ class UserTravelTripController extends UserTravelController
     {
         $trips = Trip::query()
             ->select(Trip::COLUMNS_LIST)
-            ->with('user')
             ->withCount('photos')
             ->whereBelongsTo($traveler)
             ->tap(new TripVisibleScope)

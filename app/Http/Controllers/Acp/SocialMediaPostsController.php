@@ -30,7 +30,6 @@ class SocialMediaPostsController extends Controller
         $status = request()->enum('status', SocialMediaPostStatus::class, SocialMediaPostStatus::Queued);
 
         $models = SocialMediaPost::query()
-            ->with('photo')
             ->when($status, static fn (Builder $query) => $query->where('status', $status))
             ->orderBy('published_at', $sort->direction->value)
             ->paginate(20);

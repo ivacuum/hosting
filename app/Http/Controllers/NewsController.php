@@ -13,7 +13,6 @@ class NewsController
     public function index(HeadManager $head)
     {
         $news = News::query()
-            ->with('user')
             ->withCount('commentsPublished AS comments_count')
             ->tap(new NewsPublishedScope)
             ->tap(new NewsCurrentLocaleScope)

@@ -27,7 +27,6 @@ class ExternalIdentitiesController extends Controller
         $provider = request('provider');
 
         $models = ExternalIdentity::query()
-            ->with('user')
             ->unless($userId === null, static fn (Builder $query) => $query->where('user_id', $userId))
             ->when($provider, static fn (Builder $query) => $query->where('provider', $provider))
             ->orderBy('id', $sort->direction->value)

@@ -30,7 +30,6 @@ class GetMyVisibleGigsAction
     private function findModels(CarbonImmutable|null $from, CarbonImmutable|null $to): Collection
     {
         return Gig::query()
-            ->with('artist')
             ->when($from, static fn (Builder $query) => $query->where('date', '>=', $from))
             ->when($to, static fn (Builder $query) => $query->where('date', '<=', $to))
             ->get();

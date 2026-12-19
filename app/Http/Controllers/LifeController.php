@@ -157,7 +157,6 @@ class LifeController
     public function gigs(HeadManager $head)
     {
         $gigs = Gig::query()
-            ->with('artist')
             ->orderByDesc('date')
             ->get()
             ->groupBy(static fn (Gig $model) => $model->date->year);

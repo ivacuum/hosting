@@ -29,7 +29,6 @@ class MagnetsController extends Controller
         $userId = request('user_id');
 
         $models = Magnet::query()
-            ->with('user')
             ->withCount('comments')
             ->when($status !== null, static fn (Builder $query) => $query->where('status', $status))
             ->when($userId, static fn (Builder $query) => $query->where('user_id', $userId))

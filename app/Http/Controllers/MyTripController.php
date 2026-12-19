@@ -15,7 +15,6 @@ class MyTripController
     {
         $models = Trip::query()
             ->select(Trip::COLUMNS_LIST)
-            ->with('user')
             ->withCount('comments', 'photos')
             ->whereBelongsTo(request()->user())
             ->orderByDesc('date_start')
