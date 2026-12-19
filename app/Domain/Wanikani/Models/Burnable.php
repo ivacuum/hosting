@@ -3,7 +3,6 @@
 namespace App\Domain\Wanikani\Models;
 
 use Illuminate\Database\Eloquent\Attributes\Table;
-use Illuminate\Database\Eloquent\Attributes\WithoutIncrementing;
 use Illuminate\Database\Eloquent\Attributes\WithoutTimestamps;
 use Illuminate\Database\Eloquent\Model;
 
@@ -16,8 +15,7 @@ use Illuminate\Database\Eloquent\Model;
  *
  * @mixin \Eloquent
  */
-#[Table(key: null)]
-#[WithoutIncrementing]
+#[Table(key: false)]
 #[WithoutTimestamps]
 class Burnable extends Model
 {

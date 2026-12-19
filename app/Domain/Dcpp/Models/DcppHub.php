@@ -57,6 +57,7 @@ class DcppHub extends Model
             'port' => 'int',
             'status' => DcppHubStatus::class,
             'clicks' => 'int',
+            'is_online' => 'bool',
             'queried_at' => 'datetime',
         ];
     }

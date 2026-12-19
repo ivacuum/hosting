@@ -5,7 +5,6 @@ namespace App\Domain\Life\Models;
 use App\Domain\Life\Observer\TagObserver;
 use App\Domain\Life\Policy\TagPolicy;
 use App\Domain\Life\Scope\PhotoPublishedScope;
-use App\Models\News;
 use App\Traits;
 use Illuminate\Database\Eloquent\Attributes\ObservedBy;
 use Illuminate\Database\Eloquent\Attributes\UsePolicy;
@@ -19,7 +18,6 @@ use Illuminate\Database\Eloquent\Relations\MorphToMany;
  * @property int $views
  * @property \Carbon\CarbonImmutable $created_at
  * @property \Carbon\CarbonImmutable $updated_at
- * @property \Illuminate\Support\Collection<int, News> $news
  * @property \Illuminate\Support\Collection<int, Photo> $photos
  * @property \Illuminate\Support\Collection<int, Photo> $photosPublished
  * @property-read int $photos_count
@@ -34,11 +32,6 @@ class Tag extends Model
     use Traits\HasLocalizedTitle;
 
     // Relations
-    public function news(): MorphToMany
-    {
-        return $this->morphedByMany(News::class, 'rel', 'taggable');
-    }
-
     public function photos(): MorphToMany
     {
         return $this->morphedByMany(Photo::class, 'rel', 'taggable');

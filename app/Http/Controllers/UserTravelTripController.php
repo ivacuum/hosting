@@ -17,7 +17,7 @@ class UserTravelTripController extends UserTravelController
     public function index(User $traveler, LifeIndexForm $request)
     {
         $trips = Trip::query()
-            ->select(Trip::COLUMNS_LIST)
+            ->select(Trip::LIST_COLUMNS)
             ->withCount('photos')
             ->whereBelongsTo($traveler)
             ->tap(new TripVisibleScope)

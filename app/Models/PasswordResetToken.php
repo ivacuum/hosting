@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use Illuminate\Database\Eloquent\Attributes\Table;
 use Illuminate\Database\Eloquent\MassPrunable;
 use Illuminate\Database\Eloquent\Model;
 
@@ -12,9 +13,12 @@ use Illuminate\Database\Eloquent\Model;
  *
  * @mixin \Eloquent
  */
+#[Table(key: 'email', keyType: 'string', incrementing: false)]
 class PasswordResetToken extends Model
 {
     use MassPrunable;
+
+    public const string|null UPDATED_AT = null;
 
     public function prunable()
     {

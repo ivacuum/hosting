@@ -65,7 +65,7 @@ class Trip extends Model
 {
     use Traits\HasLocalizedTitle;
 
-    public const array COLUMNS_LIST = [
+    public const array LIST_COLUMNS = [
         'id',
         'user_id',
         'city_id',

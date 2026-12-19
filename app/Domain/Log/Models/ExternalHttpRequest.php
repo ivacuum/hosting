@@ -21,7 +21,8 @@ use Illuminate\Support\Uri;
  * @property string $host
  * @property string $path
  * @property string $query
- * @property array $request_headers
+ * @property-read \Illuminate\Database\Eloquent\Casts\ArrayObject<array-key, mixed> $request_headers
+ * @property-write iterable $request_headers
  * @property string $request_body
  * @property array $response_headers
  * @property string $response_body
