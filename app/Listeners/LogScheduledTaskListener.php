@@ -16,9 +16,19 @@ class LogScheduledTaskListener
     ): void {
         $task = $event->task;
 
+        if ($event instanceof ScheduledTaskFinished
+            && !$task->runInBackground
+            && !$task->skippedBecauseOverlapping
+            && $task->exitCode !== null
+            && $task->exitCode !== 0
+        ) {
+            return;
+        }
+
         $status = match (true) {
             $event instanceof ScheduledTaskStarting => 'starting',
             $event instanceof ScheduledTaskSkipped => 'skipped',
+            $event instanceof ScheduledTaskFailed => 'failed',
             $event instanceof ScheduledTaskFinished && $task->skippedBecauseOverlapping => 'skipped_overlapping',
             $event instanceof ScheduledTaskFinished && $task->runInBackground => 'starting_background',
             $event instanceof ScheduledTaskFinished,
@@ -37,6 +47,8 @@ class LogScheduledTaskListener
         }
 
         if ($event instanceof ScheduledTaskFinished && !$task->runInBackground && !$task->skippedBecauseOverlapping) {
+            $context['duration'] = $event->runtime;
+        } elseif ($event instanceof ScheduledTaskFailed && $event->runtime !== null) {
             $context['duration'] = $event->runtime;
         }
 
