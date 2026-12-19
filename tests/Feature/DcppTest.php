@@ -13,15 +13,14 @@ class DcppTest extends TestCase
 
     public function testHubClick(): void
     {
-        $hub = DcppHubFactory::new()->create();
-        $clicks = $hub->clicks;
+        $hub = DcppHubFactory::new()->withClicks(0)->create();
 
         $this->post("dc/hubs/{$hub->id}/click")
             ->assertNoContent();
 
         $hub->refresh();
 
-        $this->assertSame($clicks + 1, $hub->clicks);
+        $this->assertSame(1, $hub->clicks);
     }
 
     public function testHubList(): void
