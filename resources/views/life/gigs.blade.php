@@ -27,9 +27,9 @@
     @foreach ($rows as $gig)
       <div class="{{ !$loop->last ? 'mb-2' : '' }}">
         @if ($gig->status->isPublished())
-          <a class="link mr-1" href="@lng/life/{{ $gig->slug }}">{{ $gig->artist->title }}</a>
+          <a class="link mr-1" href="@lng/life/{{ $gig->slug }}">{{ $gig->title }}</a>
         @else
-          <span class="mr-1">{{ $gig->artist->title }}</span>
+          <span class="mr-1">{{ $gig->title }}</span>
         @endif
         <span class="text-xs text-gray-500">{{ $gig->shortDate() }}</span>
       </div>

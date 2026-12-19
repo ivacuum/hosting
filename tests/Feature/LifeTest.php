@@ -80,7 +80,7 @@ class LifeTest extends TestCase
 
         $this->get('life/gigs')
             ->assertOk()
-            ->assertSee($gig->artist->title)
+            ->assertSee($gig->title)
             ->assertHasCustomTitle();
     }
 
@@ -110,7 +110,7 @@ class LifeTest extends TestCase
         $this->get('life')
             ->assertOk()
             ->assertSee($trip->title)
-            ->assertSee($gig->artist->title)
+            ->assertSee($gig->title)
             ->assertHasCustomTitle();
     }
 
