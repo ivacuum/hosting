@@ -46,9 +46,7 @@ class BeaconController
             match ($event->event) {
                 class_basename(Stats\NewsViewed::class) => $this->processNewsViewedEvent($event),
                 class_basename(Stats\TorrentViewed::class) => $this->processTorrentViewedEvent($event),
-                class_basename(Stats\Photo500Viewed::class) => $this->processPhoto500Viewed($event),
-                class_basename(Stats\Photo1000Viewed::class) => $this->processPhoto1000Viewed($event),
-                class_basename(Stats\Photo2000Viewed::class) => $this->processPhoto2000Viewed($event),
+                'PhotoViewed' => $this->processPhotoViewed($event),
                 default => null,
             };
         }
@@ -68,27 +66,24 @@ class BeaconController
         event(new Stats\NewsViewed($event->id));
     }
 
-    private function processPhoto500Viewed(BeaconEvent $event)
+    private function processPhotoViewed(BeaconEvent $event): void
     {
-        $slug = str($event->slug)
-            ->after('/-/500x375/');
+        if (
+            $event->slug === null
+            || !preg_match('#^/(?:-/(500x375|1000x750)/)?(?:gigs/)?([^/\s]+)/([^/\s]+)\z#', $event->slug, $matches)
+            || $matches[2] === 'gigs'
+            || $matches[2] === '-'
+        ) {
+            return;
+        }
 
-        event(new Stats\Photo500Viewed($slug));
-    }
+        $eventClass = match ($matches[1]) {
+            '500x375' => Stats\Photo500Viewed::class,
+            '1000x750' => Stats\Photo1000Viewed::class,
+            default => Stats\Photo2000Viewed::class,
+        };
 
-    private function processPhoto1000Viewed(BeaconEvent $event)
-    {
-        $slug = str($event->slug)
-            ->after('/-/1000x750/');
-
-        event(new Stats\Photo1000Viewed($slug));
-    }
-
-    private function processPhoto2000Viewed(BeaconEvent $event)
-    {
-        $slug = trim($event->slug, '/');
-
-        event(new Stats\Photo2000Viewed($slug));
+        event(new $eventClass("{$matches[2]}/{$matches[3]}"));
     }
 
     private function processTorrentViewedEvent(BeaconEvent $event)

@@ -1,38 +1,25 @@
 export default class PhotoViewer {
   bind() {
+    document.addEventListener('load', (e) => this.handleImage(e.target), true)
+
     document
       .querySelectorAll('img')
       .forEach((el) => {
-        if (el.hidden) {
-          return
+        if (el.complete && el.naturalWidth > 0) {
+          this.handleImage(el)
         }
-
-        el.addEventListener('load', (e) => this.handleLoaded(e.target.currentSrc))
       })
   }
 
-  handleLoaded(src) {
-    const url = new URL(src)
-
-    if (this.shouldSkipImage(url)) {
+  handleImage(el) {
+    if (el?.tagName !== 'IMG' || el.hidden || !el.currentSrc) {
       return
     }
 
-    if (url.pathname.startsWith('/-/500x375/')) {
-      this.push('Photo500Viewed', url.pathname)
-    } else if (url.pathname.startsWith('/-/1000x750/')) {
-      this.push('Photo1000Viewed', url.pathname)
-    } else {
-      this.push('Photo2000Viewed', url.pathname)
+    const url = new URL(el.currentSrc)
+
+    if (url.host === 'life.ivacuum.org') {
+      App.beacon.push({ event: 'PhotoViewed', slug: url.pathname })
     }
-  }
-
-  shouldSkipImage(url) {
-    return url.host !== 'life.ivacuum.org'
-      || url.pathname.startsWith('/gigs/');
-  }
-
-  push(event, slug) {
-    App.beacon.push({ event, slug })
   }
 }

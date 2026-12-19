@@ -31,7 +31,7 @@ class BeaconTest extends TestCase
             ['event' => 'YoutubeOpened'],
             ['event' => 'NewsViewed', 'id' => 123],
             ['event' => 'TorrentViewed', 'id' => 456],
-            ['event' => 'Photo2000Viewed', 'slug' => '/prague.2017.05/IMG_0128.jpg'],
+            ['event' => 'PhotoViewed', 'slug' => '/prague.2017.05/IMG_0128.jpg'],
         ]);
 
         $this->post('js/beacon', $payload)
@@ -64,13 +64,16 @@ class BeaconTest extends TestCase
     #[TestWith([Stats\Photo500Viewed::class, '/-/500x375/prague.2017.05/IMG_0128.jpg', 'prague.2017.05/IMG_0128.jpg'])]
     #[TestWith([Stats\Photo1000Viewed::class, '/-/1000x750/prague.2017.05/IMG_0128.jpg', 'prague.2017.05/IMG_0128.jpg'])]
     #[TestWith([Stats\Photo2000Viewed::class, '/prague.2017.05/IMG_0128.jpg', 'prague.2017.05/IMG_0128.jpg'])]
+    #[TestWith([Stats\Photo500Viewed::class, '/-/500x375/gigs/metallica.2019/IMG_4502.jpg', 'metallica.2019/IMG_4502.jpg'])]
+    #[TestWith([Stats\Photo1000Viewed::class, '/-/1000x750/gigs/metallica.2019/IMG_4502.jpg', 'metallica.2019/IMG_4502.jpg'])]
+    #[TestWith([Stats\Photo2000Viewed::class, '/gigs/metallica.2019/IMG_4502.jpg', 'metallica.2019/IMG_4502.jpg'])]
     public function testPhotoViewCounters(string $event, string $rawSlug, string $processedSlug): void
     {
         Event::fake($event);
 
         $payload = $this->payload([
             [
-                'event' => class_basename($event),
+                'event' => 'PhotoViewed',
                 'slug' => $rawSlug,
             ],
         ]);
@@ -79,6 +82,36 @@ class BeaconTest extends TestCase
             ->assertNoContent();
 
         Event::assertDispatched($event, static fn ($e) => $e->slug === $processedSlug);
+    }
+
+    #[TestWith(['/-/500x375/gigs/dreamtheater.2026.jpg'])]
+    #[TestWith(['/-/1000x750/gigs/dreamtheater.2026.jpg'])]
+    #[TestWith(['/gigs/dreamtheater.2026.jpg'])]
+    #[TestWith(['/me.jpg'])]
+    #[TestWith(['/-/400x300/prague.2017.05/IMG_0128.jpg'])]
+    #[TestWith(['/-/foo.jpg'])]
+    #[TestWith(["/prague.2017.05/IMG_0128.jpg\n"])]
+    #[TestWith([null])]
+    public function testPhotoViewIgnoresNonPhotoPaths(string|null $rawSlug): void
+    {
+        Event::fake([
+            Stats\Photo500Viewed::class,
+            Stats\Photo1000Viewed::class,
+            Stats\Photo2000Viewed::class,
+            Stats\PhotoViewed::class,
+        ]);
+
+        $payload = $this->payload([
+            [
+                'event' => 'PhotoViewed',
+                'slug' => $rawSlug,
+            ],
+        ]);
+
+        $this->post('js/beacon', $payload)
+            ->assertNoContent();
+
+        Event::assertNothingDispatched();
     }
 
     #[TestWith([Stats\HiraganaAnswered::class])]

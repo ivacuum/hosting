@@ -13,20 +13,29 @@ class PhotoViewsAggregatorTest extends TestCase
 
     public function testExport(): void
     {
-        $photo = PhotoFactory::new()
-            ->withTrip()
-            ->create();
+        $gigPhoto = PhotoFactory::new()->withGig()->create();
+        $tripPhoto = PhotoFactory::new()->withTrip()->create();
+        $untouchedPhoto = PhotoFactory::new()->withTrip()->create();
+
+        $gigViews = $gigPhoto->views;
+        $tripViews = $tripPhoto->views;
+        $untouchedViews = $untouchedPhoto->views;
 
         $aggregator = $this->app->make(PhotoViewsAggregator::class);
-        $aggregator->push($photo->slug);
-        $aggregator->push($photo->slug);
+        $aggregator->push($tripPhoto->slug);
+        $aggregator->push($tripPhoto->slug);
+        $aggregator->push($gigPhoto->slug);
+
         $aggregator->export();
 
-        $views = $photo->views;
-        $photo->refresh();
+        $tripPhoto->refresh();
+        $gigPhoto->refresh();
+        $untouchedPhoto->refresh();
 
         $this->assertSame([], $aggregator->data());
-        $this->assertSame($views + 2, $photo->views);
+        $this->assertSame($tripViews + 2, $tripPhoto->views);
+        $this->assertSame($gigViews + 1, $gigPhoto->views);
+        $this->assertSame($untouchedViews, $untouchedPhoto->views);
     }
 
     public function testPush(): void

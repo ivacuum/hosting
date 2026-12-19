@@ -2,11 +2,12 @@
 
 namespace App\Domain\Life;
 
-use App\Domain\Life\Models\Trip;
-use Illuminate\Database\Eloquent\Relations\Relation;
+use Illuminate\Support\Facades\DB;
 
 class PhotoViewsAggregator
 {
+    private const int CHUNK_SIZE = 200;
+
     /** @var array<string, int> */
     private array $views = [];
 
@@ -17,13 +18,26 @@ class PhotoViewsAggregator
 
     public function export(): void
     {
-        foreach ($this->views as $slug => $views) {
-            \DB::table('photos')
-                ->where([
-                    'slug' => $slug,
-                    'rel_type' => Relation::getMorphAlias(Trip::class),
-                ])
-                ->increment('views', $views);
+        if ($this->views === []) {
+            return;
+        }
+
+        ksort($this->views, SORT_STRING);
+
+        foreach (array_chunk($this->views, self::CHUNK_SIZE, true) as $chunk) {
+            $bindings = [];
+
+            foreach ($chunk as $slug => $views) {
+                $bindings[] = $slug;
+                $bindings[] = $views;
+            }
+
+            $rows = implode(', ', array_fill(0, count($chunk), 'ROW(?, ?)'));
+
+            DB::update(
+                "UPDATE photos JOIN (VALUES {$rows}) AS v(slug, views) ON photos.slug = v.slug SET photos.views = photos.views + v.views",
+                $bindings,
+            );
         }
 
         $this->views = [];
@@ -31,6 +45,6 @@ class PhotoViewsAggregator
 
     public function push(string $slug): void
     {
-        @$this->views[$slug]++;
+        $this->views[$slug] = ($this->views[$slug] ?? 0) + 1;
     }
 }
