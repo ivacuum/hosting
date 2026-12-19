@@ -13,6 +13,7 @@ class GigObserver
     public function deleted(): void
     {
         $this->cache->forgetGigs();
+        $this->cache->forgetPhotoPoints();
     }
 
     public function saved(Gig $gig): void
