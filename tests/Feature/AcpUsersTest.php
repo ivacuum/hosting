@@ -41,11 +41,12 @@ class AcpUsersTest extends TestCase
         LinkRequestFactory::new()->withUser($user)->create();
         MagnetFactory::new()->withUser($user)->create();
         NewsFactory::new()->withUser($user)->create();
+        $trip = TripFactory::new()->withUser($user)->create();
+        $photo = PhotoFactory::new()->withUser($user)->withTrip($trip)->create();
         SocialMediaPostFactory::new()
-            ->withPhoto(PhotoFactory::new()->withUser($user))
+            ->withPhoto($photo)
             ->withSocialMediaToken()
             ->create();
-        TripFactory::new()->withUser($user)->create();
 
         app(BurnAction::class)->execute(RadicalFactory::new()->create(), $user->id);
 

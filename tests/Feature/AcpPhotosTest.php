@@ -5,6 +5,7 @@ namespace Tests\Feature;
 use App\Domain\Life\Factory\PhotoFactory;
 use App\Domain\Life\Factory\TagFactory;
 use App\Domain\Life\Models\Photo;
+use App\Domain\SocialMedia\Factory\SocialMediaPostFactory;
 use App\Livewire\Acp\PhotoEditForm;
 use App\Livewire\Acp\PhotoUploadForm;
 use Illuminate\Database\Eloquent\Relations\Relation;
@@ -29,11 +30,13 @@ class AcpPhotosTest extends TestCase
 
         $tag = TagFactory::new()->create();
         $photo = PhotoFactory::new()->withTags($tag)->withTrip()->create();
+        $post = SocialMediaPostFactory::new()->withPhoto($photo)->create();
 
         $this->delete("acp/photos/{$photo->id}")
             ->assertOk();
 
         $this->assertDatabaseMissing('photos', ['id' => $photo->id]);
+        $this->assertDatabaseMissing('social_media_posts', ['id' => $post->id]);
         $this->assertDatabaseMissing('taggable', [
             'rel_type' => Relation::getMorphAlias(Photo::class),
             'rel_id' => $photo->id,

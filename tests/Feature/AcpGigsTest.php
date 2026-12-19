@@ -5,6 +5,7 @@ namespace Tests\Feature;
 use App\Domain\Life\Factory\ArtistFactory;
 use App\Domain\Life\Factory\CityFactory;
 use App\Domain\Life\Factory\GigFactory;
+use App\Domain\Life\Factory\PhotoFactory;
 use App\Domain\Life\GigStatus;
 use App\Livewire\Acp\GigForm;
 use Illuminate\Foundation\Testing\DatabaseTransactions;
@@ -60,6 +61,22 @@ class AcpGigsTest extends TestCase
             ->assertSet('date', '2024-03-01T20:00:00')
             ->assertSet('slug', 'phpunit-artist.2024.03.01')
             ->assertSet('status', GigStatus::Inactive);
+    }
+
+    public function testDestroyWithPhotosFails(): void
+    {
+        $gig = GigFactory::new()->create();
+        $photo = PhotoFactory::new()->withGig($gig)->create();
+
+        $this->expectException(\DomainException::class);
+        $this->expectExceptionMessage('Gig with photos cannot be deleted.');
+
+        try {
+            $gig->delete();
+        } finally {
+            $this->assertDatabaseHas('gigs', ['id' => $gig->id]);
+            $this->assertDatabaseHas('photos', ['id' => $photo->id]);
+        }
     }
 
     public function testEdit(): void

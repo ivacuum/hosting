@@ -13,6 +13,10 @@ class TripObserver
 
     public function deleting(Trip $trip): void
     {
+        if ($trip->photos()->exists()) {
+            throw new \DomainException('Trip with photos cannot be deleted.');
+        }
+
         \DB::transaction(static function () use ($trip) {
             $trip->comments->each->delete();
         });
@@ -24,15 +28,9 @@ class TripObserver
         $this->cache->forgetPhotoPoints();
     }
 
-    public function saved(Trip $trip): void
+    public function saved(): void
     {
-        $this->toggleTripPhotosStatus($trip);
-
         $this->cache->forgetTrips();
-
-        if ($trip->wasRecentlyCreated || $trip->wasChanged(['slug', 'title_ru', 'title_en', 'date_start', 'date_end'])) {
-            $this->cache->forgetPhotoPoints();
-        }
     }
 
     public function saving(Trip $trip): void
@@ -43,12 +41,17 @@ class TripObserver
     public function updated(Trip $trip): void
     {
         $this->updateTripPhotosSlugPrefix($trip);
+        $this->toggleTripPhotosStatus($trip);
+
+        if ($trip->wasChanged(['slug', 'title_ru', 'title_en', 'date_start', 'date_end'])) {
+            $this->cache->forgetPhotoPoints();
+        }
     }
 
     // Публикация фотографий вслед за публикацией поездки (и наоборот)
     protected function toggleTripPhotosStatus(Trip $trip)
     {
-        if (!$trip->isDirty('status')) {
+        if (!$trip->wasChanged('status')) {
             return;
         }
 
@@ -64,7 +67,7 @@ class TripObserver
 
     protected function updateTripPhotosSlugPrefix(Trip $trip)
     {
-        if (!$trip->isDirty('slug')) {
+        if (!$trip->wasChanged('slug')) {
             return;
         }
 

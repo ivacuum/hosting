@@ -3,8 +3,11 @@
 namespace Tests\Feature;
 
 use App\Domain\Life\Factory\CityFactory;
+use App\Domain\Life\Factory\PhotoFactory;
 use App\Domain\Life\Factory\TripFactory;
+use App\Domain\Life\PhotoStatus;
 use App\Domain\Life\TripStatus;
+use App\Factory\CommentFactory;
 use App\Livewire\Acp\TripForm;
 use Illuminate\Foundation\Testing\DatabaseTransactions;
 use Tests\TestCase;
@@ -19,6 +22,24 @@ class AcpTripsTest extends TestCase
         $this->get('acp/trips/create')
             ->assertOk()
             ->assertSeeLivewire(TripForm::class);
+    }
+
+    public function testDestroyWithPhotosFails(): void
+    {
+        $trip = TripFactory::new()->create();
+        $photo = PhotoFactory::new()->withTrip($trip)->create();
+        $comment = CommentFactory::new()->withTrip($trip)->create();
+
+        $this->expectException(\DomainException::class);
+        $this->expectExceptionMessage('Trip with photos cannot be deleted.');
+
+        try {
+            $trip->delete();
+        } finally {
+            $this->assertDatabaseHas('trips', ['id' => $trip->id]);
+            $this->assertDatabaseHas('photos', ['id' => $photo->id]);
+            $this->assertDatabaseHas('comments', ['id' => $comment->id]);
+        }
     }
 
     public function testEdit(): void
@@ -67,15 +88,23 @@ class AcpTripsTest extends TestCase
     public function testUpdate(): void
     {
         $trip = TripFactory::new()->create();
+        $photo = PhotoFactory::new()
+            ->withTrip($trip)
+            ->withSlug("{$trip->slug}/photo.jpg")
+            ->create();
 
         \Livewire::test(TripForm::class, ['id' => $trip->id])
             ->set('status', TripStatus::Hidden->value)
+            ->set('slug', 'phpunit-renamed.2026')
             ->call('submit')
             ->assertHasNoErrors()
             ->assertRedirect('/acp/trips');
 
         $trip->refresh();
+        $photo->refresh();
 
         $this->assertTrue($trip->status->isHidden());
+        $this->assertSame(PhotoStatus::Hidden, $photo->status);
+        $this->assertSame('phpunit-renamed.2026/photo.jpg', $photo->slug);
     }
 }

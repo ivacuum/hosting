@@ -12,11 +12,18 @@ class PhotoObserver
 
     public function deleted(Photo $photo): void
     {
-        $photo->tags()->detach();
         \DB::afterCommit(static fn () => $photo->deleteFiles());
 
         $this->cache->forgetMyVisibleTrips();
         $this->cache->forgetPhotoPoints();
+    }
+
+    public function deleting(Photo $photo): void
+    {
+        \DB::transaction(static function () use ($photo) {
+            $photo->socialMediaPost()->delete();
+            $photo->tags()->detach();
+        });
     }
 
     public function saved(Photo $photo): void

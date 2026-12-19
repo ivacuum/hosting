@@ -16,6 +16,13 @@ class GigObserver
         $this->cache->forgetPhotoPoints();
     }
 
+    public function deleting(Gig $gig): void
+    {
+        if ($gig->photos()->exists()) {
+            throw new \DomainException('Gig with photos cannot be deleted.');
+        }
+    }
+
     public function saved(Gig $gig): void
     {
         $this->cache->forgetGigs();

@@ -31,6 +31,7 @@ class UserObserver
             Burnable::query()->where('user_id', $user->id)->delete();
             LinkRequest::query()->where('user_id', $user->id)->delete();
             SocialMediaPost::query()->where('user_id', $user->id)->delete();
+            Photo::query()->where('user_id', $user->id)->get()->each->delete();
 
             $user->chatMessages->each->delete();
             $user->comments->each->delete();
@@ -43,8 +44,6 @@ class UserObserver
             $user->receivedEmails->each->delete();
             $user->socialMediaTokens->each->delete();
             $user->trips->each->delete();
-
-            Photo::query()->where('user_id', $user->id)->get()->each->delete();
         });
     }
 
@@ -64,13 +63,13 @@ class UserObserver
         $this->maintainConsistency($user);
     }
 
-    public function saved(User $user): void
+    public function updated(User $user): void
     {
-        if ($user->isDirty('avatar')) {
+        if ($user->wasChanged('avatar')) {
             $lastAvatar = $user->getOriginal('avatar');
 
             if ($lastAvatar) {
-                app(Avatar::class)->delete($lastAvatar);
+                \DB::afterCommit(static fn () => app(Avatar::class)->delete($lastAvatar));
             }
         }
     }

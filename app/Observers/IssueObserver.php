@@ -11,4 +11,11 @@ class IssueObserver
     {
         event(new Stats\IssueAdded);
     }
+
+    public function deleting(Issue $issue): void
+    {
+        \DB::transaction(static function () use ($issue) {
+            $issue->comments->each->delete();
+        });
+    }
 }

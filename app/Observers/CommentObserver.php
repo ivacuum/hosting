@@ -18,14 +18,9 @@ class CommentObserver
         }
 
         event(new \App\Events\Stats\CommentAdded);
-    }
 
-    public function saved(Comment $comment): void
-    {
-        if ($comment->isDirty('status')) {
-            if ($this->wasPending($comment) && $comment->status->isPublished()) {
-                event(new CommentPublished($comment));
-            }
+        if ($comment->status->isPublished()) {
+            event(new CommentPublished($comment));
         }
     }
 
@@ -40,17 +35,17 @@ class CommentObserver
         $this->maintainConsistency($comment);
     }
 
+    public function updated(Comment $comment): void
+    {
+        if ($comment->wasChanged('status')) {
+            if ($comment->getOriginal('status') === CommentStatus::Pending && $comment->status->isPublished()) {
+                event(new CommentPublished($comment));
+            }
+        }
+    }
+
     private function maintainConsistency(Comment $comment): void
     {
         $comment->html = Str::trim($comment->html);
-    }
-
-    private function wasPending(Comment $comment): bool
-    {
-        return in_array(
-            $comment->getOriginal('status'),
-            [null, CommentStatus::Pending],
-            true
-        );
     }
 }
