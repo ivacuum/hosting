@@ -2,11 +2,9 @@
 
 namespace App\Domain\Metrics\Action;
 
-use App\Domain\ImageViewsAggregator;
 use App\Domain\Life\PhotoViewsAggregator;
 use App\Domain\Metrics\MetricsAggregator;
 use App\Domain\ViewsAggregator;
-use App\Events\Stats\GalleryImageViewed;
 use App\Events\Stats\Photo1000Viewed;
 use App\Events\Stats\Photo2000Viewed;
 use App\Events\Stats\Photo500Viewed;
@@ -17,7 +15,6 @@ class HandleMetricPayloadAction
         array $json,
         MetricsAggregator $metricsAggregator,
         ViewsAggregator $viewsAggregator,
-        ImageViewsAggregator $imageViewsAggregator,
         PhotoViewsAggregator $photoViewsAggregator,
     ): void {
         foreach ($json as $payload) {
@@ -36,12 +33,6 @@ class HandleMetricPayloadAction
                 $metricsAggregator->push($event);
 
                 if (empty($payload['data'])) {
-                    continue;
-                }
-
-                if ($event === class_basename(GalleryImageViewed::class)) {
-                    $imageViewsAggregator->push(GalleryImageViewed::fromArray($payload['data'])->dateAndSlug);
-
                     continue;
                 }
 

@@ -4,7 +4,6 @@ namespace App\Domain\Metrics\Console\Commands;
 
 use App\Console\Commands\Command;
 use App\Domain\CacheKey;
-use App\Domain\ImageViewsAggregator;
 use App\Domain\Life\PhotoViewsAggregator;
 use App\Domain\Metrics\Action\FetchMetricsAction;
 use App\Domain\Metrics\Action\HandleMetricPayloadAction;
@@ -26,7 +25,6 @@ class ProcessMetrics extends Command
         HandleMetricPayloadAction $handleMetricPayload,
         MetricsAggregator $metricsAggregator,
         ViewsAggregator $viewsAggregator,
-        ImageViewsAggregator $imageViewsAggregator,
         PhotoViewsAggregator $photoViewsAggregator,
     ): int {
         $startId = $cache->get(CacheKey::MetricsNextStartId) ?? RedisStreamId::FromTheStart->value;
@@ -40,7 +38,6 @@ class ProcessMetrics extends Command
                 json_decode($json, true, flags: JSON_THROW_ON_ERROR),
                 $metricsAggregator,
                 $viewsAggregator,
-                $imageViewsAggregator,
                 $photoViewsAggregator,
             );
 
@@ -63,12 +60,10 @@ class ProcessMetrics extends Command
             DB::transaction(static function () use (
                 $metricsAggregator,
                 $viewsAggregator,
-                $imageViewsAggregator,
                 $photoViewsAggregator,
             ): void {
                 $metricsAggregator->export();
                 $viewsAggregator->export();
-                $imageViewsAggregator->export();
                 $photoViewsAggregator->export();
             });
         } catch (\Throwable $e) {
