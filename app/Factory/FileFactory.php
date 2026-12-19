@@ -7,6 +7,7 @@ use App\Models\File;
 
 class FileFactory
 {
+    private int|null $downloads = null;
     private FileStatus $status = FileStatus::Published;
 
     public function create(): File
@@ -34,7 +35,7 @@ class FileFactory
         $file->folder = fake()->word();
         $file->status = $this->status;
         $file->extension = fake()->fileExtension();
-        $file->downloads = fake()->optional(0.9, 0)->numberBetween(1, 10000);
+        $file->downloads = $this->downloads ?? fake()->optional(0.9, 0)->numberBetween(1, 10000);
 
         return $file;
     }
@@ -42,6 +43,12 @@ class FileFactory
     public static function new(): self
     {
         return new self;
+    }
+
+    #[\NoDiscard]
+    public function withDownloads(int $downloads): self
+    {
+        return clone ($this, ['downloads' => $downloads]);
     }
 
     #[\NoDiscard]

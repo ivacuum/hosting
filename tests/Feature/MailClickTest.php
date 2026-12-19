@@ -27,7 +27,6 @@ class MailClickTest extends TestCase
         $this->travel(24 * 60 * 60 - 1)->seconds();
 
         $goto = '/404/';
-        $clicks = $email->clicks;
 
         Event::fake([
             \App\Events\Stats\MailClicked::class,
@@ -42,7 +41,7 @@ class MailClickTest extends TestCase
 
         $email->refresh();
 
-        $this->assertEquals($clicks + 1, $email->clicks);
+        $this->assertSame(1, $email->clicks);
         $this->assertAuthenticated();
         $this->assertTrue($email->user->isActive());
 
@@ -80,7 +79,6 @@ class MailClickTest extends TestCase
     public function testInvalidSignaturesAllowRelativeRedirectsWithoutAuthentication(): void
     {
         $email = EmailFactory::new()->withUser(UserFactory::new()->inactive())->create();
-        $clicks = $email->clicks;
 
         $queries = [
             ['goto' => '/my?tab=profile#name'],
@@ -94,7 +92,7 @@ class MailClickTest extends TestCase
             $this->assertGuest();
         }
 
-        $this->assertSame($clicks, $email->fresh()->clicks);
+        $this->assertSame(0, $email->fresh()->clicks);
         $this->assertFalse($email->user->fresh()->isActive());
     }
 

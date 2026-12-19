@@ -13,6 +13,7 @@ class MagnetFactory
 {
     private string $relatedQuery = '';
     private int|null $rtoId = null;
+    private int|null $clicks = null;
     private string|null $html = null;
     private string|null $title = null;
     private MagnetStatus $status = MagnetStatus::Published;
@@ -62,7 +63,7 @@ class MagnetFactory
         $magnet->size = fake()->numberBetween(1000, 100_000_000_000);
         $magnet->title = $this->title ?? fake()->words(3, true);
         $magnet->views = fake()->optional(0.9, 0)->numberBetween(1, 10000);
-        $magnet->clicks = fake()->optional(0.9, 0)->numberBetween(1, 10000);
+        $magnet->clicks = $this->clicks ?? fake()->optional(0.9, 0)->numberBetween(1, 10000);
         $magnet->rto_id = $this->rtoId ?? fake()->unique()->numberBetween(3_000_000_000, 4_294_967_295);
         $magnet->status = $this->status;
         $magnet->user_id = match (true) {
@@ -88,6 +89,12 @@ class MagnetFactory
     public function withCategory(MagnetCategory $category): self
     {
         return clone ($this, ['categoryId' => $category]);
+    }
+
+    #[\NoDiscard]
+    public function withClicks(int $clicks): self
+    {
+        return clone ($this, ['clicks' => $clicks]);
     }
 
     #[\NoDiscard]

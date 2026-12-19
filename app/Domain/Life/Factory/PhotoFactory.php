@@ -14,6 +14,7 @@ use Illuminate\Database\Eloquent\Relations\Relation;
 
 class PhotoFactory
 {
+    private int|null $views = null;
     private int|null $altitudeCm = null;
     private int|null $directionDegrees = null;
     private int|null $speedMetersPerHour = null;
@@ -82,7 +83,7 @@ class PhotoFactory
             ? new Point($lat, $lon)
             : null;
         $photo->speed = $this->speedMetersPerHour;
-        $photo->views = fake()->optional(0.9, 0)->numberBetween(1, 10000);
+        $photo->views = $this->views ?? fake()->optional(0.9, 0)->numberBetween(1, 10000);
         $photo->rel_id = match (true) {
             $this->gig instanceof Gig => $this->gig->id,
             is_int($this->gig) => $this->gig,
@@ -194,5 +195,11 @@ class PhotoFactory
     public function withUser(int|User|UserFactory|null $user = null): self
     {
         return clone ($this, ['user' => $user ?? UserFactory::new()]);
+    }
+
+    #[\NoDiscard]
+    public function withViews(int $views): self
+    {
+        return clone ($this, ['views' => $views]);
     }
 }

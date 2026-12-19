@@ -12,15 +12,14 @@ class FileTest extends TestCase
 
     public function testDownload(): void
     {
-        $file = FileFactory::new()->create();
-        $downloads = $file->downloads;
+        $file = FileFactory::new()->withDownloads(0)->create();
 
         $this->get("files/{$file->id}/dl")
             ->assertRedirect($file->downloadPath());
 
         $file->refresh();
 
-        $this->assertEquals($downloads + 1, $file->downloads);
+        $this->assertSame(1, $file->downloads);
     }
 
     public function testIndex(): void

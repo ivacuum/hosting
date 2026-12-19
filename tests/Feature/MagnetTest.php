@@ -92,15 +92,14 @@ class MagnetTest extends TestCase
 
     public function testMagnetClick(): void
     {
-        $magnet = MagnetFactory::new()->create();
-        $clicks = $magnet->clicks;
+        $magnet = MagnetFactory::new()->withClicks(0)->create();
 
         $this->post("magnets/{$magnet->id}/magnet")
             ->assertNoContent();
 
         $magnet->refresh();
 
-        $this->assertSame($clicks + 1, $magnet->clicks);
+        $this->assertSame(1, $magnet->clicks);
     }
 
     public function testMy(): void
