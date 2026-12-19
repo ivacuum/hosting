@@ -25,10 +25,7 @@ class MetricsAggregatorTest extends TestCase
         $aggregator->push($metric2);
         $aggregator->export();
 
-        $this->assertSame([
-            $metric1 => 0,
-            $metric2 => 0,
-        ], $aggregator->data());
+        $this->assertSame([], $aggregator->data());
 
         $this->assertDatabaseHas('metrics', [
             'date' => now()->toDateString(),

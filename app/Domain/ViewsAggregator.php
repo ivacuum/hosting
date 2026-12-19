@@ -2,8 +2,12 @@
 
 namespace App\Domain;
 
+use Illuminate\Support\Facades\DB;
+
 class ViewsAggregator
 {
+    private const int CHUNK_SIZE = 200;
+
     /** @var array<string, array<int, int>> */
     private array $views = [];
 
@@ -14,31 +18,43 @@ class ViewsAggregator
 
     public function export(): void
     {
+        if ($this->views === []) {
+            return;
+        }
+
+        ksort($this->views, SORT_STRING);
+        $grammar = DB::getQueryGrammar();
+
         foreach ($this->views as $table => $views) {
-            $ids = [];
-            $cases = '';
-
-            foreach ($views as $id => $count) {
-                $ids[] = $id;
-                $cases .= sprintf('WHEN %d THEN %d ', $id, $count);
-            }
-
-            $this->views[$table] = [];
-
-            if (!$cases) {
+            if ($views === []) {
                 continue;
             }
 
-            \DB::table($table)
-                ->whereIn('id', $ids)
-                ->update([
-                    'views' => \DB::raw("views + (CASE id {$cases} END)"),
-                ]);
+            ksort($views, SORT_NUMERIC);
+            $quotedTable = $grammar->wrapTable($table);
+
+            foreach (array_chunk($views, self::CHUNK_SIZE, true) as $chunk) {
+                $bindings = [];
+
+                foreach ($chunk as $id => $count) {
+                    $bindings[] = $id;
+                    $bindings[] = $count;
+                }
+
+                $rows = implode(', ', array_fill(0, count($chunk), 'ROW(?, ?)'));
+
+                DB::update(
+                    "UPDATE {$quotedTable} JOIN (VALUES {$rows}) AS v(id, views) ON {$quotedTable}.id = v.id SET {$quotedTable}.views = {$quotedTable}.views + v.views",
+                    $bindings,
+                );
+            }
         }
+
+        $this->views = [];
     }
 
     public function push(string $table, int $id): void
     {
-        @$this->views[$table][$id]++;
+        $this->views[$table][$id] = ($this->views[$table][$id] ?? 0) + 1;
     }
 }

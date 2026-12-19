@@ -3,6 +3,7 @@
 namespace App\Domain\Metrics;
 
 use App\Domain\Metrics\Action\IfMetricExistsAction;
+use Illuminate\Support\Facades\DB;
 
 class MetricsAggregator
 {
@@ -18,31 +19,29 @@ class MetricsAggregator
 
     public function export(): void
     {
-        $now = now();
-        $values = '';
-
-        foreach ($this->metrics as $event => $count) {
-            if ($count === 0) {
-                continue;
-            }
-
-            $values = sprintf(
-                '%s%s("%s", "%s", %d)',
-                $values,
-                ($values ? ', ' : ''),
-                $now->toDateString(),
-                $event,
-                $count
-            );
-
-            $this->metrics[$event] = 0;
-        }
-
-        if (!$values) {
+        if ($this->metrics === []) {
             return;
         }
 
-        \DB::statement("INSERT INTO metrics (date, event, count) VALUES {$values} ON DUPLICATE KEY UPDATE count = count + VALUES(count)");
+        ksort($this->metrics, SORT_STRING);
+
+        $date = now()->toDateString();
+        $bindings = [];
+
+        foreach ($this->metrics as $event => $count) {
+            $bindings[] = $date;
+            $bindings[] = $event;
+            $bindings[] = $count;
+        }
+
+        $placeholders = implode(', ', array_fill(0, count($this->metrics), '(?, ?, ?)'));
+
+        DB::insert(
+            "INSERT INTO metrics (date, event, count) VALUES {$placeholders} AS new ON DUPLICATE KEY UPDATE count = metrics.count + new.count",
+            $bindings,
+        );
+
+        $this->metrics = [];
     }
 
     public function push(string $event): void

@@ -13,18 +13,24 @@ class ViewsAggregatorTest extends TestCase
 
     public function testExportTripViews(): void
     {
-        $trip = TripFactory::new()->create();
+        $trip1 = TripFactory::new()->withViews(0)->create();
+        $trip2 = TripFactory::new()->withViews(0)->create();
+        $untouchedTrip = TripFactory::new()->withViews(0)->create();
 
         $aggregator = $this->app->make(ViewsAggregator::class);
-        $aggregator->push($trip->getTable(), $trip->id);
-        $aggregator->push($trip->getTable(), $trip->id);
+        $aggregator->push($trip1->getTable(), $trip1->id);
+        $aggregator->push($trip1->getTable(), $trip1->id);
+        $aggregator->push($trip2->getTable(), $trip2->id);
         $aggregator->export();
 
-        $views = $trip->views;
-        $trip->refresh();
+        $trip1->refresh();
+        $trip2->refresh();
+        $untouchedTrip->refresh();
 
-        $this->assertSame(['trips' => []], $aggregator->data());
-        $this->assertSame($views + 2, $trip->views);
+        $this->assertSame([], $aggregator->data());
+        $this->assertSame(2, $trip1->views);
+        $this->assertSame(1, $trip2->views);
+        $this->assertSame(0, $untouchedTrip->views);
     }
 
     public function testPush(): void

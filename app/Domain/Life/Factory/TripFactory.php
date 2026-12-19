@@ -13,6 +13,7 @@ use Carbon\CarbonInterface;
 
 class TripFactory
 {
+    private int|null $views = null;
     private string|null $slug = null;
     private string|null $metaImage = null;
     private string|null $englishTitle = null;
@@ -57,7 +58,7 @@ class TripFactory
 
         $trip->html = '';
         $trip->slug = $this->slug ?? 'trip-' . \Str::uuid();
-        $trip->views = fake()->optional(0.9, 0)->numberBetween(1, 10000);
+        $trip->views = $this->views ?? fake()->optional(0.9, 0)->numberBetween(1, 10000);
         $trip->status = $this->status;
         $trip->city_id = match (true) {
             $this->city instanceof City => $this->city->id,
@@ -137,5 +138,11 @@ class TripFactory
     public function withUser(int|User|UserFactory|null $user = null): self
     {
         return clone ($this, ['user' => $user ?? UserFactory::new()]);
+    }
+
+    #[\NoDiscard]
+    public function withViews(int $views): self
+    {
+        return clone ($this, ['views' => $views]);
     }
 }
