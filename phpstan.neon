@@ -2,8 +2,12 @@ includes:
     - vendor/larastan/larastan/extension.neon
     - vendor/phpstan/phpstan-mockery/extension.neon
 
+rules:
+    - Tests\PHPStan\NoRequestConstructorInjectionRule
+
 parameters:
     level: 5
+    checkOctaneCompatibility: true
     paths:
         - app
         - bootstrap/app.php

@@ -8,7 +8,6 @@ use App\Domain\SortDirection;
 use App\Services\Breadcrumbs;
 use App\Utilities\UrlHelper;
 use Illuminate\Database\Eloquent\Model;
-use Illuminate\Http\Request;
 
 class ApplyIndexGoodsAction
 {
@@ -17,7 +16,6 @@ class ApplyIndexGoodsAction
         private GetSortDirAction $getSortDir,
         private GetSortKeyAction $getSortKey,
         private ParseRouteDataAction $parseRouteData,
-        private Request $request,
         private UrlHelper $urlHelper,
     ) {}
 
@@ -34,7 +32,7 @@ class ApplyIndexGoodsAction
         $this->breadcrumbs->push(__("{$this->parseRouteData->execute()->tpl}.index"));
 
         view()->share([
-            'q' => $this->request->input('q'),
+            'q' => request()->input('q'),
             'model' => $model,
             'sortDir' => $sort->direction->value,
             'sortKey' => $sort->key,

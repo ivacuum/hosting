@@ -5,11 +5,10 @@ namespace App\RateLimit;
 use App\Domain\Config;
 use App\Domain\RateLimit;
 use App\Domain\RateLimit\Action\LimitRateAction;
-use Illuminate\Http\Request;
 
 class IssueRateLimiter
 {
-    public function __construct(private Request $request, private LimitRateAction $limitRate) {}
+    public function __construct(private LimitRateAction $limitRate) {}
 
     public function flooded(int $userId): bool
     {
@@ -34,7 +33,7 @@ class IssueRateLimiter
     {
         $limit = RateLimit::IssueByIp
             ->get()
-            ->by("issue.ip:{$this->request->ip()}");
+            ->by('issue.ip:' . request()->ip());
 
         return $this->limitRate->execute($limit);
     }

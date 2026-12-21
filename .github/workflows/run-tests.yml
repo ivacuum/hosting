@@ -77,5 +77,8 @@ jobs:
       - name: Run Laravel Pint
         run: composer pint --parallel --test
 
+      - name: Run PHPStan
+        run: composer stan
+
       - name: Run PHPUnit
         run: composer test

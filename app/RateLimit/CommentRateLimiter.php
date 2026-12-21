@@ -5,11 +5,10 @@ namespace App\RateLimit;
 use App\Domain\Config;
 use App\Domain\RateLimit;
 use App\Domain\RateLimit\Action\LimitRateAction;
-use Illuminate\Http\Request;
 
 class CommentRateLimiter
 {
-    public function __construct(private Request $request, private LimitRateAction $limitRate) {}
+    public function __construct(private LimitRateAction $limitRate) {}
 
     public function flooded(int $userId): bool
     {
@@ -34,7 +33,7 @@ class CommentRateLimiter
     {
         $limit = RateLimit::CommentByIp
             ->get()
-            ->by("comment.ip:{$this->request->ip()}");
+            ->by('comment.ip:' . request()->ip());
 
         return $this->limitRate->execute($limit);
     }
