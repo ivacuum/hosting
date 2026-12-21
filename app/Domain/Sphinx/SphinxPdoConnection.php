@@ -3,6 +3,7 @@
 namespace App\Domain\Sphinx;
 
 use Foolz\SphinxQL\Drivers\Pdo\Connection;
+use Foolz\SphinxQL\Exception\DatabaseException;
 use Illuminate\Database\DetectsLostConnections;
 
 class SphinxPdoConnection extends Connection
@@ -10,20 +11,18 @@ class SphinxPdoConnection extends Connection
     use DetectsLostConnections;
 
     #[\Override]
-    public function ping()
+    public function query($query)
     {
-        $result = parent::ping();
-
-        $stm = $this->connection->prepare('SELECT 1');
-
         try {
-            $stm->execute();
-        } catch (\Throwable $e) {
+            return parent::query($query);
+        } catch (DatabaseException $e) {
             if ($this->causedByLostConnection($e)) {
                 $this->connect();
-            }
-        }
 
-        return $result;
+                return parent::query($query);
+            }
+
+            throw $e;
+        }
     }
 }

@@ -3,6 +3,7 @@
 namespace App\Domain\Sphinx;
 
 use App\Domain\Magnet\Models\Magnet;
+use Foolz\SphinxQL\Drivers\ConnectionInterface;
 use Foolz\SphinxQL\Helper;
 use Foolz\SphinxQL\SphinxQL;
 use Illuminate\Database\Eloquent\Collection;
@@ -11,8 +12,6 @@ use Laravel\Scout\Engines\Engine;
 
 class SphinxScoutEngine extends Engine
 {
-    public function __construct(private SphinxQL $sphinxQl, private Helper $helper) {}
-
     /** @param Collection<int, Magnet> $models */
     public function update($models): void
     {
@@ -22,9 +21,7 @@ class SphinxScoutEngine extends Engine
 
         $model = $models->first();
 
-        $this->ping();
-
-        $query = $this->sphinxQl
+        $query = new SphinxQL($this->connection())
             ->replace()
             ->into($model->searchableAs())
             ->columns(array_keys($model->toSearchableArray()));
@@ -46,9 +43,7 @@ class SphinxScoutEngine extends Engine
         $model = $models->first();
         $ids = $models->pluck($model->getKeyName())->values()->all();
 
-        $this->ping();
-
-        $this->sphinxQl
+        new SphinxQL($this->connection())
             ->delete()
             ->from([$model->searchableAs()])
             ->where('id', 'IN', $ids)
@@ -58,9 +53,7 @@ class SphinxScoutEngine extends Engine
     /** @param Builder<Magnet> $builder */
     public function search(Builder $builder)
     {
-        $this->ping();
-
-        $query = $this->sphinxQl
+        $query = new SphinxQL($this->connection())
             ->select('id')
             ->from([$builder->index ?: $builder->model->searchableAs()])
             ->limit($builder->limit ?: 500);
@@ -96,9 +89,7 @@ class SphinxScoutEngine extends Engine
     /** @param Magnet $model */
     public function flush($model): void
     {
-        $this->ping();
-
-        $this->helper
+        new Helper($this->connection())
             ->truncateRtIndex($model->searchableAs())
             ->execute();
     }
@@ -112,8 +103,8 @@ class SphinxScoutEngine extends Engine
 
     public function deleteIndex($name) {}
 
-    private function ping(): void
+    private function connection(): ConnectionInterface
     {
-        $this->sphinxQl->getConnection()->ping();
+        return app(ConnectionInterface::class);
     }
 }

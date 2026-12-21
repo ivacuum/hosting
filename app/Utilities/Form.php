@@ -2,6 +2,9 @@
 
 namespace App\Utilities;
 
+use Illuminate\Container\Attributes\Scoped;
+
+#[Scoped]
 class Form
 {
     protected $model;
