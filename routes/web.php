@@ -17,7 +17,6 @@ Route::post('auth/logout', [Ctrl\Auth\SignIn::class, 'logout'])->middleware('aut
 
 Route::get('auth/register', [Ctrl\Auth\NewAccount::class, 'index'])->middleware('guest');
 Route::post('auth/register', [Ctrl\Auth\NewAccount::class, 'register'])->middleware(['guest', 'throttle:register']);
-Route::get('auth/register/confirm/{token}', [Ctrl\Auth\NewAccount::class, 'confirm'])->middleware('guest');
 
 Route::get('auth/password/remind', [Ctrl\Auth\ForgotPassword::class, 'index'])->middleware('guest');
 Route::post('auth/password/remind', [Ctrl\Auth\ForgotPassword::class, 'sendResetLink'])->middleware('throttle:password-remind');
