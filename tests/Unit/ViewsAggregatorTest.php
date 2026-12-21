@@ -3,6 +3,7 @@
 namespace Tests\Unit;
 
 use App\Domain\Life\Factory\TripFactory;
+use App\Domain\ViewableTable;
 use App\Domain\ViewsAggregator;
 use Illuminate\Foundation\Testing\DatabaseTransactions;
 use Tests\TestCase;
@@ -18,9 +19,9 @@ class ViewsAggregatorTest extends TestCase
         $untouchedTrip = TripFactory::new()->withViews(0)->create();
 
         $aggregator = $this->app->make(ViewsAggregator::class);
-        $aggregator->push($trip1->getTable(), $trip1->id);
-        $aggregator->push($trip1->getTable(), $trip1->id);
-        $aggregator->push($trip2->getTable(), $trip2->id);
+        $aggregator->push(ViewableTable::Trips, $trip1->id);
+        $aggregator->push(ViewableTable::Trips, $trip1->id);
+        $aggregator->push(ViewableTable::Trips, $trip2->id);
         $aggregator->export();
 
         $trip1->refresh();
@@ -36,11 +37,11 @@ class ViewsAggregatorTest extends TestCase
     public function testPush(): void
     {
         $aggregator = $this->app->make(ViewsAggregator::class);
-        $aggregator->push('table', 10);
-        $aggregator->push('table', 10);
+        $aggregator->push(ViewableTable::Trips, 10);
+        $aggregator->push(ViewableTable::Trips, 10);
 
         $this->assertSame([
-            'table' => [10 => 2],
+            ViewableTable::Trips->value => [10 => 2],
         ], $aggregator->data());
     }
 }

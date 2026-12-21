@@ -5,16 +5,38 @@ namespace Tests\Unit;
 use App\Domain\Life\PhotoViewsAggregator;
 use App\Domain\Metrics\Action\HandleMetricPayloadAction;
 use App\Domain\Metrics\MetricsAggregator;
+use App\Domain\ViewableTable;
 use App\Domain\ViewsAggregator;
 use App\Events\Stats\Photo1000Viewed;
 use App\Events\Stats\Photo2000Viewed;
 use App\Events\Stats\Photo500Viewed;
 use Illuminate\Foundation\Testing\DatabaseTransactions;
+use Illuminate\Support\Facades\Exceptions;
 use Tests\TestCase;
 
 class HandleMetricPayloadActionTest extends TestCase
 {
     use DatabaseTransactions;
+
+    public function testIgnoresMissingOrUnknownViewTable(): void
+    {
+        Exceptions::fake();
+
+        $metricsAggregator = \Mockery::mock(MetricsAggregator::class);
+        $metricsAggregator->expects('push')->with('TripViewed')->times(3);
+
+        $viewsAggregator = new ViewsAggregator;
+        $photoViewsAggregator = new PhotoViewsAggregator;
+
+        $this->app->make(HandleMetricPayloadAction::class)->execute([
+            ['event' => 'TripViewed', 'data' => ['id' => 11]],
+            ['event' => 'TripViewed', 'data' => ['id' => 11, 'table' => ['trips']]],
+            ['event' => 'TripViewed', 'data' => ['id' => 11, 'table' => 'unknown_table']],
+        ], $metricsAggregator, $viewsAggregator, $photoViewsAggregator);
+
+        $this->assertSame([], $viewsAggregator->data());
+        Exceptions::assertNothingReported();
+    }
 
     public function testRoutesEachPayloadToTheCorrectAggregator(): void
     {
@@ -25,7 +47,7 @@ class HandleMetricPayloadActionTest extends TestCase
         $event5 = class_basename(Photo2000Viewed::class);
 
         $viewsAggregator = \Mockery::mock(ViewsAggregator::class);
-        $viewsAggregator->expects('push')->with('test', 11);
+        $viewsAggregator->expects('push')->with(ViewableTable::Trips, 11);
 
         $metricsAggregator = \Mockery::mock(MetricsAggregator::class);
         foreach ([$event1, $event2, $event3, $event4, $event5] as $event) {
@@ -38,7 +60,7 @@ class HandleMetricPayloadActionTest extends TestCase
 
         $this->app->make(HandleMetricPayloadAction::class)->execute([
             ['event' => $event1],
-            ['event' => $event2, 'data' => ['id' => 11, 'table' => 'test']],
+            ['event' => $event2, 'data' => ['id' => 11, 'table' => ViewableTable::Trips->value]],
             ['event' => $event3, 'data' => ['slug' => 'kaluga.2020/IMG_0500.jpg']],
             ['event' => $event4, 'data' => ['slug' => 'kaluga.2020/IMG_1000.jpg']],
             ['event' => $event5, 'data' => ['slug' => 'kaluga.2020/IMG_2000.jpg']],

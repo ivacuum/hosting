@@ -53,8 +53,8 @@ class ViewsAggregator
         $this->views = [];
     }
 
-    public function push(string $table, int $id): void
+    public function push(ViewableTable $table, int $id): void
     {
-        $this->views[$table][$id] = ($this->views[$table][$id] ?? 0) + 1;
+        $this->views[$table->value][$id] = ($this->views[$table->value][$id] ?? 0) + 1;
     }
 }

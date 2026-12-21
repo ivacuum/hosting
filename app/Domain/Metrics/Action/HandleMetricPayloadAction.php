@@ -4,6 +4,7 @@ namespace App\Domain\Metrics\Action;
 
 use App\Domain\Life\PhotoViewsAggregator;
 use App\Domain\Metrics\MetricsAggregator;
+use App\Domain\ViewableTable;
 use App\Domain\ViewsAggregator;
 use App\Events\Stats\Photo1000Viewed;
 use App\Events\Stats\Photo2000Viewed;
@@ -51,9 +52,11 @@ class HandleMetricPayloadAction
 
                 if (str_ends_with($event, 'Viewed')) {
                     $id = intval($payload['data']['id'] ?? 0);
-                    $table = $payload['data']['table'] ?? null;
+                    $table = is_string($payload['data']['table'] ?? null)
+                        ? ViewableTable::tryFrom($payload['data']['table'])
+                        : null;
 
-                    if ($id > 0 && preg_match('/^[a-z_]+$/', $table)) {
+                    if ($id > 0 && $table !== null) {
                         $viewsAggregator->push($table, $id);
                     }
                 }

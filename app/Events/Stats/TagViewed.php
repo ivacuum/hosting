@@ -2,9 +2,11 @@
 
 namespace App\Events\Stats;
 
+use App\Domain\ViewableTable;
+
 class TagViewed
 {
-    public $table = 'tags';
+    public ViewableTable $table = ViewableTable::Tags;
 
     public function __construct(public int $id) {}
 }

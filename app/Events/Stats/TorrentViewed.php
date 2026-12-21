@@ -2,9 +2,11 @@
 
 namespace App\Events\Stats;
 
+use App\Domain\ViewableTable;
+
 class TorrentViewed
 {
-    public $table = 'magnets';
+    public ViewableTable $table = ViewableTable::Magnets;
 
     public function __construct(public int $id) {}
 }

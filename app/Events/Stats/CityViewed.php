@@ -2,9 +2,11 @@
 
 namespace App\Events\Stats;
 
+use App\Domain\ViewableTable;
+
 class CityViewed
 {
-    public $table = 'cities';
+    public ViewableTable $table = ViewableTable::Cities;
 
     public function __construct(public int $id) {}
 }

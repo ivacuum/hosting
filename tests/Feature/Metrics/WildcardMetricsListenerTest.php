@@ -4,6 +4,7 @@ namespace Tests\Feature\Metrics;
 
 use App\Domain\Metrics\Action\PushMetricAction;
 use App\Domain\Metrics\Listener\WildcardMetricsListener;
+use App\Domain\ViewableTable;
 use Illuminate\Foundation\Testing\DatabaseTransactions;
 use Illuminate\Support\Facades\Event;
 use Tests\TestCase;
@@ -28,7 +29,7 @@ class WildcardMetricsListenerTest extends TestCase
 
         event($event);
 
-        $this->assertSame('trips', $event->table);
+        $this->assertSame(ViewableTable::Trips, $event->table);
         $this->assertSame(1, $event->id);
         $this->assertSame('{"table":"trips","id":1}', json_encode($event));
     }
