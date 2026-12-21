@@ -4,7 +4,6 @@ use App\Exceptions\RedirectInvalidOAuthState;
 use App\Exceptions\RedirectUnauthenticatedGuest;
 use App\Exceptions\SendToSentry;
 use App\Exceptions\SkipDatabaseOffline;
-use App\Http\Middleware\AcpNavigation;
 use App\Http\Middleware\Admin;
 use Illuminate\Cache\RateLimiting\Limit;
 use Illuminate\Foundation\Application;
@@ -29,7 +28,7 @@ return Application::configure(basePath: dirname(__DIR__))
             Route::prefix('')
                 ->group(__DIR__ . '/../routes/simple.php');
 
-            Route::middleware(['web', 'auth', Admin::class, AcpNavigation::class])
+            Route::middleware(['web', 'auth', Admin::class])
                 ->prefix('acp')
                 ->name('acp.')
                 ->group(__DIR__ . '/../routes/acp.php');
@@ -44,7 +43,7 @@ return Application::configure(basePath: dirname(__DIR__))
                     ->name("{$locale}.")
                     ->group(__DIR__ . '/../routes/web.php');
 
-                Route::middleware(['web', 'auth', Admin::class, AcpNavigation::class])
+                Route::middleware(['web', 'auth', Admin::class])
                     ->prefix("{$locale}/acp")
                     ->name("{$locale}.acp.")
                     ->group(__DIR__ . '/../routes/acp.php');
@@ -80,10 +79,6 @@ return Application::configure(basePath: dirname(__DIR__))
         if (!app()->runningUnitTests()) {
             $middleware->throttleWithRedis();
         }
-
-        $middleware->alias([
-            'nav' => \App\Http\Middleware\Breadcrumbs::class,
-        ]);
     })
     ->withExceptions(static function (Exceptions $exceptions) {
         $exceptions->renderable(app(RedirectUnauthenticatedGuest::class));

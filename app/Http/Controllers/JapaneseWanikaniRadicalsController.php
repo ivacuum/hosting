@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Domain\Wanikani\Models\Radical;
 use App\Domain\Wanikani\Scope\UserBurnableScope;
 use App\Http\Requests\WanikaniRadicalIndexForm;
+use App\Services\Breadcrumbs;
 
 class JapaneseWanikaniRadicalsController
 {
@@ -22,15 +23,16 @@ class JapaneseWanikaniRadicalsController
         ]);
     }
 
-    public function show(string $meaning)
+    public function show(string $meaning, Breadcrumbs $breadcrumbs)
     {
         $radical = Radical::query()
             ->where('meaning', $meaning)
             ->tap(new UserBurnableScope(auth()->id()))
             ->sole();
 
-        \Breadcrumbs::push(__('Уровень :level', ['level' => $radical->level]), "japanese/wanikani/level/{$radical->level}");
-        \Breadcrumbs::push($radical->meaning);
+        $breadcrumbs
+            ->push(__('Уровень :level', ['level' => $radical->level]), to("japanese/wanikani/level/{$radical->level}"))
+            ->push($radical->meaning);
 
         \Head::title(\ViewHelper::metaTitle('japanese/wanikani/radicals/{meaning}', ['radical' => $radical->meaning]));
 

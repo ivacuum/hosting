@@ -2,29 +2,47 @@
 
 namespace App\Services;
 
+use App\Domain\Breadcrumb;
+use Illuminate\Container\Attributes\Scoped;
+use Illuminate\Routing\Route;
+
+#[Scoped]
 class Breadcrumbs
 {
-    protected $breadcrumbs = [];
+    private const string METADATA_KEY = 'breadcrumbs';
 
-    public function get(): array
+    /** @var list<Breadcrumb> */
+    private array $items = [];
+
+    /** @return array{breadcrumbs: array<string, string>} */
+    public static function meta(string $title, string|null $path = null): array
     {
-        return $this->breadcrumbs;
+        return [self::METADATA_KEY => [$path !== null ? ltrim($path, '/') : '' => $title]];
     }
 
-    public function pop(): self
+    public function push(string $title, string|null $href = null): self
     {
-        array_pop($this->breadcrumbs);
+        if ($href !== null && !str_starts_with($href, '/') && !str_starts_with($href, 'http')) {
+            throw new \InvalidArgumentException("Breadcrumb href must be a localized path or URL: {$href}");
+        }
+
+        $this->items[] = new Breadcrumb($title, $href);
 
         return $this;
     }
 
-    public function push(string $title, string|null $url = null): self
+    /** @return list<Breadcrumb> */
+    public function resolve(Route|null $route = null): array
     {
-        $this->breadcrumbs[] = [
-            'url' => $url,
-            'title' => $title,
-        ];
+        $static = [];
 
-        return $this;
+        /** @var array<string, string> $meta */
+        $meta = $route?->getMetadata(self::METADATA_KEY, []) ?? [];
+
+        foreach ($meta as $path => $title) {
+            $static[] = new Breadcrumb(__($title), $path !== '' ? to($path) : null);
+        }
+
+        return [...$static, ...$this->items];
     }
 }

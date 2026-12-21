@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Domain\HasBreadcrumb;
 use App\Domain\Locale;
 use App\Http\Controllers\MailController;
 use App\Observers\EmailObserver;
@@ -30,7 +31,7 @@ use Illuminate\Database\Eloquent\Relations\MorphTo;
  */
 #[ObservedBy(EmailObserver::class)]
 #[UsePolicy(EmailPolicy::class)]
-class Email extends Model
+class Email extends Model implements HasBreadcrumb
 {
     private const string TIMESTAMP_FORMAT = 'YmdHis';
 

@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Domain\HasBreadcrumb;
 use App\Domain\ImageConverter\ImageConverter;
 use App\Observers\ImageObserver;
 use App\Policies\ImagePolicy;
@@ -27,7 +28,7 @@ use Illuminate\Http\UploadedFile;
  */
 #[ObservedBy(ImageObserver::class)]
 #[UsePolicy(ImagePolicy::class)]
-class Image extends Model
+class Image extends Model implements HasBreadcrumb
 {
     // Relations
     public function user(): BelongsTo

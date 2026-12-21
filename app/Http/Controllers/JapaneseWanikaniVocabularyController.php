@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Domain\Wanikani\Models\Vocabulary;
 use App\Domain\Wanikani\Scope\UserBurnableScope;
 use App\Http\Requests\WanikaniVocabIndexForm;
+use App\Services\Breadcrumbs;
 
 class JapaneseWanikaniVocabularyController
 {
@@ -22,15 +23,16 @@ class JapaneseWanikaniVocabularyController
         ]);
     }
 
-    public function show(string $characters)
+    public function show(string $characters, Breadcrumbs $breadcrumbs)
     {
         $vocab = Vocabulary::query()
             ->where('character', $characters)
             ->tap(new UserBurnableScope(auth()->id()))
             ->sole();
 
-        \Breadcrumbs::push(__('Уровень :level', ['level' => $vocab->level]), "japanese/wanikani/level/{$vocab->level}");
-        \Breadcrumbs::push($vocab->character);
+        $breadcrumbs
+            ->push(__('Уровень :level', ['level' => $vocab->level]), to("japanese/wanikani/level/{$vocab->level}"))
+            ->push($vocab->character);
 
         \Head::title(\ViewHelper::metaTitle('japanese/wanikani/vocabulary/{characters}', ['vocab' => $vocab->character]));
 

@@ -3,6 +3,7 @@
 namespace App\Domain\Life\Models;
 
 use App\Cast;
+use App\Domain\HasBreadcrumb;
 use App\Domain\Life\Observer\CityObserver;
 use App\Domain\Life\Policy\CityPolicy;
 use App\Domain\Spatial;
@@ -35,7 +36,7 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
  */
 #[ObservedBy(CityObserver::class)]
 #[UsePolicy(CityPolicy::class)]
-class City extends Model
+class City extends Model implements HasBreadcrumb
 {
     use Traits\HasLocalizedTitle;
     use Traits\HasTripsMetaDescription;

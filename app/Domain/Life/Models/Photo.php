@@ -3,6 +3,7 @@
 namespace App\Domain\Life\Models;
 
 use App\Cast;
+use App\Domain\HasBreadcrumb;
 use App\Domain\Life\Observer\PhotoObserver;
 use App\Domain\Life\PhotoStatus;
 use App\Domain\Life\Policy\PhotoPolicy;
@@ -43,7 +44,7 @@ use Illuminate\Database\Eloquent\Relations\Relation;
  */
 #[ObservedBy(PhotoObserver::class)]
 #[UsePolicy(PhotoPolicy::class)]
-class Photo extends Model
+class Photo extends Model implements HasBreadcrumb
 {
     // Relations
     public function rel(): MorphTo

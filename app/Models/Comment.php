@@ -4,6 +4,7 @@ namespace App\Models;
 
 use App\Action\FormatCommentDateAction;
 use App\Domain\CommentStatus;
+use App\Domain\HasBreadcrumb;
 use App\Domain\Life\Models\Trip;
 use App\Domain\Magnet\Models\Magnet;
 use App\Observers\CommentObserver;
@@ -33,7 +34,7 @@ use Illuminate\Database\Eloquent\Relations\Relation;
  */
 #[ObservedBy(CommentObserver::class)]
 #[UsePolicy(CommentPolicy::class)]
-class Comment extends Model
+class Comment extends Model implements HasBreadcrumb
 {
     // Relations
     public function emails(): MorphMany

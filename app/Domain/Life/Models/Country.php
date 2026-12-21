@@ -2,6 +2,7 @@
 
 namespace App\Domain\Life\Models;
 
+use App\Domain\HasBreadcrumb;
 use App\Domain\Life\Action\GetTripCountByCitiesAction;
 use App\Domain\Life\FlagCode;
 use App\Domain\Life\Observer\CountryObserver;
@@ -34,7 +35,7 @@ use Illuminate\Database\Eloquent\Relations\HasManyThrough;
  */
 #[ObservedBy(CountryObserver::class)]
 #[UsePolicy(CountryPolicy::class)]
-class Country extends Model
+class Country extends Model implements HasBreadcrumb
 {
     use Traits\HasLocalizedTitle;
     use Traits\HasTripsMetaDescription;

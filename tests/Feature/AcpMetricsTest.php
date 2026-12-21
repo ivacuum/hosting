@@ -2,6 +2,7 @@
 
 namespace Tests\Feature;
 
+use App\Domain\Breadcrumb;
 use App\Domain\Metrics\Factory\MetricFactory;
 use App\Events\Stats\Build;
 use Illuminate\Foundation\Testing\DatabaseTransactions;
@@ -15,7 +16,11 @@ class AcpMetricsTest extends TestCase
     public function testIndex(): void
     {
         $this->get('acp/metrics')
-            ->assertOk();
+            ->assertOk()
+            ->assertBreadcrumbs([
+                new Breadcrumb('Админка', '/acp'),
+                new Breadcrumb('Метрики'),
+            ]);
     }
 
     public function testShow(): void
@@ -36,6 +41,11 @@ class AcpMetricsTest extends TestCase
 
         $this->get("acp/metrics/{$event}")
             ->assertOk()
+            ->assertBreadcrumbs([
+                new Breadcrumb('Админка', '/acp'),
+                new Breadcrumb('Метрики', '/acp/metrics'),
+                new Breadcrumb($event),
+            ])
             ->assertSee('2025')
             ->assertSee('10');
     }

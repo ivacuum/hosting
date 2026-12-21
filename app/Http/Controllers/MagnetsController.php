@@ -13,6 +13,7 @@ use App\Http\Requests\MagnetsIndexForm;
 use App\Models\Comment;
 use App\Scope\CommentPublishedScope;
 use App\Scope\CommentRelationScope;
+use App\Services\Breadcrumbs;
 use Illuminate\Database\Eloquent\Builder;
 
 class MagnetsController
@@ -91,12 +92,12 @@ class MagnetsController
         return view('magnets.my', ['magnets' => $magnets]);
     }
 
-    public function show(Magnet $magnet)
+    public function show(Magnet $magnet, Breadcrumbs $breadcrumbs)
     {
         abort_if(\App::getLocale() === Locale::Eng->value, 404);
         abort_if($magnet->status !== MagnetStatus::Published, 404);
 
-        \Breadcrumbs::push($magnet->shortTitle());
+        $breadcrumbs->push($magnet->shortTitle());
 
         event(new \App\Events\Stats\TorrentViewed($magnet->id));
 

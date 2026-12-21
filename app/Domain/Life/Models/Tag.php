@@ -2,6 +2,7 @@
 
 namespace App\Domain\Life\Models;
 
+use App\Domain\HasBreadcrumb;
 use App\Domain\Life\Observer\TagObserver;
 use App\Domain\Life\Policy\TagPolicy;
 use App\Domain\Life\Scope\PhotoPublishedScope;
@@ -27,7 +28,7 @@ use Illuminate\Database\Eloquent\Relations\MorphToMany;
  */
 #[ObservedBy(TagObserver::class)]
 #[UsePolicy(TagPolicy::class)]
-class Tag extends Model
+class Tag extends Model implements HasBreadcrumb
 {
     use Traits\HasLocalizedTitle;
 

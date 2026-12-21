@@ -6,21 +6,23 @@ use App\Domain\Life\Models\Country;
 use App\Domain\Life\Models\Trip;
 use App\Domain\Life\Scope\TripVisibleScope;
 use App\Models\User;
+use App\Services\Breadcrumbs;
 use Laravel\Head\Enums\OgType;
 
 class UserTravelCountryController extends UserTravelController
 {
-    public function index(User $traveler)
+    public function index(User $traveler, Breadcrumbs $breadcrumbs)
     {
-        \Breadcrumbs::push(__('Заметки'), "@{$traveler->login}/travel");
-        \Breadcrumbs::push(__('Страны'));
+        $breadcrumbs
+            ->push(__('Заметки'), to("@{$traveler->login}/travel"))
+            ->push(__('Страны'));
 
         return view('user-travel.countries', [
             'countries' => Country::allWithCitiesAndTrips($traveler->id),
         ]);
     }
 
-    public function show(User $traveler, Country $country)
+    public function show(User $traveler, Country $country, Breadcrumbs $breadcrumbs)
     {
         $trips = $country->trips()
             ->whereBelongsTo($traveler)
@@ -29,9 +31,10 @@ class UserTravelCountryController extends UserTravelController
             ->get()
             ->groupBy(static fn (Trip $model) => $model->year);
 
-        \Breadcrumbs::push(__('Заметки'), "@{$traveler->login}/travel");
-        \Breadcrumbs::push(__('Страны'), "@{$traveler->login}/travel/countries");
-        \Breadcrumbs::push($country->title);
+        $breadcrumbs
+            ->push(__('Заметки'), to("@{$traveler->login}/travel"))
+            ->push(__('Страны'), to("@{$traveler->login}/travel/countries"))
+            ->push($country->title);
 
         event(new \App\Events\Stats\CountryViewed($country->id));
 

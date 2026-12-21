@@ -9,12 +9,13 @@ use App\Domain\Life\Scope\TripVisibleScope;
 use App\Domain\Life\TripStatus;
 use App\Http\Requests\LifeIndexForm;
 use App\Models\User;
+use App\Services\Breadcrumbs;
 use Illuminate\Database\Eloquent\Builder;
 use Laravel\Head\Enums\OgType;
 
 class UserTravelTripController extends UserTravelController
 {
-    public function index(User $traveler, LifeIndexForm $request)
+    public function index(User $traveler, LifeIndexForm $request, Breadcrumbs $breadcrumbs)
     {
         $trips = Trip::query()
             ->select(Trip::LIST_COLUMNS)
@@ -27,12 +28,12 @@ class UserTravelTripController extends UserTravelController
             ->get()
             ->groupBy(static fn (Trip $model) => $model->year);
 
-        \Breadcrumbs::push(__('Заметки'));
+        $breadcrumbs->push(__('Заметки'));
 
         return view('user-travel.index', ['modelsByYears' => $trips]);
     }
 
-    public function show(User $traveler, string $slug)
+    public function show(User $traveler, string $slug, Breadcrumbs $breadcrumbs)
     {
         $trip = Trip::query()
             ->withCount('photos')
@@ -41,10 +42,11 @@ class UserTravelTripController extends UserTravelController
             ->where('status', TripStatus::Published)
             ->sole();
 
-        \Breadcrumbs::push(__('Заметки'), "@{$traveler->login}/travel")
-            ->push(__('Страны'), "@{$traveler->login}/travel/countries")
-            ->push($trip->city->country->title, "@{$traveler->login}/travel/countries/{$trip->city->country->slug}")
-            ->push($trip->city->title, "@{$traveler->login}/travel/cities/{$trip->city->slug}")
+        $breadcrumbs
+            ->push(__('Заметки'), to("@{$traveler->login}/travel"))
+            ->push(__('Страны'), to("@{$traveler->login}/travel/countries"))
+            ->push($trip->city->country->title, to("@{$traveler->login}/travel/countries/{$trip->city->country->slug}"))
+            ->push($trip->city->title, to("@{$traveler->login}/travel/cities/{$trip->city->slug}"))
             ->push($trip->localizedDate());
 
         event(new \App\Events\Stats\TripViewed($trip->id));

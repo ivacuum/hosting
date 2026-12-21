@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Domain\Wanikani\Models\Kanji;
 use App\Domain\Wanikani\Scope\UserBurnableScope;
 use App\Http\Requests\WanikaniKanjiIndexForm;
+use App\Services\Breadcrumbs;
 
 class JapaneseWanikaniKanjiController
 {
@@ -22,15 +23,16 @@ class JapaneseWanikaniKanjiController
         ]);
     }
 
-    public function show(string $character)
+    public function show(string $character, Breadcrumbs $breadcrumbs)
     {
         $kanji = Kanji::query()
             ->where('character', $character)
             ->tap(new UserBurnableScope(auth()->id()))
             ->sole();
 
-        \Breadcrumbs::push(__('Уровень :level', ['level' => $kanji->level]), "japanese/wanikani/level/{$kanji->level}");
-        \Breadcrumbs::push($kanji->character);
+        $breadcrumbs
+            ->push(__('Уровень :level', ['level' => $kanji->level]), to("japanese/wanikani/level/{$kanji->level}"))
+            ->push($kanji->character);
 
         \Head::title(\ViewHelper::metaTitle('japanese/wanikani/kanji/{character}', ['kanji' => $kanji->character]));
 

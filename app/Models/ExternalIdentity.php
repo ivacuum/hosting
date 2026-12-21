@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use App\Domain\ExternalIdentityProvider;
+use App\Domain\HasBreadcrumb;
 use App\Policies\ExternalIdentityPolicy;
 use Illuminate\Database\Eloquent\Attributes\UsePolicy;
 use Illuminate\Database\Eloquent\Model;
@@ -23,7 +24,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
  * @mixin \Eloquent
  */
 #[UsePolicy(ExternalIdentityPolicy::class)]
-class ExternalIdentity extends Model
+class ExternalIdentity extends Model implements HasBreadcrumb
 {
     public function user(): BelongsTo
     {

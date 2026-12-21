@@ -81,7 +81,7 @@
 
 <div class="flex-[1_0_auto]">
   @section('breadcrumbs')
-    @include('tpl.breadcrumbs', ['breadcrumbs' => $breadcrumbs ?? Breadcrumbs::get()])
+    @include('tpl.breadcrumbs')
   @show
   <div class="js-flash-notification">
     @if ($firstTimeVisit && !Auth::check() && $preferredLanguageLink !== null && $locale !== $localePreferred && !$isCrawler && !in_array($locale, request()->getLanguages()))

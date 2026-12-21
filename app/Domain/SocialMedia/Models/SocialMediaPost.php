@@ -2,6 +2,7 @@
 
 namespace App\Domain\SocialMedia\Models;
 
+use App\Domain\HasBreadcrumb;
 use App\Domain\Life\Models\Photo;
 use App\Domain\SocialMedia\Observer\SocialMediaPostObserver;
 use App\Domain\SocialMedia\Policy\SocialMediaPostPolicy;
@@ -30,7 +31,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
  */
 #[ObservedBy(SocialMediaPostObserver::class)]
 #[UsePolicy(SocialMediaPostPolicy::class)]
-class SocialMediaPost extends Model
+class SocialMediaPost extends Model implements HasBreadcrumb
 {
     // Relations
     public function photo(): BelongsTo

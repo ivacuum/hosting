@@ -6,6 +6,7 @@ use App\Domain\Config;
 use App\Domain\Life\Action\ConvertTemplateImagesAction;
 use App\Domain\Life\Action\FindTripTemplatesAction;
 use App\Domain\Life\Models\Trip;
+use App\Services\Breadcrumbs;
 use Illuminate\Http\Request;
 
 class TemplatesController
@@ -86,13 +87,17 @@ class TemplatesController
         ]);
     }
 
-    public function show(Request $request, ConvertTemplateImagesAction $convertTemplateImages, string $template)
-    {
+    public function show(
+        Request $request,
+        ConvertTemplateImagesAction $convertTemplateImages,
+        Breadcrumbs $breadcrumbs,
+        string $template,
+    ) {
         // Внутренние ссылки на шаблоны
         $template = str_replace('.', '_', $template);
         $slug = str_replace('_', '.', $template);
 
-        \Breadcrumbs::push($slug);
+        $breadcrumbs->push($slug);
 
         $trip = Trip::query()->first();
         $trip->slug = $slug;

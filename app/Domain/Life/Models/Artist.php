@@ -2,6 +2,7 @@
 
 namespace App\Domain\Life\Models;
 
+use App\Domain\HasBreadcrumb;
 use App\Domain\Life\Observer\ArtistObserver;
 use App\Domain\Life\Policy\ArtistPolicy;
 use Illuminate\Database\Eloquent\Attributes\ObservedBy;
@@ -20,7 +21,7 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
  */
 #[ObservedBy(ArtistObserver::class)]
 #[UsePolicy(ArtistPolicy::class)]
-class Artist extends Model
+class Artist extends Model implements HasBreadcrumb
 {
     // Relations
     public function gigs(): HasMany

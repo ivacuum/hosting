@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use App\Domain\CommentStatus;
+use App\Domain\HasBreadcrumb;
 use App\Domain\IssueStatus;
 use App\Observers\IssueObserver;
 use App\Policies\IssuePolicy;
@@ -33,7 +34,7 @@ use Illuminate\Notifications\Notifiable;
  */
 #[ObservedBy(IssueObserver::class)]
 #[UsePolicy(IssuePolicy::class)]
-class Issue extends Model
+class Issue extends Model implements HasBreadcrumb
 {
     use Notifiable;
 

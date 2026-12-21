@@ -6,6 +6,7 @@ use App\Action\Acp\ApplyIndexGoodsAction;
 use App\Domain\Metrics\Models\Metric;
 use App\Domain\Metrics\Scope\MetricWeekScope;
 use App\Domain\SortDirection;
+use App\Services\Breadcrumbs;
 use Carbon\CarbonImmutable;
 use Illuminate\Routing\Attributes\Controllers\Authorize;
 
@@ -37,9 +38,9 @@ class MetricsController
     }
 
     #[Authorize('viewAny', Metric::class)]
-    public function show(string $event)
+    public function show(string $event, Breadcrumbs $breadcrumbs)
     {
-        \Breadcrumbs::push($event);
+        $breadcrumbs->push($event);
 
         $raw = Metric::query()
             ->where('event', $event)

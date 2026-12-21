@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Domain\Game\Models\Game;
+use App\Services\Breadcrumbs;
 use Laravel\Head\Enums\OgType;
 
 class GameController
@@ -18,9 +19,9 @@ class GameController
         ]);
     }
 
-    public function show(Game $game)
+    public function show(Game $game, Breadcrumbs $breadcrumbs)
     {
-        \Breadcrumbs::push($game->title);
+        $breadcrumbs->push($game->title);
 
         $reviewTpl = "life.games.{$game->slug}";
 

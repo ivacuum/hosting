@@ -4,6 +4,7 @@ namespace App\Domain\Magnet\Models;
 
 use App\Domain\CommentStatus;
 use App\Domain\Config;
+use App\Domain\HasBreadcrumb;
 use App\Domain\Magnet\Action\FindRelatedMagnetsAction;
 use App\Domain\Magnet\Action\FindTagsInMagnetTitleAction;
 use App\Domain\Magnet\Action\FormatMagnetDateAction;
@@ -52,7 +53,7 @@ use Laravel\Scout\Searchable;
 #[ObservedBy(MagnetObserver::class)]
 #[UsePolicy(MagnetPolicy::class)]
 #[Hidden(['html'])]
-class Magnet extends Model
+class Magnet extends Model implements HasBreadcrumb
 {
     use Notifiable;
     use Searchable;

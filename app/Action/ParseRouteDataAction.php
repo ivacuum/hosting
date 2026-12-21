@@ -9,50 +9,44 @@ use App\Domain\RouteData;
 
 class ParseRouteDataAction
 {
-    private string $tpl;
-    private string $action;
-    private string $controller;
-    private string $controllerBasename;
-    private string|null $method;
-
     public function __construct(
-        GetControllerBasenameAction $getControllerBasename,
-        GetControllerClassnameAction $getControllerClassname,
-        DeduceTplFromControllerAction $deduceTplFromController,
-    ) {
-        $this->action = \Route::currentRouteAction() ?? '';
-        $this->method = $this->method();
-        $this->controller = $getControllerClassname->execute($this->action);
-        $this->controllerBasename = $getControllerBasename->execute($this->action);
-        $this->tpl = $deduceTplFromController->execute($this->controllerBasename);
-    }
+        private GetControllerBasenameAction $getControllerBasename,
+        private GetControllerClassnameAction $getControllerClassname,
+        private DeduceTplFromControllerAction $deduceTplFromController,
+    ) {}
 
     public function execute(): RouteData
     {
+        $action = \Route::currentRouteAction() ?? '';
+        $method = $this->method($action);
+        $controller = $this->getControllerClassname->execute($action);
+        $controllerBasename = $this->getControllerBasename->execute($action);
+        $tpl = $this->deduceTplFromController->execute($controllerBasename);
+
         return new RouteData(
-            $this->tpl,
-            $this->view(),
-            $this->controller
+            $tpl,
+            $this->view($tpl, $method),
+            $controller,
         );
     }
 
-    private function method(): string|null
+    private function method(string $action): string|null
     {
-        if (!str_contains($this->action, '@')) {
+        if (!str_contains($action, '@')) {
             return null;
         }
 
-        return str($this->action)
+        return str($action)
             ->explode('@')
             ->last();
     }
 
-    private function view(): string
+    private function view(string $tpl, string|null $method): string
     {
-        if ($this->method === null) {
-            return $this->tpl;
+        if ($method === null) {
+            return $tpl;
         }
 
-        return str($this->tpl)->append('.', str($this->method)->snake());
+        return str($tpl)->append('.', str($method)->snake());
     }
 }

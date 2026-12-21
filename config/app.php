@@ -12,7 +12,6 @@ return [
         'Form' => App\Facades\Form::class,
         'UrlHelper' => App\Facades\UrlHelper::class,
         'ViewHelper' => App\Facades\ViewHelper::class,
-        'Breadcrumbs' => App\Facades\Breadcrumbs::class,
         'LivewireForm' => App\Facades\LivewireForm::class,
         'TorrentCategoryHelper' => App\Facades\TorrentCategoryHelper::class,
     ])->toArray(),

@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Models\User;
 use App\Scope\UserActiveScope;
+use App\Services\Breadcrumbs;
 
 class UserController
 {
@@ -17,13 +18,13 @@ class UserController
         return view('users.index', ['users' => $users]);
     }
 
-    public function show(User $user)
+    public function show(User $user, Breadcrumbs $breadcrumbs)
     {
         abort_unless($user->isActive(), 404);
 
         $user->loadCount(['comments', 'images', 'magnets']);
 
-        \Breadcrumbs::push($user->publicName());
+        $breadcrumbs->push($user->publicName());
 
         return view('users.show', ['user' => $user]);
     }

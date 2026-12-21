@@ -6,6 +6,7 @@ use App\Http\Requests\NewsShowForm;
 use App\Models\News;
 use App\Scope\NewsCurrentLocaleScope;
 use App\Scope\NewsPublishedScope;
+use App\Services\Breadcrumbs;
 use Laravel\Head\HeadManager;
 
 class NewsController
@@ -24,7 +25,7 @@ class NewsController
         return view('news.index', ['news' => $news]);
     }
 
-    public function show(NewsShowForm $request)
+    public function show(NewsShowForm $request, Breadcrumbs $breadcrumbs)
     {
         if ($request->shouldRedirectToIndex()) {
             return redirect(path([self::class, 'index']), 301);
@@ -40,7 +41,7 @@ class NewsController
 
         event(new \App\Events\Stats\NewsViewed($news->id));
 
-        \Breadcrumbs::push($news->breadcrumb());
+        $breadcrumbs->push($news->breadcrumb());
 
         \Head::title($news->title);
 

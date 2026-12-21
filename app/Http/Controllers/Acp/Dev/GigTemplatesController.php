@@ -6,6 +6,7 @@ use App\Domain\Config;
 use App\Domain\Life\Action\ConvertTemplateImagesAction;
 use App\Domain\Life\Action\FindGigTemplatesAction;
 use App\Domain\Life\Models\Gig;
+use App\Services\Breadcrumbs;
 use Illuminate\Http\Request;
 
 class GigTemplatesController
@@ -78,12 +79,16 @@ class GigTemplatesController
         ]);
     }
 
-    public function show(Request $request, ConvertTemplateImagesAction $convertTemplateImages, string $template)
-    {
+    public function show(
+        Request $request,
+        ConvertTemplateImagesAction $convertTemplateImages,
+        Breadcrumbs $breadcrumbs,
+        string $template,
+    ) {
         // Внутренние ссылки на шаблоны
         $template = str_replace('.', '_', $template);
         $slug = str_replace('_', '.', $template);
-        \Breadcrumbs::push($slug);
+        $breadcrumbs->push($slug);
 
         $gig = Gig::query()->inRandomOrder()->first();
         $gig->slug = $slug;

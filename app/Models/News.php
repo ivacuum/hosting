@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use App\Domain\CommentStatus;
+use App\Domain\HasBreadcrumb;
 use App\Domain\Locale;
 use App\Domain\NewsStatus;
 use App\Http\Controllers\NewsController;
@@ -37,7 +38,7 @@ use League\CommonMark\CommonMarkConverter;
  */
 #[ObservedBy(NewsObserver::class)]
 #[UsePolicy(NewsPolicy::class)]
-class News extends Model
+class News extends Model implements HasBreadcrumb
 {
     #[\Override]
     protected $attributes = [

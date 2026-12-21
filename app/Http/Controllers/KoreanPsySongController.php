@@ -2,15 +2,17 @@
 
 namespace App\Http\Controllers;
 
+use App\Services\Breadcrumbs;
+
 class KoreanPsySongController
 {
-    public function __invoke(string $song)
+    public function __invoke(string $song, Breadcrumbs $breadcrumbs)
     {
         $tpl = "korean.psy.{$song}";
 
-        \Breadcrumbs::push(str($song)->replace('-', ' ')->title());
-
         if (view()->exists($tpl)) {
+            $breadcrumbs->push(str($song)->replace('-', ' ')->title());
+
             \Head::title(\ViewHelper::metaTitle("korean/psy/{$song}"));
 
             return view($tpl, [

@@ -2,6 +2,7 @@
 
 namespace App\Domain\Life\Models;
 
+use App\Domain\HasBreadcrumb;
 use App\Domain\Life\GigStatus;
 use App\Domain\Life\Observer\GigObserver;
 use App\Domain\Life\Policy\GigPolicy;
@@ -44,7 +45,7 @@ use Illuminate\Database\Eloquent\Relations\MorphMany;
  */
 #[ObservedBy(GigObserver::class)]
 #[UsePolicy(GigPolicy::class)]
-class Gig extends Model
+class Gig extends Model implements HasBreadcrumb
 {
     use Traits\HasLocalizedTitle;
 

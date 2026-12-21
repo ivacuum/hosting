@@ -18,6 +18,7 @@ use App\Domain\Life\Scope\PhotoForTripsScope;
 use App\Domain\Life\Scope\PhotoPublishedScope;
 use App\Http\Requests\PhotoShowForm;
 use App\Http\Requests\PhotosMapForm;
+use App\Services\Breadcrumbs;
 use Illuminate\Database\Eloquent\Relations\Relation;
 use Illuminate\Database\Query\JoinClause;
 use Illuminate\Http\JsonResponse;
@@ -50,7 +51,7 @@ class PhotoController
         return view('photos.cities', ['cities' => $cities]);
     }
 
-    public function city(City $city, GetTripsPublishedByCityAction $getTripsPublishedByCity)
+    public function city(City $city, GetTripsPublishedByCityAction $getTripsPublishedByCity, Breadcrumbs $breadcrumbs)
     {
         $ids = $getTripsPublishedByCity->execute($city->id);
 
@@ -62,7 +63,7 @@ class PhotoController
             ->orderByDesc('id')
             ->get();
 
-        \Breadcrumbs::push($city->breadcrumb());
+        $breadcrumbs->push($city->breadcrumb());
 
         \Head::title($city->title);
 
@@ -79,7 +80,7 @@ class PhotoController
         ]);
     }
 
-    public function country(Country $country, GetTripsPublishedByCountryAction $getTripsPublishedByCountry)
+    public function country(Country $country, GetTripsPublishedByCountryAction $getTripsPublishedByCountry, Breadcrumbs $breadcrumbs)
     {
         $ids = $getTripsPublishedByCountry->execute($country->id);
 
@@ -91,7 +92,7 @@ class PhotoController
             ->orderByDesc('id')
             ->get();
 
-        \Breadcrumbs::push($country->breadcrumb());
+        $breadcrumbs->push($country->breadcrumb());
 
         \Head::title($country->title);
 
@@ -115,6 +116,7 @@ class PhotoController
         Photo $photo,
         GetTripsPublishedByCityAction $getTripsPublishedByCity,
         GetTripsPublishedByCountryAction $getTripsPublishedByCountry,
+        Breadcrumbs $breadcrumbs,
     ) {
         abort_unless($photo->isPublished(), 404);
 
@@ -161,20 +163,24 @@ class PhotoController
         if ($request->tagId) {
             $tag = Tag::query()->findOrFail($request->tagId);
 
-            \Breadcrumbs::push(__('Тэги'), 'photos/tags')
-                ->push($tag->breadcrumb(), "photos/tags/{$request->tagId}");
+            $breadcrumbs
+                ->push(__('Тэги'), to('photos/tags'))
+                ->push($tag->breadcrumb(), to("photos/tags/{$request->tagId}"));
         } elseif ($request->cityId) {
-            \Breadcrumbs::push(__('Города'), 'photos/cities')
-                ->push($photo->rel->city->breadcrumb(), "photos/cities/{$photo->rel->city->slug}");
+            $breadcrumbs
+                ->push(__('Города'), to('photos/cities'))
+                ->push($photo->rel->city->breadcrumb(), to("photos/cities/{$photo->rel->city->slug}"));
         } elseif ($request->tripId) {
-            \Breadcrumbs::push(__('Поездки'), 'photos/trips')
-                ->push($photo->rel->breadcrumb(), "photos/trips/{$request->tripId}");
+            $breadcrumbs
+                ->push(__('Поездки'), to('photos/trips'))
+                ->push($photo->rel->breadcrumb(), to("photos/trips/{$request->tripId}"));
         } elseif ($request->countryId) {
-            \Breadcrumbs::push(__('Страны'), 'photos/countries')
-                ->push($photo->rel->city->country->breadcrumb(), "photos/countries/{$photo->rel->city->country->slug}");
+            $breadcrumbs
+                ->push(__('Страны'), to('photos/countries'))
+                ->push($photo->rel->city->country->breadcrumb(), to("photos/countries/{$photo->rel->city->country->slug}"));
         }
 
-        \Breadcrumbs::push(__('Просмотр фотографии'));
+        $breadcrumbs->push(__('Просмотр фотографии'));
 
         $period = $photo->isGig()
             ? $photo->rel->shortDate()
@@ -193,7 +199,7 @@ class PhotoController
         ]);
     }
 
-    public function tag(Tag $tag)
+    public function tag(Tag $tag, Breadcrumbs $breadcrumbs)
     {
         $photos = Photo::query()
             ->tap(new PhotoForTagScope($tag->id))
@@ -201,7 +207,7 @@ class PhotoController
             ->orderByDesc('id')
             ->get();
 
-        \Breadcrumbs::push($tag->breadcrumb());
+        $breadcrumbs->push($tag->breadcrumb());
 
         event(new \App\Events\Stats\TagViewed($tag->id));
 
@@ -232,7 +238,7 @@ class PhotoController
         return view('photos.tags', ['tags' => $tags]);
     }
 
-    public function trip(Trip $trip)
+    public function trip(Trip $trip, Breadcrumbs $breadcrumbs)
     {
         abort_unless($trip->status->isPublished(), 404);
 
@@ -242,7 +248,7 @@ class PhotoController
             ->orderByDesc('id')
             ->get();
 
-        \Breadcrumbs::push($trip->breadcrumb());
+        $breadcrumbs->push($trip->breadcrumb());
 
         return view('photos.trip', [
             'trip' => $trip,

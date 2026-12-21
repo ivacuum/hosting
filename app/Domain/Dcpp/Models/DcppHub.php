@@ -5,6 +5,7 @@ namespace App\Domain\Dcpp\Models;
 use App\Domain\Dcpp\DcppHubStatus;
 use App\Domain\Dcpp\Observer\DcppHubObserver;
 use App\Domain\Dcpp\Policy\DcppHubPolicy;
+use App\Domain\HasBreadcrumb;
 use Illuminate\Database\Eloquent\Attributes\ObservedBy;
 use Illuminate\Database\Eloquent\Attributes\UsePolicy;
 use Illuminate\Database\Eloquent\Model;
@@ -25,7 +26,7 @@ use Illuminate\Database\Eloquent\Model;
  */
 #[ObservedBy(DcppHubObserver::class)]
 #[UsePolicy(DcppHubPolicy::class)]
-class DcppHub extends Model
+class DcppHub extends Model implements HasBreadcrumb
 {
     #[\Override]
     protected $attributes = [

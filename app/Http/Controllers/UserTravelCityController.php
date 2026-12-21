@@ -8,11 +8,12 @@ use App\Domain\Life\Models\Trip;
 use App\Domain\Life\Scope\TripVisibleScope;
 use App\Domain\Life\TripStatus;
 use App\Models\User;
+use App\Services\Breadcrumbs;
 use Laravel\Head\Enums\OgType;
 
 class UserTravelCityController extends UserTravelController
 {
-    public function index(User $traveler, GetTripCountByCitiesAction $getTripCountByCities)
+    public function index(User $traveler, GetTripCountByCitiesAction $getTripCountByCities, Breadcrumbs $breadcrumbs)
     {
         $tripCount = $getTripCountByCities->execute($traveler->id);
 
@@ -25,13 +26,14 @@ class UserTravelCityController extends UserTravelController
                 $city->trips_published_count = $tripCount[$city->id]['published'] ?? 0;
             });
 
-        \Breadcrumbs::push(__('Заметки'), "@{$traveler->login}/travel");
-        \Breadcrumbs::push(__('Города'));
+        $breadcrumbs
+            ->push(__('Заметки'), to("@{$traveler->login}/travel"))
+            ->push(__('Города'));
 
         return view('user-travel.cities', ['cities' => $cities]);
     }
 
-    public function show(User $traveler, City $city)
+    public function show(User $traveler, City $city, Breadcrumbs $breadcrumbs)
     {
         $trips = $city->trips()
             ->whereBelongsTo($traveler)
@@ -52,10 +54,11 @@ class UserTravelCityController extends UserTravelController
 
         $trips = $trips->groupBy(static fn (Trip $model) => $model->year);
 
-        \Breadcrumbs::push(__('Заметки'), "@{$traveler->login}/travel");
-        \Breadcrumbs::push(__('Страны'), "@{$traveler->login}/travel/countries");
-        \Breadcrumbs::push($city->country->title, "@{$traveler->login}/travel/countries/{$city->country->slug}");
-        \Breadcrumbs::push($city->title);
+        $breadcrumbs
+            ->push(__('Заметки'), to("@{$traveler->login}/travel"))
+            ->push(__('Страны'), to("@{$traveler->login}/travel/countries"))
+            ->push($city->country->title, to("@{$traveler->login}/travel/countries/{$city->country->slug}"))
+            ->push($city->title);
 
         \Head::title($city->title)
             ->description($city->metaDescription($trips))

@@ -6,6 +6,7 @@ use App\Domain\Life\Models\Country;
 
 class CountryFactory
 {
+    private string $emoji = '';
     private int|null $id = null;
     private string|null $slug = null;
 
@@ -24,7 +25,7 @@ class CountryFactory
         $country = new Country;
         $country->id = $this->id;
         $country->slug = $this->slug ?? 'country-' . \Str::uuid();
-        $country->emoji = '';
+        $country->emoji = $this->emoji;
         $country->views = fake()->optional(0.9, 0)->numberBetween(1, 10000);
         $country->hashtags = mb_strtolower(str_replace(' ', '', $title));
         $country->title_en = $title;
@@ -36,6 +37,12 @@ class CountryFactory
     public static function new(): self
     {
         return new self;
+    }
+
+    #[\NoDiscard]
+    public function withEmoji(string $emoji): self
+    {
+        return clone ($this, ['emoji' => $emoji]);
     }
 
     #[\NoDiscard]

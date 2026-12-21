@@ -3,6 +3,7 @@
 namespace App\Domain\Life\Models;
 
 use App\Domain\CommentStatus;
+use App\Domain\HasBreadcrumb;
 use App\Domain\Life\Action\FormatTripPeriodAction;
 use App\Domain\Life\Action\FormatTripPeriodWithYearAction;
 use App\Domain\Life\Action\RenderTripMarkdownAction;
@@ -61,7 +62,7 @@ use Illuminate\Database\Eloquent\Relations\MorphMany;
  */
 #[ObservedBy(TripObserver::class)]
 #[UsePolicy(TripPolicy::class)]
-class Trip extends Model
+class Trip extends Model implements HasBreadcrumb
 {
     use Traits\HasLocalizedTitle;
 

@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use App\Domain\ChatMessageStatus;
+use App\Domain\HasBreadcrumb;
 use App\Observers\ChatMessageObserver;
 use App\Policies\ChatMessagePolicy;
 use Illuminate\Database\Eloquent\Attributes\ObservedBy;
@@ -29,7 +30,7 @@ use League\CommonMark\CommonMarkConverter;
  */
 #[ObservedBy(ChatMessageObserver::class)]
 #[UsePolicy(ChatMessagePolicy::class)]
-class ChatMessage extends Model
+class ChatMessage extends Model implements HasBreadcrumb
 {
     use Notifiable;
 

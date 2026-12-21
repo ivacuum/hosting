@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\User;
+use App\Services\Breadcrumbs;
 
 class UserTravelController extends Controller
 {
@@ -14,7 +15,7 @@ class UserTravelController extends Controller
 
         $this->traveler = $traveler;
 
-        \Breadcrumbs::push("@{$this->traveler->login}", "@{$this->traveler->login}");
+        app(Breadcrumbs::class)->push("@{$this->traveler->login}", to("@{$this->traveler->login}"));
 
         view()->share(['traveler' => $this->traveler]);
     }

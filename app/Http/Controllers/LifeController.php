@@ -17,6 +17,7 @@ use App\Domain\Life\Scope\TripPublishedScope;
 use App\Domain\Life\Scope\TripVisibleScope;
 use App\Domain\Life\TripStatus;
 use App\Http\Requests\LifeIndexForm;
+use App\Services\Breadcrumbs;
 use Laravel\Head\Enums\OgType;
 use Laravel\Head\HeadManager;
 
@@ -60,7 +61,7 @@ class LifeController
         ]);
     }
 
-    public function city(City $city)
+    public function city(City $city, Breadcrumbs $breadcrumbs)
     {
         $trips = $city->trips()
             ->withCount('photos')
@@ -81,8 +82,9 @@ class LifeController
 
         $trips = $trips->groupBy(static fn (Trip $model) => $model->year);
 
-        \Breadcrumbs::push(__('Страны'), 'life/countries')
-            ->push($city->country->title, "life/countries/{$city->country->slug}")
+        $breadcrumbs
+            ->push(__('Страны'), to('life/countries'))
+            ->push($city->country->title, to("life/countries/{$city->country->slug}"))
             ->push($city->title);
 
         \Head::title($city->metaTitle())
@@ -104,7 +106,7 @@ class LifeController
         ]);
     }
 
-    public function country(Country $country)
+    public function country(Country $country, Breadcrumbs $breadcrumbs)
     {
         $trips = $country->trips()
             ->withCount('photos')
@@ -113,7 +115,7 @@ class LifeController
             ->get()
             ->groupBy(static fn (Trip $model) => $model->year);
 
-        \Breadcrumbs::push($country->title, "life/countries/{$country->slug}");
+        $breadcrumbs->push($country->title, to("life/countries/{$country->slug}"));
 
         event(new \App\Events\Stats\CountryViewed($country->id));
 
@@ -129,13 +131,14 @@ class LifeController
         ]);
     }
 
-    public function gig(Gig $gig)
+    public function gig(Gig $gig, Breadcrumbs $breadcrumbs)
     {
         $tpl = $gig->template();
 
         abort_unless(view()->exists($tpl), 404);
 
-        \Breadcrumbs::push(__('Концерты'), 'life/gigs')
+        $breadcrumbs
+            ->push(__('Концерты'), to('life/gigs'))
             ->push($gig->title);
 
         event(new \App\Events\Stats\GigViewed($gig->id));
@@ -168,36 +171,37 @@ class LifeController
         ]);
     }
 
-    public function page(string $page)
+    public function page(string $page, Breadcrumbs $breadcrumbs)
     {
         if ($page === 'japanese') {
             return redirect(to('japanese'), 301);
         }
 
         if ($trip = $this->getTrip($page)) {
-            return $this->trip($trip);
+            return $this->trip($trip, $breadcrumbs);
         }
 
         if ($city = City::query()->where('slug', $page)->first()) {
-            return $this->city($city);
+            return $this->city($city, $breadcrumbs);
         }
 
         if ($gig = $this->getGig($page)) {
-            return $this->gig($gig);
+            return $this->gig($gig, $breadcrumbs);
         }
 
         abort(404);
     }
 
-    public function trip(Trip $trip)
+    public function trip(Trip $trip, Breadcrumbs $breadcrumbs)
     {
         $tpl = $trip->template();
 
         abort_unless(view()->exists($tpl), 404);
 
-        \Breadcrumbs::push(__('Страны'), 'life/countries')
-            ->push($trip->city->country->title, "life/countries/{$trip->city->country->slug}")
-            ->push($trip->city->title, "life/{$trip->city->slug}")
+        $breadcrumbs
+            ->push(__('Страны'), to('life/countries'))
+            ->push($trip->city->country->title, to("life/countries/{$trip->city->country->slug}"))
+            ->push($trip->city->title, to("life/{$trip->city->slug}"))
             ->push($trip->localizedDate());
 
         event(new \App\Events\Stats\TripViewed($trip->id));

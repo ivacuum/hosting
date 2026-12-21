@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use App\Domain\Avatar\Avatar;
+use App\Domain\HasBreadcrumb;
 use App\Domain\Life\Models\Trip;
 use App\Domain\Locale;
 use App\Domain\Magnet\Models\Magnet;
@@ -68,7 +69,7 @@ use Illuminate\Notifications\Notifiable;
 #[ObservedBy(UserObserver::class)]
 #[UsePolicy(UserPolicy::class)]
 #[Hidden(['password', 'salt', 'remember_token', 'two_factor_secret', 'two_factor_recovery_codes'])]
-class User extends \Illuminate\Foundation\Auth\User implements HasLocalePreference
+class User extends \Illuminate\Foundation\Auth\User implements HasBreadcrumb, HasLocalePreference
 {
     use Notifiable;
 

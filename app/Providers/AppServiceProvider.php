@@ -3,16 +3,20 @@
 namespace App\Providers;
 
 use App;
+use App\Domain\Breadcrumb;
 use App\Domain\Log\FailedHttpTransferStats;
+use App\Services\Breadcrumbs;
 use Carbon\CarbonImmutable;
 use GuzzleHttp\TransferStats;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\Relation;
 use Illuminate\Foundation\Http\FormRequest;
+use Illuminate\Routing\Route;
 use Illuminate\Support\Facades\Blade;
 use Illuminate\Support\Facades\Date;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\ParallelTesting;
+use Illuminate\Support\Facades\View;
 use Illuminate\Support\Facades\Vite;
 use Illuminate\Support\ServiceProvider;
 use Illuminate\Testing\Assert;
@@ -86,6 +90,17 @@ class AppServiceProvider extends ServiceProvider
             'on_stats' => static fn (TransferStats $stats) => app(FailedHttpTransferStats::class)->remember($stats),
         ]);
 
+        View::composer('tpl.breadcrumbs', static function (\Illuminate\View\View $view): void {
+            if (!$view->offsetExists('breadcrumbs')) {
+                $route = request()->route();
+
+                $view->with(
+                    'breadcrumbs',
+                    app(Breadcrumbs::class)->resolve($route instanceof Route ? $route : null),
+                );
+            }
+        });
+
         $this->parallelTestingSetUpDatabase();
         $this->testMacros();
     }
@@ -100,6 +115,28 @@ class AppServiceProvider extends ServiceProvider
 
     private function testMacros(): void
     {
+        TestResponse::macro('assertBreadcrumbs', function (array $expected) {
+            /** @var TestResponse $this */
+            $dom = \Dom\HTMLDocument::createFromString((string) $this->getContent(), \LIBXML_NOERROR);
+            $nav = $dom->querySelector('nav[aria-label="Breadcrumb"]');
+            $actual = [];
+
+            foreach ($nav->children ?? [] as $child) {
+                if ($link = $child->querySelector('a[itemprop="item"]')) {
+                    $actual[] = new Breadcrumb(
+                        $link->querySelector('[itemprop="name"]')->textContent ?? '',
+                        $link->getAttribute('href'),
+                    );
+                } elseif ($child->querySelector('svg') === null) {
+                    $actual[] = new Breadcrumb($child->textContent);
+                }
+            }
+
+            Assert::assertEquals($expected, $actual);
+
+            return $this;
+        });
+
         TestResponse::macro('assertHasCustomTitle', function () {
             /** @var TestResponse $this */
             Assert::assertStringNotContainsString('<title>' . App\Domain\Config::SiteName->get() . '</title>', (string) $this->getContent());
