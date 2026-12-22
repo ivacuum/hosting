@@ -7,8 +7,8 @@ use App\Action\Acp\ResponseToCreateAction;
 use App\Action\Acp\ResponseToDestroyAction;
 use App\Action\Acp\ResponseToEditAction;
 use App\Action\Acp\ResponseToShowAction;
+use App\Http\Requests\AcpUserIndexForm;
 use App\Models\User;
-use Carbon\CarbonInterval;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Foundation\Auth\Access\AuthorizesRequests;
 use Illuminate\Routing\Controller;
@@ -22,24 +22,20 @@ class UsersController extends Controller
         $this->authorizeResource(User::class);
     }
 
-    public function index(ApplyIndexGoodsAction $applyIndexGoods)
+    public function index(AcpUserIndexForm $request, ApplyIndexGoodsAction $applyIndexGoods)
     {
         $sort = $applyIndexGoods->execute(new User);
 
-        $q = request('q');
-        $avatar = request('avatar');
-        $lastLoginAt = CarbonInterval::make(request('last_login_at'));
-
         $models = User::query()
             ->withCount(['chatMessages', 'comments', 'emails', 'images', 'issues', 'magnets', 'trips'])
-            ->when($avatar !== null, static fn (Builder $query) => $query->where('avatar', $avatar ? '<>' : '=', ''))
-            ->when($lastLoginAt instanceof CarbonInterval, static fn (Builder $query) => $query->where('last_login_at', '>', now()->sub($lastLoginAt)->toDateTimeString()))
-            ->when($q, static function (Builder $query) use ($q) {
-                if (is_numeric($q)) {
-                    return $query->where('id', $q);
+            ->when($request->avatar !== null, static fn (Builder $query) => $query->where('avatar', $request->avatar ? '<>' : '=', ''))
+            ->when($request->lastLoginAt !== null, static fn (Builder $query) => $query->where('last_login_at', '>', now()->sub($request->lastLoginAt)->toDateTimeString()))
+            ->when($request->q, static function (Builder $query) use ($request) {
+                if (is_numeric($request->q)) {
+                    return $query->where('id', $request->q);
                 }
 
-                return $query->where('email', 'LIKE', "%{$q}%");
+                return $query->where('email', 'LIKE', "%{$request->q}%");
             })
             ->orderBy(match ($sort->key) {
                 'last_login_at',
@@ -55,7 +51,7 @@ class UsersController extends Controller
             ->paginate(40);
 
         return view('acp.users.index', [
-            'avatar' => $avatar,
+            'avatar' => $request->avatar,
             'models' => $models,
         ]);
     }
