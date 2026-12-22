@@ -2,16 +2,14 @@
 
 namespace App\Utilities;
 
-use App\Action\Acp\GetSortDirAction;
 use App\Domain\Sort;
+use App\Domain\SortDirection;
 use Illuminate\Container\Attributes\Scoped;
 
 #[Scoped]
 class UrlHelper
 {
     private Sort|null $sort = null;
-
-    public function __construct(private GetSortDirAction $getSortDir) {}
 
     public function edit(string $controller, $model): string
     {
@@ -58,9 +56,9 @@ class UrlHelper
                 'desc' => '-',
             };
         } else {
-            $dir = match ($this->getSortDir->execute($this->sort->toString())) {
-                'asc' => '-',
-                'desc' => '',
+            $dir = match ($this->sort->direction) {
+                SortDirection::Asc => '-',
+                SortDirection::Desc => '',
             };
         }
 

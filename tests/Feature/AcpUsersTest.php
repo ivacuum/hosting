@@ -133,6 +133,14 @@ class AcpUsersTest extends TestCase
             ->assertOk();
     }
 
+    public function testIgnoresArraySortParameter(): void
+    {
+        UserFactory::new()->create();
+
+        $this->get('acp/users?sk[]=x&unknown[]=y')
+            ->assertOk();
+    }
+
     public function testIndex(): void
     {
         UserFactory::new()->create();

@@ -5,7 +5,6 @@ namespace Tests\Unit;
 use App\Domain\Sort;
 use App\Utilities\UrlHelper;
 use Illuminate\Foundation\Testing\DatabaseTransactions;
-use Illuminate\Http\Request;
 use Tests\TestCase;
 
 class UrlHelperTest extends TestCase
@@ -35,7 +34,7 @@ class UrlHelperTest extends TestCase
         $this->assertSame('http://localhost?sk=-created_at', $urlHelper->sort('created_at', 'desc'));
         $this->assertSame('http://localhost?sk=created_at', $urlHelper->sort('created_at', 'asc'));
 
-        $this->app->instance('request', Request::create('/', 'GET', ['sk' => '-title']));
+        $urlHelper->setSort(Sort::desc('title'));
 
         $this->assertSame('http://localhost?sk=title', $urlHelper->sort('title'));
         $this->assertSame('http://localhost?sk=title', $urlHelper->sort('title', 'desc'));

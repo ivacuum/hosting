@@ -1,7 +1,9 @@
 <?php
 /** @var array $values */
 /** @var string $field */
-$current = array_keys($values, request($field))[0] ?? request($field);
+$rawValue = request($field);
+$currentValue = is_scalar($rawValue) ? $rawValue : null;
+$current = array_keys($values, $currentValue)[0] ?? $currentValue;
 ?>
 <details class="relative details-reset details-overlay my-1 mr-2 {{ $class ?? '' }}">
   <summary class="btn btn-default">

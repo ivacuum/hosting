@@ -17,7 +17,7 @@
   @endcan
   @if (!empty($searchForm))
     <form class="my-1 mr-2">
-      @foreach (Arr::except(request()->query(), ['q', 'page']) as $key => $value)
+      @foreach (Arr::except($queryParams, ['q', 'page']) as $key => $value)
         <input type="hidden" name="{{ $key }}" value="{{ $value }}">
       @endforeach
       <input class="the-input" type="search" name="q" enterkeyhint="search" placeholder="{{ ViewHelper::modelFieldTrans($modelTpl, 'q_placeholder') }}" value="{{ $q ?? '' }}" autocapitalize="none">
@@ -28,7 +28,7 @@
 
 @yield('toolbar')
 
-@if (!empty($filters = Request::except(['filter', 'page', 'sd', 'sk'])))
+@if (!empty($filters = Arr::except($queryParams, ['filter', 'page', 'sd', 'sk'])))
   <div class="my-2">
     <a class="btn btn-default my-1" href="{{ Acp::index($model) }}">
       @lang('acp.reset_filters')

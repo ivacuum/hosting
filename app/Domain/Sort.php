@@ -19,6 +19,15 @@ readonly class Sort
         return new self($key, SortDirection::Desc);
     }
 
+    public static function fromString(string $value): self
+    {
+        if (str_starts_with($value, '-')) {
+            return self::desc(substr($value, 1));
+        }
+
+        return self::asc($value);
+    }
+
     public function toString(): string
     {
         return $this->direction === SortDirection::Asc

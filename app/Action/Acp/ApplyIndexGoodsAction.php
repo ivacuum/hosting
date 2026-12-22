@@ -13,8 +13,6 @@ class ApplyIndexGoodsAction
 {
     public function __construct(
         private Breadcrumbs $breadcrumbs,
-        private GetSortDirAction $getSortDir,
-        private GetSortKeyAction $getSortKey,
         private ParseRouteDataAction $parseRouteData,
         private UrlHelper $urlHelper,
     ) {}
@@ -23,22 +21,22 @@ class ApplyIndexGoodsAction
         Model $model,
         Sort $defaultSort = new Sort('id', SortDirection::Desc),
     ): Sort {
-        $sortDir = $this->getSortDir->execute($defaultSort->toString());
-        $sortKey = $this->getSortKey->execute($defaultSort->toString());
-
-        $sort = new Sort($sortKey, SortDirection::from($sortDir));
+        $sort = Sort::fromString(
+            request()->string('sk', $defaultSort->toString(), strict: true)->toString(),
+        );
 
         $this->urlHelper->setSort($sort);
         $this->breadcrumbs->push(__("{$this->parseRouteData->execute()->tpl}.index"));
 
         view()->share([
-            'q' => request()->input('q'),
+            'q' => request()->string('q', strict: true)->toString(),
             'model' => $model,
             'sortDir' => $sort->direction->value,
             'sortKey' => $sort->key,
             'modelTpl' => str($model::class)
                 ->afterLast('\\')
                 ->snake('-'),
+            'queryParams' => array_filter(request()->query(), is_scalar(...)),
         ]);
 
         return $sort;
