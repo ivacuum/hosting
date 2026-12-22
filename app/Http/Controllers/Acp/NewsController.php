@@ -7,6 +7,7 @@ use App\Action\Acp\ResponseToCreateAction;
 use App\Action\Acp\ResponseToDestroyAction;
 use App\Action\Acp\ResponseToEditAction;
 use App\Action\Acp\ResponseToShowAction;
+use App\Http\Requests\AcpNewsIndexForm;
 use App\Models\News;
 use App\Scope\NewsCurrentLocaleScope;
 use Illuminate\Database\Eloquent\Builder;
@@ -22,15 +23,13 @@ class NewsController extends Controller
         $this->authorizeResource(News::class);
     }
 
-    public function index(ApplyIndexGoodsAction $applyIndexGoods)
+    public function index(AcpNewsIndexForm $request, ApplyIndexGoodsAction $applyIndexGoods)
     {
         $sort = $applyIndexGoods->execute(new News);
 
-        $userId = request('user_id');
-
         $models = News::query()
             ->withCount('comments')
-            ->when($userId, static fn (Builder $query) => $query->where('user_id', $userId))
+            ->when($request->userId !== null, static fn (Builder $query) => $query->where('user_id', $request->userId))
             ->tap(new NewsCurrentLocaleScope)
             ->orderBy(match ($sort->key) {
                 'views',
@@ -41,7 +40,7 @@ class NewsController extends Controller
 
         return view('acp.news.index', [
             'models' => $models,
-            'user_id' => $userId,
+            'user_id' => $request->userId,
         ]);
     }
 

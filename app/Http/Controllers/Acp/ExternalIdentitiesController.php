@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Acp;
 use App\Action\Acp\ApplyIndexGoodsAction;
 use App\Action\Acp\ResponseToDestroyAction;
 use App\Action\Acp\ResponseToShowAction;
+use App\Http\Requests\AcpExternalIdentityIndexForm;
 use App\Models\ExternalIdentity;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Foundation\Auth\Access\AuthorizesRequests;
@@ -19,16 +20,13 @@ class ExternalIdentitiesController extends Controller
         $this->authorizeResource(ExternalIdentity::class);
     }
 
-    public function index(ApplyIndexGoodsAction $applyIndexGoods)
+    public function index(AcpExternalIdentityIndexForm $request, ApplyIndexGoodsAction $applyIndexGoods)
     {
         $sort = $applyIndexGoods->execute(new ExternalIdentity);
 
-        $userId = request('user_id');
-        $provider = request('provider');
-
         $models = ExternalIdentity::query()
-            ->unless($userId === null, static fn (Builder $query) => $query->where('user_id', $userId))
-            ->when($provider, static fn (Builder $query) => $query->where('provider', $provider))
+            ->when($request->userId !== null, static fn (Builder $query) => $query->where('user_id', $request->userId))
+            ->when($request->provider !== null, static fn (Builder $query) => $query->where('provider', $request->provider))
             ->orderBy('id', $sort->direction->value)
             ->paginate(40);
 

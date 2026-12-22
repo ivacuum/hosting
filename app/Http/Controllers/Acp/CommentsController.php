@@ -8,6 +8,7 @@ use App\Action\Acp\ResponseToEditAction;
 use App\Action\Acp\ResponseToShowAction;
 use App\Domain\Life\Models\Trip;
 use App\Domain\Magnet\Models\Magnet;
+use App\Http\Requests\AcpCommentIndexForm;
 use App\Models\Comment;
 use App\Models\Issue;
 use App\Models\News;
@@ -25,31 +26,24 @@ class CommentsController extends Controller
         $this->authorizeResource(Comment::class);
     }
 
-    public function index(ApplyIndexGoodsAction $applyIndexGoods)
+    public function index(AcpCommentIndexForm $request, ApplyIndexGoodsAction $applyIndexGoods)
     {
         $sort = $applyIndexGoods->execute(new Comment);
 
-        $status = request('status');
-        $newsId = request('news_id');
-        $tripId = request('trip_id');
-        $userId = request('user_id');
-        $issueId = request('issue_id');
-        $magnetId = request('magnet_id');
-
         $models = Comment::query()
-            ->when($status !== null, static fn (Builder $query) => $query->where('status', $status))
-            ->when($issueId, new CommentRelationScope(Issue::class, $issueId))
-            ->when($newsId, new CommentRelationScope(News::class, $newsId))
-            ->when($tripId, new CommentRelationScope(Trip::class, $tripId))
-            ->when($magnetId, new CommentRelationScope(Magnet::class, $magnetId))
-            ->when($userId, static fn (Builder $query) => $query->where('user_id', $userId))
+            ->when($request->status !== null, static fn (Builder $query) => $query->where('status', $request->status))
+            ->when($request->issueId !== null, new CommentRelationScope(Issue::class, $request->issueId))
+            ->when($request->newsId !== null, new CommentRelationScope(News::class, $request->newsId))
+            ->when($request->tripId !== null, new CommentRelationScope(Trip::class, $request->tripId))
+            ->when($request->magnetId !== null, new CommentRelationScope(Magnet::class, $request->magnetId))
+            ->when($request->userId !== null, static fn (Builder $query) => $query->where('user_id', $request->userId))
             ->orderBy('id', $sort->direction->value)
             ->paginate(20);
 
         return view('acp.comments.index', [
             'models' => $models,
-            'status' => $status,
-            'user_id' => $userId,
+            'status' => $request->status,
+            'user_id' => $request->userId,
         ]);
     }
 

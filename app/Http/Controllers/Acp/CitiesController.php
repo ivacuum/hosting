@@ -9,6 +9,7 @@ use App\Action\Acp\ResponseToEditAction;
 use App\Action\Acp\ResponseToShowAction;
 use App\Domain\Life\Models\City;
 use App\Domain\Sort;
+use App\Http\Requests\AcpCityIndexForm;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Foundation\Auth\Access\AuthorizesRequests;
 use Illuminate\Routing\Controller;
@@ -22,17 +23,14 @@ class CitiesController extends Controller
         $this->authorizeResource(City::class);
     }
 
-    public function index(ApplyIndexGoodsAction $applyIndexGoods)
+    public function index(AcpCityIndexForm $request, ApplyIndexGoodsAction $applyIndexGoods)
     {
         $sort = $applyIndexGoods->execute(new City, Sort::asc('title'));
 
-        $q = request('q');
-        $countryId = request('country_id');
-
         $models = City::query()
             ->withCount('trips')
-            ->when($countryId, static fn (Builder $query) => $query->where('country_id', $countryId))
-            ->when($q, static fn (Builder $query) => $query->whereAny(['title_ru', 'title_en'], 'LIKE', "%{$q}%"))
+            ->when($request->countryId !== null, static fn (Builder $query) => $query->where('country_id', $request->countryId))
+            ->when($request->q, static fn (Builder $query) => $query->whereAny(['title_ru', 'title_en'], 'LIKE', "%{$request->q}%"))
             ->orderBy(match ($sort->key) {
                 'trips_count',
                 'views' => $sort->key,

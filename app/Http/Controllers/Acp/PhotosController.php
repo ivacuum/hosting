@@ -12,6 +12,7 @@ use App\Domain\Life\Models\Tag;
 use App\Domain\Life\Scope\PhotoApplyFilterScope;
 use App\Domain\Life\Scope\PhotoForTagScope;
 use App\Domain\Life\Scope\PhotoForTripScope;
+use App\Http\Requests\AcpPhotoIndexForm;
 use Illuminate\Foundation\Auth\Access\AuthorizesRequests;
 use Illuminate\Routing\Controller;
 
@@ -24,25 +25,22 @@ class PhotosController extends Controller
         $this->authorizeResource(Photo::class);
     }
 
-    public function index(ApplyIndexGoodsAction $applyIndexGoods)
+    public function index(AcpPhotoIndexForm $request, ApplyIndexGoodsAction $applyIndexGoods)
     {
         $sort = $applyIndexGoods->execute(new Photo);
 
-        $filter = request('filter');
-        $onPage = request('on_page');
-
         $models = Photo::query()
-            ->tap(new PhotoForTripScope(request('trip_id')))
-            ->tap(new PhotoApplyFilterScope($filter))
-            ->tap(new PhotoForTagScope(request('tag_id')))
+            ->tap(new PhotoForTripScope($request->tripId))
+            ->tap(new PhotoApplyFilterScope($request->filter))
+            ->tap(new PhotoForTagScope($request->tagId))
             ->orderBy(match ($sort->key) {
                 'views' => $sort->key,
                 default => 'id',
             }, $sort->direction->value)
-            ->paginate($onPage);
+            ->paginate($request->onPage);
 
         return view('acp.photos.index', [
-            'filter' => $filter,
+            'filter' => $request->filter,
             'models' => $models,
         ]);
     }

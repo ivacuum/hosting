@@ -9,6 +9,7 @@ use App\Action\Acp\ResponseToEditAction;
 use App\Action\Acp\ResponseToShowAction;
 use App\Domain\Life\Models\Gig;
 use App\Domain\Sort;
+use App\Http\Requests\AcpGigIndexForm;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Foundation\Auth\Access\AuthorizesRequests;
 use Illuminate\Routing\Controller;
@@ -22,13 +23,12 @@ class GigsController extends Controller
         $this->authorizeResource(Gig::class);
     }
 
-    public function index(ApplyIndexGoodsAction $applyIndexGoods)
+    public function index(AcpGigIndexForm $request, ApplyIndexGoodsAction $applyIndexGoods)
     {
         $sort = $applyIndexGoods->execute(new Gig, Sort::desc('date'));
-        $artistId = request('artist_id');
 
         $models = Gig::query()
-            ->when($artistId, static fn (Builder $query) => $query->where('artist_id', $artistId))
+            ->when($request->artistId !== null, static fn (Builder $query) => $query->where('artist_id', $request->artistId))
             ->orderBy(match ($sort->key) {
                 'views' => $sort->key,
                 default => 'date',

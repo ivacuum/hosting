@@ -6,16 +6,17 @@ use App\Domain\Config;
 use App\Domain\Life\Action\ConvertTemplateImagesAction;
 use App\Domain\Life\Action\FindGigTemplatesAction;
 use App\Domain\Life\Models\Gig;
+use App\Http\Requests\AcpTemplateIndexForm;
 use App\Services\Breadcrumbs;
 use Illuminate\Http\Request;
 
 class GigTemplatesController
 {
-    public function index(Request $request, FindGigTemplatesAction $findGigTemplates)
+    public function index(AcpTemplateIndexForm $request, FindGigTemplatesAction $findGigTemplates)
     {
-        $filter = $request->string('filter')->toString();
-        $finished = $request->query('finished');
-        $translated = $request->has('translated') ? $request->boolean('translated') : null;
+        $filter = $request->filter;
+        $finished = $request->finished;
+        $translated = $request->translated;
 
         $templates = collect();
         $total = (object) ['pics' => 0];

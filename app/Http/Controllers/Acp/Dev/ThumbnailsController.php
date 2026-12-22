@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Acp\Dev;
 
 use App\Domain\ImageConverter\ImageConverter;
 use App\Domain\SessionKey;
+use App\Http\Requests\AcpThumbnailStoreForm;
 
 class ThumbnailsController
 {
@@ -26,13 +27,9 @@ class ThumbnailsController
             ->with(SessionKey::FlashMessage->value, 'Папка очищена');
     }
 
-    public function store(ImageConverter $imageConverter)
+    public function store(AcpThumbnailStoreForm $request, ImageConverter $imageConverter)
     {
-        $file = request()->file('file');
-
-        if ($file === null || !$file->isValid()) {
-            throw new \Exception('Необходимо предоставить хотя бы один файл');
-        }
+        $file = $request->file;
 
         $image = $imageConverter
             ->autoOrient()

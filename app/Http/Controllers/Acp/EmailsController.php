@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Acp;
 use App\Action\Acp\ApplyIndexGoodsAction;
 use App\Action\Acp\ResponseToDestroyAction;
 use App\Action\Acp\ResponseToShowAction;
+use App\Http\Requests\AcpEmailIndexForm;
 use App\Models\Email;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Foundation\Auth\Access\AuthorizesRequests;
@@ -19,14 +20,12 @@ class EmailsController extends Controller
         $this->authorizeResource(Email::class);
     }
 
-    public function index(ApplyIndexGoodsAction $applyIndexGoods)
+    public function index(AcpEmailIndexForm $request, ApplyIndexGoodsAction $applyIndexGoods)
     {
         $sort = $applyIndexGoods->execute(new Email);
 
-        $userId = request('user_id');
-
         $models = Email::query()
-            ->unless($userId === null, static fn (Builder $query) => $query->where('user_id', $userId))
+            ->when($request->userId !== null, static fn (Builder $query) => $query->where('user_id', $request->userId))
             ->orderBy(match ($sort->key) {
                 'views',
                 'clicks' => $sort->key,

@@ -6,6 +6,8 @@ use App\Action\Acp\ApplyIndexGoodsAction;
 use App\Action\Acp\ResponseToDestroyAction;
 use App\Action\Acp\ResponseToShowAction;
 use App\Domain\IssueStatus;
+use App\Http\Requests\AcpIssueBatchForm;
+use App\Http\Requests\AcpIssueIndexForm;
 use App\Models\Issue;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Foundation\Auth\Access\AuthorizesRequests;
@@ -20,17 +22,14 @@ class IssuesController extends Controller
         $this->authorizeResource(Issue::class);
     }
 
-    public function index(ApplyIndexGoodsAction $applyIndexGoods)
+    public function index(AcpIssueIndexForm $request, ApplyIndexGoodsAction $applyIndexGoods)
     {
         $sort = $applyIndexGoods->execute(new Issue);
 
-        $status = request('status');
-        $userId = request('user_id');
-
         $models = Issue::query()
             ->withCount('comments')
-            ->when($userId, static fn (Builder $query) => $query->where('user_id', $userId))
-            ->unless($status === null, static fn (Builder $query) => $query->where('status', $status))
+            ->when($request->userId !== null, static fn (Builder $query) => $query->where('user_id', $request->userId))
+            ->when($request->status !== null, static fn (Builder $query) => $query->where('status', $request->status))
             ->orderBy(match ($sort->key) {
                 'comments_count' => $sort->key,
                 default => 'id',
@@ -40,26 +39,23 @@ class IssuesController extends Controller
         return view('acp.issues.index', ['models' => $models]);
     }
 
-    public function batch()
+    public function batch(AcpIssueBatchForm $request)
     {
-        $ids = request('ids', []);
-        $action = request('action');
-
-        $models = Issue::query()->find($ids);
+        $models = Issue::query()->find($request->ids);
         $affected = 0;
 
         foreach ($models as $model) {
             /** @var Issue $model */
-            if ($action === 'close' && $model->canBeClosed()) {
+            if ($request->action === 'close' && $model->canBeClosed()) {
                 $model->status = IssueStatus::Closed;
                 $model->save();
 
                 $affected++;
-            } elseif ($action === 'delete') {
+            } elseif ($request->action === 'delete') {
                 if ($model->delete()) {
                     $affected++;
                 }
-            } elseif ($action === 'open' && $model->canBeOpened()) {
+            } elseif ($request->action === 'open' && $model->canBeOpened()) {
                 $model->status = IssueStatus::Open;
                 $model->save();
 
@@ -67,7 +63,7 @@ class IssuesController extends Controller
             }
         }
 
-        $message = match ($action) {
+        $message = match ($request->action) {
             'open' => "Открыто обращений: {$affected}",
             'close' => "Закрыто обращений: {$affected}",
             'delete' => "Удалено записей: {$affected}",

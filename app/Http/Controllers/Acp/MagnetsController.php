@@ -7,6 +7,7 @@ use App\Action\Acp\ResponseToDestroyAction;
 use App\Action\Acp\ResponseToEditAction;
 use App\Action\Acp\ResponseToShowAction;
 use App\Domain\Magnet\Models\Magnet;
+use App\Http\Requests\AcpMagnetIndexForm;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Foundation\Auth\Access\AuthorizesRequests;
 use Illuminate\Routing\Controller;
@@ -20,19 +21,15 @@ class MagnetsController extends Controller
         $this->authorizeResource(Magnet::class);
     }
 
-    public function index(ApplyIndexGoodsAction $applyIndexGoods)
+    public function index(AcpMagnetIndexForm $request, ApplyIndexGoodsAction $applyIndexGoods)
     {
         $sort = $applyIndexGoods->execute(new Magnet);
 
-        $q = request('q');
-        $status = request('status');
-        $userId = request('user_id');
-
         $models = Magnet::query()
             ->withCount('comments')
-            ->when($status !== null, static fn (Builder $query) => $query->where('status', $status))
-            ->when($userId, static fn (Builder $query) => $query->where('user_id', $userId))
-            ->when($q, static fn (Builder $query) => $query->where('title', 'LIKE', "%{$q}%"))
+            ->when($request->status !== null, static fn (Builder $query) => $query->where('status', $request->status))
+            ->when($request->userId !== null, static fn (Builder $query) => $query->where('user_id', $request->userId))
+            ->when($request->q, static fn (Builder $query) => $query->where('title', 'LIKE', "%{$request->q}%"))
             ->orderBy(match ($sort->key) {
                 'views',
                 'comments_count',
@@ -43,8 +40,8 @@ class MagnetsController extends Controller
 
         return view('acp.magnets.index', [
             'models' => $models,
-            'status' => $status,
-            'user_id' => $userId,
+            'status' => $request->status,
+            'user_id' => $request->userId,
         ]);
     }
 

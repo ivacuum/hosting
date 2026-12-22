@@ -9,6 +9,7 @@ use App\Action\Acp\ResponseToEditAction;
 use App\Action\Acp\ResponseToShowAction;
 use App\Domain\Life\Models\Trip;
 use App\Domain\Sort;
+use App\Http\Requests\AcpTripIndexForm;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Foundation\Auth\Access\AuthorizesRequests;
 use Illuminate\Routing\Controller;
@@ -22,29 +23,23 @@ class TripsController extends Controller
         $this->authorizeResource(Trip::class);
     }
 
-    public function index(ApplyIndexGoodsAction $applyIndexGoods)
+    public function index(AcpTripIndexForm $request, ApplyIndexGoodsAction $applyIndexGoods)
     {
         $sort = $applyIndexGoods->execute(new Trip, Sort::desc('date_start'));
 
-        $q = request('q');
-        $status = request('status');
-        $cityId = request('city_id');
-        $userId = request('user_id');
-        $countryId = request('country_id');
-
         $models = Trip::query()
             ->withCount('comments', 'photos')
-            ->when($cityId, static fn (Builder $query) => $query->where('city_id', $cityId))
-            ->when($countryId, static fn (Builder $query) => $query->whereRelation('city.country', 'country_id', $countryId))
-            ->when($userId, static fn (Builder $query) => match ($userId) {
+            ->when($request->cityId !== null, static fn (Builder $query) => $query->where('city_id', $request->cityId))
+            ->when($request->countryId !== null, static fn (Builder $query) => $query->whereRelation('city.country', 'country_id', $request->countryId))
+            ->when($request->userId !== null, static fn (Builder $query) => match ($request->userId) {
                 'other' => $query->where('user_id', '<>', 1),
-                default => $query->where('user_id', $userId),
+                default => $query->where('user_id', $request->userId),
             })
-            ->unless($status === null, static fn (Builder $query) => $query->where('status', $status))
-            ->when($q,
+            ->when($request->status !== null, static fn (Builder $query) => $query->where('status', $request->status))
+            ->when($request->q,
                 static fn (Builder $query) => $query->where(
-                    static fn (Builder $query) => $query->where('id', $q)
-                        ->orWhereAny([Trip::titleField(), 'slug'], 'LIKE', "%{$q}%")
+                    static fn (Builder $query) => $query->where('id', $request->q)
+                        ->orWhereAny([Trip::titleField(), 'slug'], 'LIKE', "%{$request->q}%")
                 ))
             ->orderBy(match ($sort->key) {
                 'views',

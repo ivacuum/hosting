@@ -4,6 +4,8 @@ namespace App\Http\Controllers\Acp;
 
 use App\Action\Acp\ApplyIndexGoodsAction;
 use App\Action\Acp\ResponseToShowAction;
+use App\Http\Requests\AcpImageBatchForm;
+use App\Http\Requests\AcpImageIndexForm;
 use App\Models\Image;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Foundation\Auth\Access\AuthorizesRequests;
@@ -18,17 +20,13 @@ class ImagesController extends Controller
         $this->authorizeResource(Image::class);
     }
 
-    public function index(ApplyIndexGoodsAction $applyIndexGoods)
+    public function index(AcpImageIndexForm $request, ApplyIndexGoodsAction $applyIndexGoods)
     {
         $sort = $applyIndexGoods->execute(new Image);
 
-        $year = request('year');
-        $userId = request('user_id');
-        $imageSize = request('image_size');
-
         $models = Image::query()
-            ->when($year, static fn (Builder $query) => $query->whereYear('created_at', $year))
-            ->when($userId, static fn (Builder $query) => $query->where('user_id', $userId))
+            ->when($request->year !== null, static fn (Builder $query) => $query->whereYear('created_at', $request->year))
+            ->when($request->userId !== null, static fn (Builder $query) => $query->where('user_id', $request->userId))
             ->orderBy(match ($sort->key) {
                 'size' => $sort->key,
                 default => 'id',
@@ -36,23 +34,20 @@ class ImagesController extends Controller
             ->paginate(111);
 
         return view('acp.images.index', [
-            'year' => $year,
+            'year' => $request->year,
             'models' => $models,
-            'user_id' => $userId,
-            'imageSize' => $imageSize,
+            'user_id' => $request->userId,
+            'imageSize' => $request->imageSize,
         ]);
     }
 
-    public function batch()
+    public function batch(AcpImageBatchForm $request)
     {
-        $ids = request('ids', []);
-        $action = request('action');
-
-        $images = Image::query()->find($ids);
+        $images = Image::query()->find($request->ids);
 
         foreach ($images as $image) {
             /** @var Image $image */
-            if ($action === 'delete') {
+            if ($request->action === 'delete') {
                 $image->deleteOrFail();
             }
         }

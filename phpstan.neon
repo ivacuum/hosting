@@ -3,6 +3,7 @@ includes:
     - vendor/phpstan/phpstan-mockery/extension.neon
 
 rules:
+    - Tests\PHPStan\NoRawRequestInputInControllersRule
     - Tests\PHPStan\NoRequestConstructorInjectionRule
 
 parameters:
