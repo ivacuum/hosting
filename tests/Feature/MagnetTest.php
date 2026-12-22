@@ -18,7 +18,6 @@ use Illuminate\Foundation\Testing\DatabaseTransactions;
 use Illuminate\Http\Client\ConnectionException;
 use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\Exceptions;
-use Illuminate\Support\Sleep;
 use Tests\TestCase;
 
 class MagnetTest extends TestCase
@@ -274,7 +273,6 @@ class MagnetTest extends TestCase
         $user = UserFactory::new()->create();
 
         Exceptions::fake();
-        Sleep::fake();
 
         \Http::fake([
             "api.rutracker.cc/v1/get_tor_topic_data?by=topic_id&val={$stub->rto_id}" => \Http::response([

@@ -57,8 +57,6 @@ class PublishSocialMediaPostJobTest extends TestCase
     {
         \Http::fake(InstagramApiFake::createMediaInvalid());
 
-        Sleep::fake();
-
         $post = SocialMediaPostFactory::new()
             ->withCaption('caption')
             ->withSocialMediaToken('token')

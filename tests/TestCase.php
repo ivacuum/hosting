@@ -4,6 +4,7 @@ namespace Tests;
 
 use Illuminate\Foundation\Testing\WithCachedConfig;
 use Illuminate\Foundation\Testing\WithCachedRoutes;
+use Illuminate\Support\Sleep;
 
 abstract class TestCase extends \Illuminate\Foundation\Testing\TestCase
 {
@@ -16,6 +17,7 @@ abstract class TestCase extends \Illuminate\Foundation\Testing\TestCase
 
         if (!$this->withoutBootingFramework()) {
             \Http::preventStrayRequests();
+            Sleep::preventStraySleeping();
             $this->withoutDeprecationHandling();
             $this->withoutMix();
             $this->withoutVite();
