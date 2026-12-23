@@ -4,14 +4,12 @@ namespace App\Http\Requests;
 
 use App\Domain\Locale;
 use App\Domain\NotificationDeliveryMethod;
-use App\Models\User;
 use App\Rules\HtmlFormInfrastructureRules;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rules\Enum;
 
 class MySettingsUpdateForm extends FormRequest
 {
-    public User $user;
     public readonly int $magnetShortTitle;
     public readonly Locale $theLocale;
     public readonly NotificationDeliveryMethod $notificationDeliveryMethod;
@@ -29,7 +27,6 @@ class MySettingsUpdateForm extends FormRequest
     #[\Override]
     protected function passedValidation()
     {
-        $this->user = $this->user();
         $this->theLocale = $this->enum('locale', Locale::class, Locale::Rus);
         $this->magnetShortTitle = $this->input('magnet_short_title', 0);
 

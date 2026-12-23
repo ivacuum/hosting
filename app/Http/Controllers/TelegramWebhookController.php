@@ -21,7 +21,7 @@ class TelegramWebhookController
         event(new \App\Events\Stats\TelegramWebhookReceived);
 
         if (app()->isLocal()) {
-            $logger->info('telegram.webhook_received', ['payload' => $request->all()]);
+            $logger->info('telegram.webhook_received', ['payload' => $request->payload]);
         }
 
         $response = Pipeline::send($request)

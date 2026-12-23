@@ -17,11 +17,9 @@ class MyPasswordController
         ]);
     }
 
-    public function update(MyPasswordUpdateForm $request, Hasher $hash)
+    public function update(MyPasswordUpdateForm $request, Hasher $hash, #[CurrentUser] User $user)
     {
-        $user = $request->user;
-
-        if ($request->userHasPassword() && $request->isPasswordInvalid($hash)) {
+        if ($request->userHasPassword() && $request->isPasswordInvalid($hash, $user)) {
             return back()->withErrors(['password' => __('Неверно введен текущий пароль')]);
         }
 

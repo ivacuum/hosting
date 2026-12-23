@@ -4,6 +4,8 @@ namespace App\Http\Controllers;
 
 use App\Domain\SessionKey;
 use App\Http\Requests\MyProfileUpdateForm;
+use App\Models\User;
+use Illuminate\Container\Attributes\CurrentUser;
 
 class MyProfileController
 {
@@ -12,9 +14,8 @@ class MyProfileController
         return view('my.profile');
     }
 
-    public function update(MyProfileUpdateForm $request)
+    public function update(MyProfileUpdateForm $request, #[CurrentUser] User $user)
     {
-        $user = $request->user;
         $user->email = $request->email;
         $user->login = $request->username;
         $user->save();

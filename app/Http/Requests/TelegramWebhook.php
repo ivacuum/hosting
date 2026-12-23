@@ -11,6 +11,7 @@ use Illuminate\Foundation\Http\FormRequest;
 #[FailOnUnknownFields(false)]
 class TelegramWebhook extends FormRequest
 {
+    public readonly array $payload;
     public readonly int|null $chatId;
     public readonly int|null $messageId;
     public readonly Message|null $message;
@@ -37,6 +38,7 @@ class TelegramWebhook extends FormRequest
     {
         $this->chatId = $this->json('message.chat.id')
             ?? $this->json('callback_query.message.chat.id');
+        $this->payload = $this->all();
         $this->message = $this->has('message')
             ? Message::fromArray($this->json('message'))
             : null;

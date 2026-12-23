@@ -17,7 +17,7 @@ class ResetPasswordForm extends FormRequest
     {
         return [
             ...HtmlFormInfrastructureRules::rules(),
-            'token' => ['required'],
+            'token' => ['required', 'string'],
             'email' => EmailRule::rules(),
             'password' => PasswordRule::rules(),
         ];

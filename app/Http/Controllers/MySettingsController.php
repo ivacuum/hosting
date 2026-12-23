@@ -14,9 +14,8 @@ class MySettingsController
         return view('my.settings', ['user' => $user]);
     }
 
-    public function update(MySettingsUpdateForm $request)
+    public function update(MySettingsUpdateForm $request, #[CurrentUser] User $user)
     {
-        $user = $request->user;
         $user->locale = $request->theLocale;
         $user->magnet_short_title = $request->magnetShortTitle;
         $user->notification_delivery_method = $request->notificationDeliveryMethod;

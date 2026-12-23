@@ -11,13 +11,12 @@ use Illuminate\Validation\Rule;
 
 class MyPasswordUpdateForm extends FormRequest
 {
-    public User $user;
     public readonly string $newPassword;
     public readonly string|null $currentPassword;
 
-    public function isPasswordInvalid(Hasher $hash): bool
+    public function isPasswordInvalid(Hasher $hash, User $user): bool
     {
-        return !$hash->check($this->currentPassword, $this->user->password);
+        return !$hash->check($this->currentPassword, $user->password);
     }
 
     public function rules(): array
@@ -37,7 +36,6 @@ class MyPasswordUpdateForm extends FormRequest
     #[\Override]
     protected function passedValidation()
     {
-        $this->user = $this->user();
         $this->newPassword = $this->input('new_password');
         $this->currentPassword = $this->input('password');
     }

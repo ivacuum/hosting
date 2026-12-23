@@ -11,7 +11,6 @@ use Illuminate\Validation\Rule;
 
 class MyProfileUpdateForm extends FormRequest
 {
-    public User $user;
     public readonly string $email;
     public readonly string|null $username;
 
@@ -36,7 +35,6 @@ class MyProfileUpdateForm extends FormRequest
     #[\Override]
     protected function passedValidation()
     {
-        $this->user = $this->user();
         $this->email = $this->input('email');
         $this->username = $this->input('username');
     }

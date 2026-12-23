@@ -2,7 +2,6 @@
 
 namespace Tests\PHPStan;
 
-use Illuminate\Foundation\Http\FormRequest;
 use PhpParser\Node;
 use PhpParser\Node\Expr\FuncCall;
 use PhpParser\Node\Expr\MethodCall;
@@ -25,8 +24,10 @@ class NoRawRequestInputInControllersRule implements Rule
         'only',
         'post',
         'query',
+        'safe',
         'str',
         'string',
+        'validated',
     ];
 
     public function getNodeType(): string
@@ -60,12 +61,7 @@ class NoRawRequestInputInControllersRule implements Rule
             && $node->name instanceof Node\Identifier
             && in_array($node->name->toLowerString(), self::FORBIDDEN_METHODS, true)
         ) {
-            $type = $scope->getType($node->var);
-
-            if (
-                (new ObjectType(Request::class))->isSuperTypeOf($type)->yes()
-                && !(new ObjectType(FormRequest::class))->isSuperTypeOf($type)->yes()
-            ) {
+            if ((new ObjectType(Request::class))->isSuperTypeOf($scope->getType($node->var))->yes()) {
                 return [$this->error($class->getDisplayName(), "{$node->name->toLowerString()}()", $node->getStartLine())];
             }
         }
@@ -78,7 +74,7 @@ class NoRawRequestInputInControllersRule implements Rule
         return RuleErrorBuilder::message("Controller {$controller} must not read raw HTTP input via {$call}.")
             ->identifier('app.noRawRequestInputInControllers')
             ->line($line)
-            ->tip('Validate HTTP input in a dedicated FormRequest class and inject it into the controller method.')
+            ->tip('Validate HTTP input in a dedicated FormRequest class and read its typed properties in the controller.')
             ->build();
     }
 }
