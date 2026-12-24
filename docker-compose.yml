@@ -1,24 +1,4 @@
 services:
-  #  manticoresearch:
-  #    image: manticoresearch/manticore:15.1.0
-  #    restart: unless-stopped
-  #    container_name: hosting-manticoresearch
-  #    ports:
-  #      - "9306:9306"
-  #      - "9308:9308"
-  #    volumes:
-  #      - ./.docker/manticoresearch/manticore.conf:/etc/manticoresearch/manticore.conf
-  #      - ./.docker/manticoresearch/data:/var/lib/manticore
-  #    profiles:
-  #      - manticoresearch
-
-  meilisearch:
-    image: getmeili/meilisearch
-    restart: unless-stopped
-    container_name: hosting-meilisearch
-    profiles:
-      - meilisearch
-
   mysql:
     image: mysql:8.4
     restart: unless-stopped

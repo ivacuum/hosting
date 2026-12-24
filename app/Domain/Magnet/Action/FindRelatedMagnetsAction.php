@@ -20,8 +20,8 @@ class FindRelatedMagnetsAction
         }
 
         $ids = match ($this->scoutDriver) {
-            'sphinx' => $this->sphinx($magnet),
-            default => $this->meilisearch($magnet),
+            'collection' => $this->collection($magnet),
+            default => $this->sphinx($magnet),
         };
 
         return array_values(array_filter(
@@ -30,10 +30,9 @@ class FindRelatedMagnetsAction
         ));
     }
 
-    private function meilisearch(Magnet $magnet): array
+    private function collection(Magnet $magnet): array
     {
         return $magnet->search($magnet->related_query)
-            ->options(['attributesToSearchOn' => ['title']])
             ->keys()
             ->all();
     }

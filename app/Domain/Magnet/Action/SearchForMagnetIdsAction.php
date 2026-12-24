@@ -19,8 +19,7 @@ class SearchForMagnetIdsAction
     {
         return match ($this->scoutDriver) {
             'collection' => $this->collection($q, $categoryId),
-            'sphinx' => $this->sphinx($q, $categoryId, $fulltext),
-            default => $this->meilisearch($q, $categoryId, $fulltext),
+            default => $this->sphinx($q, $categoryId, $fulltext),
         };
     }
 
@@ -29,19 +28,6 @@ class SearchForMagnetIdsAction
         return Magnet::search($q)
             ->when($categoryId, static fn (Builder $query) => $query->whereIn('category_id', \TorrentCategoryHelper::selfAndDescendantsIds($categoryId)))
             ->raw()['results'];
-    }
-
-    private function meilisearch(string $q, int|null $categoryId, bool $fulltext)
-    {
-        return Magnet::search($q)
-            ->options([
-                'attributesToRetrieve' => ['id'],
-                'attributesToSearchOn' => $fulltext
-                    ? ['title', 'text']
-                    : ['title'],
-            ])
-            ->when($categoryId, static fn (Builder $query) => $query->whereIn('category_id', \TorrentCategoryHelper::selfAndDescendantsIds($categoryId)))
-            ->raw()['hits'];
     }
 
     private function sphinx(string $q, int|null $categoryId, bool $fulltext)
@@ -54,7 +40,7 @@ class SearchForMagnetIdsAction
             );
 
             if ($categoryId) {
-                $builder = $builder->where('category_id', '=', $categoryId);
+                $builder = $builder->where('category_id', 'IN', \TorrentCategoryHelper::selfAndDescendantsIds($categoryId));
             }
 
             return $builder->execute();

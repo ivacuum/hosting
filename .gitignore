@@ -1,6 +1,5 @@
 /.agents/mcp_config.json
 /.docker/mysql
-/.docker/manticoresearch/data
 /.docker/sphinxsearch/data
 /.idea
 /node_modules
