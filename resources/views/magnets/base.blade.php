@@ -8,7 +8,7 @@
         class="the-input rounded-r-none js-search-input"
         type="search"
         name="q"
-        value="{{ request('q') }}"
+        value="{{ $q ?? '' }}"
         enterkeyhint="search"
         placeholder="@lang('Поиск...')"
         autocapitalize="none"

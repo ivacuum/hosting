@@ -7,8 +7,8 @@ use App\Domain\Life\Action\ConvertTemplateImagesAction;
 use App\Domain\Life\Action\FindGigTemplatesAction;
 use App\Domain\Life\Models\Gig;
 use App\Http\Requests\AcpTemplateIndexForm;
+use App\Http\Requests\AcpTemplateShowForm;
 use App\Services\Breadcrumbs;
-use Illuminate\Http\Request;
 
 class GigTemplatesController
 {
@@ -81,7 +81,7 @@ class GigTemplatesController
     }
 
     public function show(
-        Request $request,
+        AcpTemplateShowForm $request,
         ConvertTemplateImagesAction $convertTemplateImages,
         Breadcrumbs $breadcrumbs,
         string $template,
@@ -94,7 +94,7 @@ class GigTemplatesController
         $gig = Gig::query()->inRandomOrder()->first();
         $gig->slug = $slug;
 
-        if ($request->boolean('images')) {
+        if ($request->shouldConvertImages) {
             $path = resource_path("views/{$gig->templatePath()}.blade.php");
             \File::put($path, $convertTemplateImages->execute(\File::get($path)));
         }

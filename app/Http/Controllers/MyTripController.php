@@ -82,6 +82,6 @@ class MyTripController
 
         $trip->save();
 
-        return $redirectAfterUpdate->execute($trip);
+        return $redirectAfterUpdate->execute($trip, $request->goto, $request->shouldStay);
     }
 }

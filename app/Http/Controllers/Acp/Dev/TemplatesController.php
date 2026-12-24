@@ -7,8 +7,8 @@ use App\Domain\Life\Action\ConvertTemplateImagesAction;
 use App\Domain\Life\Action\FindTripTemplatesAction;
 use App\Domain\Life\Models\Trip;
 use App\Http\Requests\AcpTemplateIndexForm;
+use App\Http\Requests\AcpTemplateShowForm;
 use App\Services\Breadcrumbs;
-use Illuminate\Http\Request;
 
 class TemplatesController
 {
@@ -89,7 +89,7 @@ class TemplatesController
     }
 
     public function show(
-        Request $request,
+        AcpTemplateShowForm $request,
         ConvertTemplateImagesAction $convertTemplateImages,
         Breadcrumbs $breadcrumbs,
         string $template,
@@ -103,10 +103,9 @@ class TemplatesController
         $trip = Trip::query()->first();
         $trip->slug = $slug;
 
-        if ($request->boolean('images')) {
-            $part = $request->integer('part');
-            $editableTemplate = $part
-                ? "{$template}-part-{$part}"
+        if ($request->shouldConvertImages) {
+            $editableTemplate = $request->part !== null
+                ? "{$template}-part-{$request->part}"
                 : $template;
             $path = resource_path("views/life/trips/{$editableTemplate}.blade.php");
             \File::put($path, $convertTemplateImages->execute(\File::get($path)));

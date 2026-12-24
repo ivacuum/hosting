@@ -108,7 +108,14 @@ class PhotoController
             return JsonResponse::fromJsonString($getPhotoPoints->execute($request->tripId));
         }
 
-        return view('photos.map', ['photo' => $request->photo]);
+        return view('photos.map', [
+            'lat' => $request->photo->point->lat ?? $request->lat,
+            'lon' => $request->photo->point->lon ?? $request->lon,
+            'zoom' => $request->photo !== null ? 17 : $request->zoom,
+            'clusterize' => $request->clusterize,
+            'clusterSize' => $request->clusterSize,
+            'clusterMaxZoom' => $request->clusterMaxZoom,
+        ]);
     }
 
     public function show(

@@ -8,9 +8,8 @@ use App\Action\Acp\ResponseToDestroyAction;
 use App\Action\Acp\ResponseToEditAction;
 use App\Action\Acp\ResponseToShowAction;
 use App\Domain\SocialMedia\Models\SocialMediaPost;
-use App\Domain\SocialMedia\SocialMediaPostStatus;
 use App\Domain\Sort;
-use Illuminate\Database\Eloquent\Builder;
+use App\Http\Requests\AcpSocialMediaPostIndexForm;
 use Illuminate\Foundation\Auth\Access\AuthorizesRequests;
 use Illuminate\Routing\Controller;
 
@@ -23,14 +22,12 @@ class SocialMediaPostsController extends Controller
         $this->authorizeResource(SocialMediaPost::class);
     }
 
-    public function index(ApplyIndexGoodsAction $applyIndexGoods)
+    public function index(AcpSocialMediaPostIndexForm $request, ApplyIndexGoodsAction $applyIndexGoods)
     {
         $sort = $applyIndexGoods->execute(new SocialMediaPost, Sort::asc('published_at'));
 
-        $status = request()->enum('status', SocialMediaPostStatus::class, SocialMediaPostStatus::Queued);
-
         $models = SocialMediaPost::query()
-            ->when($status, static fn (Builder $query) => $query->where('status', $status))
+            ->where('status', $request->status)
             ->orderBy('published_at', $sort->direction->value)
             ->paginate(20);
 

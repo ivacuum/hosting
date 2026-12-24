@@ -12,13 +12,16 @@ class RedirectAfterUpdateAction
         private SanitizeRelativeRedirectAction $sanitizeRelativeRedirect,
     ) {}
 
-    public function execute(Model $model, string $method = 'index'): RedirectResponse
-    {
-        $request = request();
-        $goto = $this->sanitizeRelativeRedirect->execute($request->input('goto'));
+    public function execute(
+        Model $model,
+        string|null $goto,
+        bool $shouldStay,
+        string $method = 'index',
+    ): RedirectResponse {
+        $goto = $this->sanitizeRelativeRedirect->execute($goto);
         $controller = $this->parseRouteData->execute()->controller;
 
-        if ($request->exists('_save')) {
+        if ($shouldStay) {
             return $goto
                 ? redirect(path([$controller, 'edit'], [$model, 'goto' => $goto]))
                 : redirect(path([$controller, 'edit'], $model));

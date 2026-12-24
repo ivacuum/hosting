@@ -4,7 +4,7 @@ includes:
 
 rules:
     - Tests\PHPStan\NoNativeSleepRule
-    - Tests\PHPStan\NoRawRequestInputInControllersRule
+    - Tests\PHPStan\NoRawRequestInputRule
     - Tests\PHPStan\NoRequestConstructorInjectionRule
 
 parameters:

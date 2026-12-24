@@ -18,7 +18,9 @@ class TripUpdateForm extends FormRequest
 {
     public readonly int $cityId;
     public readonly string $slug;
+    public readonly bool $shouldStay;
     public readonly TripStatus $status;
+    public readonly string|null $goto;
     public readonly string|null $titleEn;
     public readonly string|null $titleRu;
     public readonly string|null $markdown;
@@ -58,6 +60,7 @@ class TripUpdateForm extends FormRequest
     #[\Override]
     protected function passedValidation(): void
     {
+        $this->goto = $this->input('goto');
         $this->slug = $this->input('slug');
         $this->cityId = $this->integer('city_id');
         $this->status = $this->enum('status', TripStatus::class);
@@ -66,5 +69,6 @@ class TripUpdateForm extends FormRequest
         $this->titleRu = $this->input('title_ru');
         $this->markdown = $this->input('markdown');
         $this->dateStart = $this->date('date_start')->toImmutable();
+        $this->shouldStay = $this->exists('_save');
     }
 }
