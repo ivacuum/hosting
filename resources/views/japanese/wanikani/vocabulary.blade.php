@@ -41,7 +41,7 @@
   @endif
 </div>
 
-@livewire(App\Domain\Wanikani\Livewire\KanjiList::class, ['vocabularyWord' => $vocab->character])
+@include('japanese.wanikani.kanji-list', ['kanjis' => $kanjis, 'burned' => $burnedKanjis, 'flat' => true])
 
 @if ($vocab->sentences)
   <div class="mt-12">

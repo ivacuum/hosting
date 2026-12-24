@@ -24,8 +24,8 @@
   @endif
 </div>
 
-@livewire(App\Domain\Wanikani\Livewire\RadicalList::class, ['kanjiId' => $kanji->id])
-@livewire(App\Domain\Wanikani\Livewire\KanjiList::class, ['similarId' => $kanji->id])
+@include('japanese.wanikani.radical-list', ['radicals' => $radicals, 'burned' => $burnedRadicals, 'flat' => true])
+@include('japanese.wanikani.kanji-list', ['kanjis' => $similar, 'burned' => $burnedSimilar, 'title' => __('japanese.similar-kanji'), 'flat' => true])
 @livewire(App\Domain\Wanikani\Livewire\VocabularyList::class, ['kanji' => $kanji->character])
 
 <div class="mt-12">

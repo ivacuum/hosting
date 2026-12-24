@@ -18,10 +18,20 @@ class WanikaniSearchTest extends TestCase
     {
         $radical = RadicalFactory::new()->create();
 
-        \Livewire::test(WanikaniSearch::class)
+        $component = \Livewire::test(WanikaniSearch::class)
             ->set('q', $radical->meaning)
             ->call('search')
-            ->assertViewHas('radicals', static fn (Collection $radicals) => $radicals->firstWhere('id', $radical->id) !== null);
+            ->assertSnapshotSetStrict('q', $radical->meaning)
+            ->assertSnapshotSetStrict('radicals', null)
+            ->assertSnapshotSetStrict('kanjis', null)
+            ->assertSnapshotSetStrict('vocabularies', null);
+
+        $component->assertViewHas('radicals', static fn (Collection $radicals) => $radicals->firstWhere('id', $radical->id) !== null);
+
+        $component
+            ->call('clear')
+            ->assertSet('q', '')
+            ->assertViewHas('count', 0);
     }
 
     public function testSearchForKanji(): void

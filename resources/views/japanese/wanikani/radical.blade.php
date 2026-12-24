@@ -20,7 +20,7 @@
   <div class="capitalize tracking-tight">{{ $radical->meaning }}</div>
 </div>
 
-@livewire(App\Domain\Wanikani\Livewire\KanjiList::class, ['radicalId' => $radical->id])
+@include('japanese.wanikani.kanji-list', ['kanjis' => $kanjis, 'burned' => $burnedKanjis])
 
 <div class="mt-12">
   <a class="mr-4" href="{{ $radical->externalLink() }}" rel="noreferrer">

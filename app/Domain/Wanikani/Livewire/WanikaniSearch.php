@@ -6,31 +6,43 @@ use App\Domain\Wanikani\Models\Kanji;
 use App\Domain\Wanikani\Models\Radical;
 use App\Domain\Wanikani\Models\Vocabulary;
 use Illuminate\Contracts\View\View;
+use Illuminate\Database\Eloquent\Collection;
 use Livewire\Component;
 
 class WanikaniSearch extends Component
 {
-    /** @var \Illuminate\Database\Eloquent\Collection<int, Kanji>|array{} */
-    public $kanjis = [];
-
-    /** @var \Illuminate\Database\Eloquent\Collection<int, Radical>|array{} */
-    public $radicals = [];
-
-    /** @var \Illuminate\Database\Eloquent\Collection<int, Vocabulary>|array{} */
-    public $vocabularies = [];
-
-    public int $count = 0;
     public string $q = '';
+
+    /** @var Collection<int, Kanji>|null */
+    protected Collection|null $kanjis = null;
+
+    /** @var Collection<int, Radical>|null */
+    protected Collection|null $radicals = null;
+
+    /** @var Collection<int, Vocabulary>|null */
+    protected Collection|null $vocabularies = null;
 
     public function clear(): void
     {
-        $this->reset();
+        $this->kanjis = null;
+        $this->radicals = null;
+        $this->vocabularies = null;
+        $this->reset('q');
         $this->resetValidation();
     }
 
     public function render(): View
     {
-        return view('livewire.wanikani-search');
+        $kanjis = $this->kanjis ?? new Collection;
+        $radicals = $this->radicals ?? new Collection;
+        $vocabularies = $this->vocabularies ?? new Collection;
+
+        return view('livewire.wanikani-search', [
+            'kanjis' => $kanjis,
+            'radicals' => $radicals,
+            'vocabularies' => $vocabularies,
+            'count' => $radicals->count() + $kanjis->count() + $vocabularies->count(),
+        ]);
     }
 
     public function search(): void
@@ -45,20 +57,18 @@ class WanikaniSearch extends Component
             ->where('meaning', 'LIKE', "%{$this->q}%")
             ->orderBy('level')
             ->orderBy('meaning')
-            ->get(['id', 'level', 'character', 'meaning']);
+            ->get(Radical::LIST_COLUMNS);
 
         $this->kanjis = Kanji::query()
             ->where('meaning', 'LIKE', "%{$this->q}%")
             ->orderBy('level')
             ->orderBy('meaning')
-            ->get(['id', 'level', 'character', 'meaning', 'onyomi', 'kunyomi', 'important_reading']);
+            ->get(Kanji::LIST_COLUMNS);
 
         $this->vocabularies = Vocabulary::query()
             ->where('meaning', 'LIKE', "%{$this->q}%")
             ->orderBy('level')
             ->orderBy('meaning')
-            ->get(['id', 'level', 'character', 'kana', 'meaning']);
-
-        $this->count = $this->radicals->count() + $this->kanjis->count() + $this->vocabularies->count();
+            ->get(Vocabulary::LIST_COLUMNS);
     }
 }

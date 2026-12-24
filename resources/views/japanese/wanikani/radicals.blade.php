@@ -3,10 +3,10 @@
 @section('content')
 <h1 class="font-medium text-3xl tracking-tight mb-2">@lang('japanese.radicals')</h1>
 @foreach (range($from, $to) as $level)
-  @livewire(App\Domain\Wanikani\Livewire\RadicalList::class, [
-    'level' => $level,
-    'range' => true,
+  @include('japanese.wanikani.radical-list', [
     'radicals' => $radicals->get($level, new Illuminate\Database\Eloquent\Collection),
+    'burned' => $burned,
+    'title' => __('Уровень :level', ['level' => $level]),
   ])
 @endforeach
 

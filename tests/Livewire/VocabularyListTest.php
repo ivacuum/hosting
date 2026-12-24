@@ -12,16 +12,29 @@ class VocabularyListTest extends TestCase
 {
     use DatabaseTransactions;
 
-    public function testBurn(): void
+    public function testBurnAndResurrect(): void
     {
         $user = UserFactory::new()->create();
         $vocab = VocabularyFactory::new()->withLevel(99)->create();
 
-        \Livewire::actingAs($user)
+        $component = \Livewire::actingAs($user)
             ->test(VocabularyList::class, ['level' => 99])
-            ->call('burn', $vocab->id);
+            ->assertSnapshotSetStrict('vocabularies', null)
+            ->assertSnapshotSetStrict('burned', null);
+
+        $component
+            ->call('burn', $vocab->id)
+            ->assertRenderSkipped()
+            ->assertReturned(true);
 
         $this->assertSame($user->id, $vocab->burnable->user_id);
+
+        $component
+            ->call('burn', $vocab->id)
+            ->assertRenderSkipped()
+            ->assertReturned(false);
+
+        $this->assertNull($vocab->fresh()->burnable);
     }
 
     public function testGuestCannotBurn(): void
@@ -42,32 +55,6 @@ class VocabularyListTest extends TestCase
         $vocab = VocabularyFactory::new()->withLevel(99)->create();
 
         \Livewire::test(VocabularyList::class, ['level' => 99])
-            ->assertSee($vocab->character);
-    }
-
-    public function testShowLabels(): void
-    {
-        VocabularyFactory::new()->withLevel(99)->create();
-
-        $vocab = VocabularyFactory::new()->withLevel(99)->create();
-
-        $this->be(UserFactory::new()->create());
-
-        \Livewire::test(VocabularyList::class, ['level' => 99])
-            ->toggle('showLabels')
-            ->assertSee($vocab->character);
-    }
-
-    public function testShuffle(): void
-    {
-        VocabularyFactory::new()->withLevel(99)->create();
-
-        $vocab = VocabularyFactory::new()->withLevel(99)->create();
-
-        $this->be(UserFactory::new()->create());
-
-        \Livewire::test(VocabularyList::class, ['level' => 99])
-            ->call('shuffle')
             ->assertSee($vocab->character);
     }
 }

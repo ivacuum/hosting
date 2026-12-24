@@ -3,8 +3,8 @@
 namespace App\Domain\Wanikani\Livewire;
 
 use App\Domain\Wanikani\Action\BurnAction;
+use App\Domain\Wanikani\Action\GetBurnedIdsAction;
 use App\Domain\Wanikani\Action\ResurrectAction;
-use App\Domain\Wanikani\Models\Burnable;
 use App\Domain\Wanikani\Models\Vocabulary;
 use App\Domain\Wanikani\Scope\UserBurnableScope;
 use App\Models\User;
@@ -12,22 +12,24 @@ use Illuminate\Auth\Access\AuthorizationException;
 use Illuminate\Container\Attributes\CurrentUser;
 use Illuminate\Contracts\View\View;
 use Illuminate\Database\Eloquent\Builder;
-use Illuminate\Database\Eloquent\Relations\Relation;
+use Illuminate\Database\Eloquent\Collection;
+use Livewire\Attributes\Renderless;
 use Livewire\Component;
 
 class VocabularyList extends Component
 {
-    /** @var \Illuminate\Database\Eloquent\Collection<int, \App\Domain\Wanikani\Models\Vocabulary>|null */
-    public $vocabularies;
-    public bool $flat;
-    public bool $range = false;
-    public bool $showBurned = false;
-    public bool $showLabels = false;
-    public array $burned = [];
-    public array $visible = [];
-    public int|null $level = null;
+    /** @var Collection<int, Vocabulary>|null */
+    protected Collection|null $vocabularies = null;
 
-    public function burn(int $id, BurnAction $burn, ResurrectAction $resurrect): void
+    /** @var array<int, true> */
+    protected array $burned = [];
+
+    protected int|null $level = null;
+    protected bool $flat = false;
+    protected bool $range = false;
+
+    #[Renderless]
+    public function burn(int $id, BurnAction $burn, ResurrectAction $resurrect): bool
     {
         $userId = auth()->id() ?? throw new AuthorizationException;
 
@@ -39,47 +41,49 @@ class VocabularyList extends Component
         if ($vocab->burnable === null) {
             $burn->execute($vocab, $userId);
 
-            $this->burned[$vocab->id] = 1;
-        } else {
-            $resurrect->execute($vocab, $userId);
-
-            unset($this->burned[$vocab->id]);
+            return true;
         }
+
+        $resurrect->execute($vocab, $userId);
+
+        return false;
     }
 
-    public function mount(#[CurrentUser] User|null $user = null, int|null $level = null, string|null $kanji = null): void
-    {
+    /**
+     * @param  Collection<int, Vocabulary>|null  $vocabularies
+     * @param  array<int, true>|null  $burned
+     */
+    public function mount(
+        GetBurnedIdsAction $getBurnedIds,
+        #[CurrentUser] User|null $user = null,
+        int|null $level = null,
+        string|null $kanji = null,
+        bool $range = false,
+        Collection|null $vocabularies = null,
+        array|null $burned = null,
+    ): void {
+        $this->level = $level;
+        $this->range = $range;
         $this->flat = $kanji !== null;
-        $this->vocabularies ??= Vocabulary::query()
+
+        $this->vocabularies = $vocabularies ?? Vocabulary::query()
             ->orderBy('level')
             ->orderBy('meaning')
             ->when($kanji, static fn (Builder $query) => $query->where('character', 'LIKE', "%{$kanji}%"))
             ->when($level, static fn (Builder $query) => $query->where('level', $level))
             ->get(Vocabulary::LIST_COLUMNS);
 
-        if ($user) {
-            $this->burned = Burnable::query()
-                ->where('user_id', $user->id)
-                ->where('rel_type', Relation::getMorphAlias(Vocabulary::class))
-                ->whereIn('rel_id', $this->vocabularies->pluck('id'))
-                ->pluck('rel_id')
-                ->flip()
-                ->all();
-        }
+        $this->burned = $burned ?? $getBurnedIds->execute($user?->id, Vocabulary::class, $this->vocabularies->modelKeys());
     }
 
     public function render(): View
     {
-        return view('livewire.vocabulary-list');
-    }
-
-    public function reveal(int $id): void
-    {
-        $this->visible[$id] = empty($this->visible[$id]);
-    }
-
-    public function shuffle(): void
-    {
-        $this->vocabularies = $this->vocabularies->shuffle();
+        return view('livewire.vocabulary-list', [
+            'vocabularies' => $this->vocabularies ?? new Collection,
+            'burned' => $this->burned,
+            'level' => $this->level,
+            'flat' => $this->flat,
+            'range' => $this->range,
+        ]);
     }
 }

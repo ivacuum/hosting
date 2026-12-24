@@ -3,8 +3,8 @@
 @section('content')
 <h1 class="font-medium text-3xl tracking-tight mb-2">@lang('Уровень :level', ['level' => $level])</h1>
 
-@livewire(App\Domain\Wanikani\Livewire\RadicalList::class, ['level' => $level])
-@livewire(App\Domain\Wanikani\Livewire\KanjiList::class, ['level' => $level])
+@include('japanese.wanikani.radical-list', ['radicals' => $radicals, 'burned' => $burnedRadicals])
+@include('japanese.wanikani.kanji-list', ['kanjis' => $kanjis, 'burned' => $burnedKanjis])
 @livewire(App\Domain\Wanikani\Livewire\VocabularyList::class, ['level' => $level])
 
 <div class="flex items-center justify-between mt-4">

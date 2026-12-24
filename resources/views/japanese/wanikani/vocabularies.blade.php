@@ -3,10 +3,12 @@
 @section('content')
 <h1 class="font-medium text-3xl tracking-tight mb-2">@lang('japanese.vocabulary')</h1>
 @foreach (range($from, $to) as $level)
+  @php($levelVocabularies = $vocabularies->get($level, new Illuminate\Database\Eloquent\Collection))
   @livewire(App\Domain\Wanikani\Livewire\VocabularyList::class, [
     'level' => $level,
     'range' => true,
-    'vocabularies' => $vocabularies->get($level, new Illuminate\Database\Eloquent\Collection),
+    'vocabularies' => $levelVocabularies,
+    'burned' => array_intersect_key($burned, array_flip($levelVocabularies->modelKeys())),
   ])
 @endforeach
 
