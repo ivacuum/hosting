@@ -4,7 +4,7 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "59cda8abd01deb761bd1952eb6e41460",
+    "content-hash": "08ce2b611bc5235b673800cc333620ed",
     "packages": [
         {
             "name": "aws/aws-crt-php",
@@ -1756,16 +1756,16 @@
         },
         {
             "name": "laravel/head",
-            "version": "v0.3.0",
+            "version": "v0.4.0",
             "source": {
                 "type": "git",
                 "url": "https://github.com/laravel/head.git",
-                "reference": "67efe95ff1691a44036df03e55637e79da97b719"
+                "reference": "3f0bcdc03ffcdfa4c7210718ac55b43e26485f2b"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/laravel/head/zipball/67efe95ff1691a44036df03e55637e79da97b719",
-                "reference": "67efe95ff1691a44036df03e55637e79da97b719",
+                "url": "https://api.github.com/repos/laravel/head/zipball/3f0bcdc03ffcdfa4c7210718ac55b43e26485f2b",
+                "reference": "3f0bcdc03ffcdfa4c7210718ac55b43e26485f2b",
                 "shasum": ""
             },
             "require": {
@@ -1823,8 +1823,8 @@
                 "issues": "https://github.com/laravel/head/issues",
                 "source": "https://github.com/laravel/head"
             },
-            "time": "2026-11-10T20:00:34+00:00",
-            "published-time": "2026-11-10T20:50:15+00:00"
+            "time": "2026-12-21T21:02:11+00:00",
+            "published-time": "2026-12-21T21:02:33+00:00"
         },
         {
             "name": "laravel/mcp",
