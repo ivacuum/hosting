@@ -18,7 +18,7 @@ Verify the retracker documentation and the legacy torrent-service introduction w
 - Overview `Файл настроек для Windows` reaches `/files/123/dl`. `Файл настроек для Linux` reaches `/files/124/dl`.
 - Bookmark `/torrent`. Home `Торренты` and CV `torrent.ivacuum.ru` link to the external historical forum, not this local introduction.
 - `/torrent` has a logo and two `Перейти на трекер` buttons to `/magnets`. `Список ресурсов` returns to `/`.
-- Its `Перейти на старый трекер t.ivacuum.ru` button reaches `http://t.ivacuum.ru/`. On smaller layouts, the words `старый трекер` are hidden.
+- Its `Перейти на старый трекер t.ivacuum.ru` button reaches `https://t.ivacuum.ru/`. On smaller layouts, the words `старый трекер` are hidden.
 
 ## Driving it with Safari MCP
 
@@ -41,7 +41,7 @@ Preconditions:
 10. Follow each of the three intended download buttons through Safari and apply the [download checks](downloads.md). Require the correct file record and target bytes for a pass. Keep a missing historical-ID failure even if the documentation page renders correctly.
 11. Bookmark `/torrent`. Require `Торрент-трекер в локальной сети Билайн-Калуга`, the historical dates, the legacy availability explanation, and `Ключевые особенности трекера t.ivacuum.ru`.
 12. Click the first `Перейти на трекер` button. Require `/magnets` and the actual magnet catalog. Return, scroll to the second button, and repeat. Exercise the logo's `/magnets` link separately.
-13. Inspect the historical forum button's `http://t.ivacuum.ru/` href without following it unless external forum verification is authorized. No production forum account or new registration is needed for local proof.
+13. Inspect the historical forum button's `https://t.ivacuum.ru/` href without following it unless external forum verification is authorized. No production forum account or new registration is needed for local proof.
 14. Click `Список ресурсов`. Require `/` with the site's directory. Return to `/torrent` by bookmark and confirm the local page is distinct from the external forum.
 15. Open `/en/retracker`, `/en/retracker/usage`, `/en/retracker/dev`, and `/en/torrent` directly. Record actual body language and local href prefixes. `/en/torrent` also appends `Torrent-tracker in Beeline network in Kaluga` and external `Go to the tracker`.
 16. Save before/action/after content and screenshots for each page transition, image diagnostics, and any failed download prerequisites. Record torrent-view telemetry without claiming the scheduler has aggregated it.

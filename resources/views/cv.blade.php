@@ -607,7 +607,7 @@ body {
 
     <div class="font-medium text-lg mb-2 mt-6">
       <span class="text-green-500">@svg (primitive-dot)</span>
-      <a href="http://t.ivacuum.ru/">torrent.ivacuum.ru</a>
+      <a href="https://t.ivacuum.ru/">torrent.ivacuum.ru</a>
       <a href="https://github.com/ivacuum/t.ivacuum.ru" rel="nofollow">@svg (github)</a>
     </div>
     @ru

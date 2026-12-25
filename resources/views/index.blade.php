@@ -75,7 +75,7 @@
   </div>
   @ru
     <div class="hidden md:block">
-      <a class="flex items-center mb-2 link-parent" href="http://t.ivacuum.ru">
+      <a class="flex items-center mb-2 link-parent" href="https://t.ivacuum.ru">
         <h2 class="font-semibold text-2xl"><span class="link">@lang('Торренты')</span></h2>
       </a>
       <div>Исторический форум сервиса для обмена файлами внутри локальной сети Билайн.</div>

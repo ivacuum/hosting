@@ -47,7 +47,7 @@
     <p>Да, он все еще доступен. Нынче он больше похож на форум, так как вместе с открытием нового трекера в начале 2017 года на <strong>t.ivacuum.ru</strong> была закрыта регистрация новых пользователей. Если у вас нет учетки или она была удалена за неактивностью, то вам будет доступно для чтения всего несколько разделов.</p>
 
     <div>
-      <a class="btn btn-default text-lg px-4 py-2" href="http://t.ivacuum.ru/">
+      <a class="btn btn-default text-lg px-4 py-2" href="https://t.ivacuum.ru/">
         Перейти на <span class="hidden md:inline">старый трекер</span> t.ivacuum.ru
         @svg (angle-right)
       </a>
@@ -116,7 +116,7 @@
     @ru
     @en
       <h1 class="font-medium text-3xl tracking-tight mb-2">Torrent-tracker in Beeline network in Kaluga</h1>
-      <p><a class="btn btn-primary text-lg px-4 py-2" href="http://t.ivacuum.ru/">Go to the tracker &rarr;</a></p>
+      <p><a class="btn btn-primary text-lg px-4 py-2" href="https://t.ivacuum.ru/">Go to the tracker &rarr;</a></p>
     @endru
 @endsection
 

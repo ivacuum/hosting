@@ -14,7 +14,7 @@ Verify the home-page directory, project description, standalone CV, and privacy 
 
 - Bookmark `/`, or click the header brand `vacuum kaluga` from a normal site page.
 - Home links include `Заметки` and `Истории о путешествиях` to `/life`, `Игры` to `/games`, and `Промокоды и купоны` to `/promocodes-coupons`.
-- Home also links to `/trainers`, `/japanese`, and, in Russian, `/korean`. Desktop Russian entries include `/magnets`, `/gallery`, and external `http://t.ivacuum.ru`.
+- Home also links to `/trainers`, `/japanese`, and, in Russian, `/korean`. Desktop Russian entries include `/magnets`, `/gallery`, and external `https://t.ivacuum.ru`.
 - Desktop `ArtFly.DC++` reaches `/dc`. The Russian mobile home section `Новости` reaches `/news`.
 - Bookmark `/about` or `/cv`. The inspected shared navigation does not provide a link to either page.
 - Click footer `Конфиденциальность` to `/privacy-policy` on a Russian page. Click `форму обратной связи` there to `/contact`.
