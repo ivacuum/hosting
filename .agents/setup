@@ -1,0 +1,257 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+cd "$(dirname "${BASH_SOURCE[0]}")/.."
+
+started_at=${SECONDS}
+
+log() {
+	printf '\n[%s] %s\n' "$(date +%H:%M:%S)" "$*"
+}
+
+php_ready() {
+	command -v php >/dev/null 2>&1 || return 1
+	php -r 'exit(version_compare(PHP_VERSION, "8.5.0", "<") ? 1 : 0);' >/dev/null 2>&1 || return 1
+	php -r '
+		$required = [
+			"dom", "curl", "libxml", "mbstring", "zip", "pcntl", "pdo",
+			"pdo_mysql", "pdo_sqlite", "bcmath", "intl", "gd", "exif",
+			"iconv", "fileinfo", "posix",
+		];
+		foreach ($required as $extension) {
+			if (!extension_loaded($extension)) {
+				fwrite(STDERR, "Missing PHP extension: {$extension}\n");
+				exit(1);
+			}
+		}
+	'
+}
+
+mysql_installed() {
+	[ -x /usr/sbin/mysqld ] || dpkg -s mysql-community-server >/dev/null 2>&1
+}
+
+ensure_key() {
+	local url="$1"
+	local destination="$2"
+
+	if [ ! -s "$destination" ]; then
+		sudo install -d -m 0755 /etc/apt/keyrings
+		curl -fsSL --compressed "$url" | sudo gpg --dearmor --yes -o "$destination"
+		sudo chmod 0644 "$destination"
+	fi
+}
+
+ensure_apt_source() {
+	local source_file="$1"
+	local expected="$2"
+	local contents="$3"
+
+	if [ ! -f "$source_file" ] || ! grep -Fqx "$expected" "$source_file"; then
+		printf '%s\n' "$contents" | sudo tee "$source_file" >/dev/null
+	fi
+}
+
+log "Checking system packages"
+os_codename=$(
+	# shellcheck disable=SC1091
+	. /etc/os-release
+	printf '%s' "${VERSION_CODENAME:-}"
+)
+os_codename=${os_codename:-bookworm}
+
+packages=()
+
+if ! php_ready >/dev/null 2>&1; then
+	ensure_key "https://packages.sury.org/php/apt.gpg" "/etc/apt/keyrings/sury-php.gpg"
+	ensure_apt_source \
+		"/etc/apt/sources.list.d/sury-php.list" \
+		"deb [signed-by=/etc/apt/keyrings/sury-php.gpg] https://packages.sury.org/php/ ${os_codename} main" \
+		"deb [signed-by=/etc/apt/keyrings/sury-php.gpg] https://packages.sury.org/php/ ${os_codename} main"
+	packages+=(
+		php8.5-cli
+		php8.5-common
+		php8.5-mysql
+		php8.5-curl
+		php8.5-mbstring
+		php8.5-xml
+		php8.5-zip
+		php8.5-bcmath
+		php8.5-intl
+		php8.5-gd
+		php8.5-sqlite3
+	)
+fi
+
+if ! mysql_installed; then
+	ensure_key "https://repo.mysql.com/RPM-GPG-KEY-mysql-2025" "/etc/apt/keyrings/mysql.gpg"
+	ensure_apt_source \
+		"/etc/apt/sources.list.d/mysql.list" \
+		"deb [signed-by=/etc/apt/keyrings/mysql.gpg] https://repo.mysql.com/apt/debian/ ${os_codename} mysql-8.4-lts" \
+		"deb [signed-by=/etc/apt/keyrings/mysql.gpg] https://repo.mysql.com/apt/debian/ ${os_codename} mysql-8.4-lts"
+	packages+=(mysql-server)
+fi
+
+if ! command -v redis-server >/dev/null 2>&1; then
+	packages+=(redis-server)
+fi
+
+if ! command -v gm >/dev/null 2>&1; then
+	packages+=(graphicsmagick)
+fi
+
+if ! command -v rsync >/dev/null 2>&1; then
+	packages+=(rsync)
+fi
+
+if ((${#packages[@]} > 0)); then
+	sudo apt-get update
+	sudo env DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends "${packages[@]}"
+fi
+
+if ! php_ready; then
+	log "PHP 8.5 with the required extensions is not available"
+	php -v || true
+	php -m || true
+	exit 1
+fi
+
+if ! command -v composer >/dev/null 2>&1; then
+	log "Installing Composer"
+	composer_tmp=$(mktemp)
+	curl -fsSL --compressed https://getcomposer.org/download/latest-stable/composer.phar -o "$composer_tmp"
+	sudo install -m 0755 "$composer_tmp" /usr/local/bin/composer
+	rm -f "$composer_tmp"
+fi
+
+if ! command -v node >/dev/null 2>&1 || ! command -v yarn >/dev/null 2>&1; then
+	echo "Node.js and Yarn are required in Amp orbs" >&2
+	exit 1
+fi
+
+log "Configuring MySQL"
+sudo install -d -m 0755 /etc/mysql/conf.d
+mysql_conf_tmp=$(mktemp)
+cat >"$mysql_conf_tmp" <<'EOF'
+[mysqld]
+bind-address = 127.0.0.1
+skip-name-resolve
+performance_schema = OFF
+skip-log-bin
+innodb_flush_log_at_trx_commit = 0
+sync_binlog = 0
+innodb_buffer_pool_size = 128M
+mysqlx = 0
+EOF
+mysql_conf_changed=0
+if ! sudo cmp -s "$mysql_conf_tmp" /etc/mysql/conf.d/zz-orb.cnf 2>/dev/null; then
+	sudo install -m 0644 "$mysql_conf_tmp" /etc/mysql/conf.d/zz-orb.cnf
+	mysql_conf_changed=1
+fi
+rm -f "$mysql_conf_tmp"
+
+sudo systemctl enable mysql.service >/dev/null 2>&1
+if [ "$mysql_conf_changed" = 1 ]; then
+	sudo systemctl restart mysql.service
+else
+	sudo systemctl start mysql.service
+fi
+
+mysql_ready=0
+for _ in $(seq 1 40); do
+	if sudo mysql --protocol=socket -uroot -e 'SELECT 1' >/dev/null 2>&1 || \
+		sudo mysql --protocol=socket -uroot -proot -e 'SELECT 1' >/dev/null 2>&1; then
+		mysql_ready=1
+		break
+	fi
+	sleep 0.5
+done
+if [ "$mysql_ready" != 1 ]; then
+	echo "MySQL did not become ready" >&2
+	sudo systemctl status mysql.service --no-pager || true
+	exit 1
+fi
+
+mysql_root=(sudo mysql --protocol=socket -uroot)
+if ! "${mysql_root[@]}" -e 'SELECT 1' >/dev/null 2>&1; then
+	mysql_root=(sudo mysql --protocol=socket -uroot -proot)
+fi
+"${mysql_root[@]}" <<'SQL'
+CREATE DATABASE IF NOT EXISTS tests CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci;
+CREATE DATABASE IF NOT EXISTS hosting CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci;
+CREATE USER IF NOT EXISTS 'root'@'127.0.0.1' IDENTIFIED BY 'root';
+ALTER USER 'root'@'127.0.0.1' IDENTIFIED BY 'root';
+GRANT ALL PRIVILEGES ON *.* TO 'root'@'127.0.0.1' WITH GRANT OPTION;
+FLUSH PRIVILEGES;
+SQL
+MYSQL_PWD=root mysql --protocol=tcp -h127.0.0.1 -uroot -e 'SELECT 1' >/dev/null
+
+log "Configuring Redis"
+redis_conf="/etc/redis/redis.conf"
+redis_conf_marker="# ivacuum/hosting orb configuration"
+redis_conf_changed=0
+if ! sudo grep -Fqx "$redis_conf_marker" "$redis_conf" 2>/dev/null; then
+	printf '\n%s\nsave ""\nappendonly no\n' "$redis_conf_marker" | sudo tee -a "$redis_conf" >/dev/null
+	redis_conf_changed=1
+fi
+
+sudo systemctl enable redis-server.service >/dev/null 2>&1
+if [ "$redis_conf_changed" = 1 ]; then
+	sudo systemctl restart redis-server.service
+else
+	sudo systemctl start redis-server.service
+fi
+
+redis_ready=0
+for _ in $(seq 1 40); do
+	if [ "$(redis-cli -h 127.0.0.1 -p 6379 ping 2>/dev/null || true)" = PONG ]; then
+		redis_ready=1
+		break
+	fi
+	sleep 0.25
+done
+if [ "$redis_ready" != 1 ]; then
+	echo "Redis did not become ready" >&2
+	sudo systemctl status redis-server.service --no-pager || true
+	exit 1
+fi
+
+log "Preparing application environment"
+if [ ! -f .env ]; then
+	cp -- .env.ci .env
+fi
+
+log "Installing PHP dependencies"
+AI_AGENT=1 composer install --prefer-dist --no-interaction --no-progress
+
+log "Installing frontend dependencies"
+yarn install --frozen-lockfile --non-interactive
+
+log "Building frontend assets"
+yarn build
+
+if ! grep -qE '^APP_KEY=base64:' .env; then
+	AI_AGENT=1 php artisan key:generate --force
+fi
+
+log "Preparing test database schema"
+AI_AGENT=1 php artisan migrate:fresh --force --no-interaction
+
+log "Writing orb guidance"
+guidance_file="$HOME/.config/amp/AGENTS.md"
+guidance_marker="# ivacuum/hosting orb environment"
+if ! grep -Fqx "$guidance_marker" "$guidance_file" 2>/dev/null; then
+	mkdir -p "$(dirname "$guidance_file")"
+	cat >>"$guidance_file" <<'EOF'
+
+# ivacuum/hosting orb environment
+- PHP 8.5, Composer, Node.js, Yarn, GraphicsMagick, rsync, MySQL 8.4, and Redis are preinstalled.
+- MySQL (`mysql.service`) and Redis (`redis-server.service`) run as systemd units; `tests` and `hosting` databases exist, and `.env` comes from `.env.ci` (root/root on 127.0.0.1).
+- Redis runs as the systemd `redis-server.service` unit on 127.0.0.1:6379 with persistence disabled.
+- `vendor/`, `node_modules/`, and built Vite assets are ready. Run tests with `AI_AGENT=1 composer test`; `docker-compose` is not needed.
+EOF
+elif ! grep -Fqx -- "- Redis runs as the systemd \`redis-server.service\` unit on 127.0.0.1:6379 with persistence disabled." "$guidance_file" 2>/dev/null; then
+	printf '%s\n' "- Redis runs as the systemd \`redis-server.service\` unit on 127.0.0.1:6379 with persistence disabled." >>"$guidance_file"
+fi
+
+log "Setup complete in $((SECONDS - started_at))s"

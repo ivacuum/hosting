@@ -1,0 +1,42 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+if [ -x /usr/sbin/mysqld ] && command -v systemctl >/dev/null 2>&1; then
+	if ! systemctl is-active --quiet mysql.service; then
+		sudo systemctl start mysql.service
+	fi
+
+	mysql_ready=0
+	for _ in $(seq 1 20); do
+		if MYSQL_PWD=root mysqladmin --protocol=tcp -h127.0.0.1 -uroot ping --silent >/dev/null 2>&1; then
+			mysql_ready=1
+			break
+		fi
+		sleep 0.25
+	done
+
+	if [ "$mysql_ready" != 1 ]; then
+		echo "MySQL is not accepting connections" >&2
+		exit 1
+	fi
+fi
+
+if [ -x /usr/bin/redis-server ] && command -v systemctl >/dev/null 2>&1; then
+	if ! systemctl is-active --quiet redis-server.service; then
+		sudo systemctl start redis-server.service
+	fi
+
+	redis_ready=0
+	for _ in $(seq 1 20); do
+		if [ "$(redis-cli -h 127.0.0.1 -p 6379 ping 2>/dev/null || true)" = PONG ]; then
+			redis_ready=1
+			break
+		fi
+		sleep 0.25
+	done
+
+	if [ "$redis_ready" != 1 ]; then
+		echo "Redis is not accepting connections" >&2
+		exit 1
+	fi
+fi

@@ -22,3 +22,5 @@
 .tm_properties
 Thumbs.db
 composer.phar
+
+.amp/portals/*
